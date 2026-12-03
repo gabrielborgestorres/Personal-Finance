@@ -64,17 +64,16 @@ describe('<ClaimForm />', () => {
     expect(screen.getByRole('radio', { name: /50\/50/ })).toBeInTheDocument();
     expect(screen.getByRole('radio', { name: /Alex's personal item/ })).toBeInTheDocument();
     expect(screen.getByRole('radio', { name: /Sam's personal item/ })).toBeInTheDocument();
-    // A secondary session cannot choose who paid.
-    expect(screen.queryByLabelText('Paid by')).not.toBeInTheDocument();
+    expect(screen.getByLabelText('Paid by')).toBeInTheDocument();
   });
 
-  it('preselects Split by income and states the current ratio when the household splits by income', () => {
+  it('preselects Split by income and explains which month supplies the ratio', () => {
     mockFetch(() => undefined);
     renderWithProviders(<ClaimForm onCreated={() => {}} />, { session: secondarySession });
 
     const byIncome = screen.getByRole('radio', { name: /Split by income/ });
     expect(byIncome).toBeChecked();
-    expect(byIncome.closest('label')).toHaveTextContent('Shared cost, Alex 55.6% · Sam 44.4%');
+    expect(byIncome.closest('label')).toHaveTextContent('divided by actual income in the claim’s month');
     expect(screen.queryByText(/salary ratio/)).not.toBeInTheDocument();
   });
 
@@ -133,6 +132,7 @@ describe('<ClaimForm />', () => {
       amount: '12.50',
       merchant: 'Tesco',
       claim_type: 'shared_equal',
+      paid_by: 'user_secondary',
     });
     expect(await screen.findByRole('status')).toHaveTextContent('Logged £12.50 at Tesco.');
   });
@@ -173,7 +173,7 @@ describe('<ClaimForm />', () => {
     await user.click(screen.getByRole('button', { name: 'Log claim' }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Enter an amount greater than zero.');
-    expect(calls).toHaveLength(0);
+    expect(calls.filter((c) => c.method === 'POST')).toHaveLength(0);
     // The problem is also beside the field, which takes focus.
     const amount = screen.getByLabelText(/Amount/);
     expect(amount).toHaveAttribute('aria-invalid', 'true');
@@ -195,7 +195,7 @@ describe('<ClaimForm />', () => {
     const merchant = screen.getByLabelText('Merchant or description');
     expect(merchant).toHaveAttribute('aria-invalid', 'true');
     expect(merchant).toHaveAccessibleDescription('Enter the merchant or a short description.');
-    expect(calls).toHaveLength(0);
+    expect(calls.filter((c) => c.method === 'POST')).toHaveLength(0);
   });
 
   it('asks before logging an amount above £1,000 and only posts once confirmed', async () => {
@@ -275,7 +275,7 @@ describe('<ClaimForm />', () => {
     await user.click(screen.getByRole('button', { name: 'Log claim' }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent(FUTURE_DATE_MESSAGE);
-    expect(calls).toHaveLength(0);
+    expect(calls.filter((c) => c.method === 'POST')).toHaveLength(0);
 
     // Correcting the date clears the inline message.
     fireEvent.change(date, { target: { value: recentDate() } });
@@ -297,7 +297,7 @@ describe('<ClaimForm />', () => {
     await user.click(screen.getByRole('button', { name: 'Log claim' }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent(TOO_OLD_DATE_MESSAGE);
-    expect(calls).toHaveLength(0);
+    expect(calls.filter((c) => c.method === 'POST')).toHaveLength(0);
   });
 
   it('surfaces the server’s 422 for a date it refuses, beside the date as well as in the form', async () => {

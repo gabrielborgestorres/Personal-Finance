@@ -316,7 +316,7 @@ export function ApprovalQueue({ period, closed = false, onChanged, account = '',
               </label>
             )}
             {selectedCount > 0 && <span className="text-xs text-ink-3 tabular">{selectedCount} selected</span>}
-            {session?.role === 'primary' && queue.data && (
+            {!!session && queue.data && (
               <button type="button" className={cx(btnSecondary, btnSmall)} onClick={() => setAutoOpen(true)}>
                 <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
                 Approve known merchants

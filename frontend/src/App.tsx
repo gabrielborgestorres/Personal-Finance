@@ -1,5 +1,7 @@
+import { lazy, Suspense } from 'react';
 import { Route, Routes } from 'react-router-dom';
 import { RequireAuth } from './components/RequireAuth';
+import { LoadingState } from './components/LoadingState';
 import { Layout } from './components/Layout';
 import { ConfigProvider } from './config/ConfigProvider';
 import { LoginPage } from './pages/LoginPage';
@@ -13,6 +15,8 @@ import { ClaimPage } from './pages/ClaimPage';
 import { MemoryPage } from './pages/MemoryPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { NotFoundPage } from './pages/NotFoundPage';
+
+const IncomePage = lazy(() => import('./pages/IncomePage').then(({ IncomePage }) => ({ default: IncomePage })));
 
 function AuthenticatedShell() {
   return (
@@ -29,16 +33,15 @@ export function App() {
       <Route element={<RequireAuth />}>
         <Route element={<AuthenticatedShell />}>
           <Route path="/claim" element={<ClaimPage />} />
-          <Route element={<RequireAuth roles={['primary']} />}>
-            <Route path="/" element={<DashboardPage />} />
-            <Route path="/review" element={<ReviewPage />} />
-            <Route path="/transactions" element={<TransactionsPage />} />
-            <Route path="/upload" element={<UploadPage />} />
-            <Route path="/transfers" element={<TransfersPage />} />
-            <Route path="/claims" element={<ClaimsPage />} />
-            <Route path="/memory" element={<MemoryPage />} />
-            <Route path="/settings" element={<SettingsPage />} />
-          </Route>
+          <Route path="/" element={<DashboardPage />} />
+          <Route path="/review" element={<ReviewPage />} />
+          <Route path="/transactions" element={<TransactionsPage />} />
+          <Route path="/upload" element={<UploadPage />} />
+          <Route path="/transfers" element={<TransfersPage />} />
+          <Route path="/claims" element={<ClaimsPage />} />
+          <Route path="/memory" element={<MemoryPage />} />
+          <Route path="/settings" element={<SettingsPage />} />
+          <Route path="/income" element={<Suspense fallback={<LoadingState />}><IncomePage /></Suspense>} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Route>

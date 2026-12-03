@@ -161,5 +161,5 @@ def test_line_already_filed_the_rule_way_is_unchanged_but_approved(client, prima
 
 
 @requires_db
-def test_secondary_is_refused(client, secondary_headers):
-    assert client.post(URL, headers=secondary_headers, json={}).status_code == 403
+def test_secondary_can_apply_rules(client, secondary_headers):
+    assert client.post(URL, headers=secondary_headers, json={}).status_code == 200

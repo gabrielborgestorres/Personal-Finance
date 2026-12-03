@@ -140,8 +140,11 @@ def apply(db: Session, config: AppConfig, item: Plan) -> Transaction:
     # Imported here: the transactions router imports ingestion, which imports the guesser.
     from app.routers.transactions import apply_update
     from app.schemas import TransactionUpdate
+    from app.services.periods import ensure_open
 
     txn = item.txn
+    if txn.period_key and not item.changed:
+        ensure_open(db, txn.period_key)
     if item.changed:
         changes: dict = {"category": item.category, "claim_type": item.claim_type, "subcategory": item.subcategory}
         if item.merchant is not None:

@@ -20,7 +20,7 @@ from app.schemas import CategoryAmount, InvestmentSummary
 from app.services import metrics
 from app.services.periods import close_period, period_key_for, previous_period_key
 from tests.conftest import requires_db
-from tests.factories import ensure_period, make_claim, make_transaction, q2
+from tests.factories import ensure_period, make_claim, make_transaction, q2, seed_monthly_income
 
 D = Decimal
 PERIOD = "2026-08"
@@ -38,6 +38,7 @@ def _is_2dp(value: Decimal) -> bool:
 def seed_august(db: Session, config: AppConfig) -> dict[str, Decimal]:
     """The scenario from the task description; returns the hand-derived shares."""
     # Card: shared expense, personal expense and a shared refund.
+    seed_monthly_income(db, config, PERIOD)
     make_transaction(db, config, account_id=CARD, transaction_date=date(2026, 8, 3), amount="-100.00",
                      raw_description="WAITROSE 1234 LONDON", category="Groceries",
                      claim_type="shared_proportional", review_status="manual_approved")

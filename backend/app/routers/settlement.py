@@ -7,7 +7,7 @@ from fastapi import APIRouter, Depends, HTTPException, Response, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.auth import require_any_role, require_primary
+from app.auth import Role, require_any_role
 from app.config import AppConfig
 from app.database import get_db
 from app.deps import get_effective_config
@@ -55,8 +55,9 @@ def get_settlement(
     summary.entries = [SettlementEntryOut.model_validate(e) for e in balance.entries_for(db, period_key)]
     summary.ledger_payments = balance.ledger_payments(db, period_key, config)
     # The engine keeps the exact ratios; six decimals is plenty for the API payload.
-    summary.primary_ratio = settlement.quantize(summary.primary_ratio, 6)
-    summary.secondary_ratio = settlement.quantize(summary.secondary_ratio, 6)
+    if summary.primary_ratio is not None:
+        summary.primary_ratio = settlement.quantize(summary.primary_ratio, 6)
+        summary.secondary_ratio = 1 - summary.primary_ratio
     summary.settlement_due_date = settlement_snapshots.settlement_due_date(period_key, config)
     snapshot = settlement_snapshots.latest_snapshot(db, period_key)
     if snapshot is not None:
@@ -72,10 +73,11 @@ def _closed_conflict(period_key: str) -> HTTPException:
     "/entries",
     response_model=SettlementEntryOut,
     status_code=status.HTTP_201_CREATED,
-    dependencies=[Depends(require_primary)],
+    dependencies=[Depends(require_any_role)],
 )
 def create_entry(
     body: SettlementEntryCreate,
+    role: Role = Depends(require_any_role),
     db: Session = Depends(get_db),
     config: AppConfig = Depends(get_effective_config),
 ) -> SettlementEntry:
@@ -93,7 +95,7 @@ def create_entry(
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "an adjustment amount must not be 0")
 
     period_key = period_key_for(body.entry_date)
-    period = get_or_create_period(db, period_key)
+    period = get_or_create_period(db, period_key, lock=True)
     if period.is_closed and body.kind != "checkpoint":
         raise _closed_conflict(period_key)
 
@@ -114,7 +116,7 @@ def create_entry(
     entry.amount = amount
     entry.paid_by = body.paid_by if body.kind == "payment" else None
     entry.note = note
-    entry.created_by = config.primary_user_id
+    entry.created_by = getattr(config.users, role).id
     if body.kind == "checkpoint":
         entry.net_at_checkpoint = settlement.compute_settlement(db, period_key, config).net_owed_by_secondary
     if body.kind == "payment":
@@ -125,7 +127,7 @@ def create_entry(
 
 
 @router.delete(
-    "/entries/{entry_id}", status_code=status.HTTP_204_NO_CONTENT, dependencies=[Depends(require_primary)]
+    "/entries/{entry_id}", status_code=status.HTTP_204_NO_CONTENT, dependencies=[Depends(require_any_role)]
 )
 def delete_entry(entry_id: uuid.UUID, db: Session = Depends(get_db)) -> Response:
     entry = db.get(SettlementEntry, entry_id)

@@ -17,7 +17,7 @@ import pytest
 from app.config import CLAIM_TYPES, AppConfig, load_config_from_dict
 from app.models import Account, Transaction
 from app.services.settlement import allocate, claim_shares, compute_settlement, quantize
-from tests.factories import ensure_period, make_claim, make_transaction
+from tests.factories import ensure_period, make_claim, make_transaction, seed_monthly_income
 
 D = Decimal
 PRIMARY = "user_primary"
@@ -239,8 +239,8 @@ def test_missing_period_returns_zeros(seeded_db, config: AppConfig) -> None:
     assert summary.period_key == "2031-01"
     assert summary.primary_user_id == PRIMARY
     assert summary.secondary_user_id == SECONDARY
-    assert summary.primary_ratio == config.primary_ratio
-    assert summary.secondary_ratio == config.secondary_ratio
+    assert summary.primary_ratio is None
+    assert summary.secondary_ratio is None
     assert summary.net_owed_by_secondary == D("0.00")
     assert summary.secondary_share_of_primary_paid_shared == D("0.00")
     assert summary.primary_share_of_secondary_paid_shared == D("0.00")
@@ -262,6 +262,7 @@ def test_empty_period_returns_zeros(seeded_db, config: AppConfig) -> None:
 def test_credit_adjustment_reduces_shared_debt(seeded_db, config: AppConfig) -> None:
     """A -20.00 shared expense plus a +5.00 refund on the primary card: the
     secondary's debt is the share of the net -15.00 cost."""
+    seed_monthly_income(seeded_db, config, PERIOD)
     make_transaction(seeded_db, config, account_id="acc_cc_amex", amount="-20.00", claim_type="shared_proportional")
     make_transaction(
         seeded_db,
@@ -353,6 +354,7 @@ def test_primary_personal_claim_paid_by_secondary(seeded_db, config: AppConfig) 
 
 
 def test_shared_claim_paid_by_secondary_reduces_net(seeded_db, config: AppConfig) -> None:
+    seed_monthly_income(seeded_db, config, PERIOD)
     make_transaction(seeded_db, config, account_id="acc_cc_amex", amount="-15.81", claim_type="shared_proportional")
     make_claim(seeded_db, config, amount="50.00", claim_type="shared_proportional", paid_by=SECONDARY)
     summary = compute_settlement(seeded_db, PERIOD, config)
@@ -384,6 +386,7 @@ def test_personal_claim_has_no_effect_but_counts_as_unsettled(seeded_db, config:
 
 def test_account_outside_config_falls_back_to_row_owner(seeded_db, config: AppConfig) -> None:
     """An account only present in the database is settled by its recorded owner."""
+    seed_monthly_income(seeded_db, config, PERIOD)
     seeded_db.add(
         Account(
             id="acc_checking_secondary",
@@ -426,6 +429,7 @@ def test_end_to_end_period_settlement(seeded_db, config: AppConfig) -> None:
     exercised: pending review, internal transfers, Transfers:* categories, other
     periods, zero-effect items."""
     # --- primary card (paid by primary) ------------------------------------
+    seed_monthly_income(seeded_db, config, PERIOD)
     make_transaction(  # personal on own card: no effect
         seeded_db, config, account_id="acc_cc_amex", transaction_date=date(2026, 7, 31), amount="-20.99",
         raw_description="CINEWORLD", category="Entertainment", claim_type="personal", period_key=PERIOD,
@@ -552,6 +556,8 @@ def test_end_to_end_period_settlement(seeded_db, config: AppConfig) -> None:
 
 
 def test_other_period_is_independent(seeded_db, config: AppConfig) -> None:
+    seed_monthly_income(seeded_db, config, PERIOD)
+    seed_monthly_income(seeded_db, config, "2026-07")
     make_transaction(seeded_db, config, account_id="acc_cc_amex", amount="-15.81", claim_type="shared_proportional")
     make_claim(seeded_db, config, claim_date=date(2026, 7, 10), amount="50.00", paid_by=SECONDARY)
 

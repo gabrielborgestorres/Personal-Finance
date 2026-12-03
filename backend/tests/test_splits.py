@@ -19,7 +19,7 @@ from app.schemas import SplitPartIn
 from app.services import auditor, metrics, settlement, splits
 from app.services.periods import close_period
 from tests.conftest import requires_db
-from tests.factories import make_transaction, q2
+from tests.factories import make_transaction, q2, seed_monthly_income
 
 D = Decimal
 PERIOD = "2026-08"
@@ -128,6 +128,7 @@ class TestValidation:
 @requires_db
 class TestSplitService:
     def test_split_creates_parts_with_allocations_and_approves(self, seeded_db, config):
+        seed_monthly_income(seeded_db, config, PERIOD)
         txn = _waitrose(seeded_db, config)
         splits.split_transaction(seeded_db, txn, _shared_and_personal(), config)
         assert txn.is_split is True
@@ -186,6 +187,7 @@ class TestSplitService:
 @requires_db
 class TestAggregations:
     def test_settlement_counts_the_parts_not_the_parent(self, seeded_db, config):
+        seed_monthly_income(seeded_db, config, PERIOD)
         txn = _waitrose(seeded_db, config)
         splits.split_transaction(seeded_db, txn, _shared_and_personal(), config)
         summary = settlement.compute_settlement(seeded_db, PERIOD, config)
@@ -198,6 +200,7 @@ class TestAggregations:
         assert summary.pending_review_count == 0
 
     def test_macro_micro_use_parts_and_liquidity_uses_the_parent(self, seeded_db, config):
+        seed_monthly_income(seeded_db, config, PERIOD)
         txn = _waitrose(seeded_db, config, account_id=CHECKING)
         splits.split_transaction(seeded_db, txn, _shared_and_personal(), config)
         out = metrics.period_metrics(seeded_db, config, PERIOD)
@@ -340,6 +343,8 @@ class TestSplitApi:
         assert client.delete(f"/api/transactions/{txn.id}/split", headers=primary_headers).status_code == 409
 
     def test_parts_are_editable_and_the_parent_merchant_propagates(self, client, primary_headers, seeded_db, config):
+        seed_monthly_income(seeded_db, config, PERIOD)
+        seeded_db.commit()
         txn = _waitrose(seeded_db, config)
         seeded_db.commit()
         created = _put_split(client, primary_headers, txn.id).json()

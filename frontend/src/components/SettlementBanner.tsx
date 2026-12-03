@@ -107,7 +107,7 @@ export function SettlementBanner({ period, periodInfo = null, refreshKey = 0, on
   const names = useNames();
   const symbol = useCurrency();
   const { session } = useAuth();
-  const isPrimary = session?.role === 'primary';
+  const authenticated = !!session;
   const settlement = useAsync(() => api.getSettlement(period), `settlement:${period}:${refreshKey}`);
   // The open lines panel lives in the URL (?lines=open), so a reload or a shared link keeps it open.
   const [searchParams, setSearchParams] = useSearchParams();
@@ -209,7 +209,7 @@ export function SettlementBanner({ period, periodInfo = null, refreshKey = 0, on
         </div>
         <span className="flex items-center gap-1">
           <MoneyText value={effect} signed className="text-sm font-medium" />
-          {isPrimary && (
+          {authenticated && (
             <ConfirmButton
               iconOnly
               icon={Trash2}
@@ -257,6 +257,12 @@ export function SettlementBanner({ period, periodInfo = null, refreshKey = 0, on
               <div className="mt-4 flex min-h-[5rem] items-center">
                 <LoadingState inline label="Calculating settlement" />
               </div>
+            )}
+            {data && !balance && (
+              <p className="mt-3 text-sm text-ink-2">
+                Enter or confirm actual income for the months with an incomplete proportional split.{' '}
+                <Link to={`/income?period=${period}`} className={linkBase}>Open Income</Link>
+              </p>
             )}
             {data && balance && (
               <>
@@ -307,7 +313,7 @@ export function SettlementBanner({ period, periodInfo = null, refreshKey = 0, on
                       Settle by {formatDate(data.settlement_due_date)}
                     </li>
                   )}
-                  <li className={chipFluid}>
+                  {data.primary_ratio != null && data.secondary_ratio != null && <li className={chipFluid}>
                     <Scale className="h-3.5 w-3.5 shrink-0 text-ink-3" aria-hidden="true" />
                     <span>
                       <span className="whitespace-nowrap">
@@ -317,7 +323,8 @@ export function SettlementBanner({ period, periodInfo = null, refreshKey = 0, on
                         {formatPercent(ratioToPercent(data.secondary_ratio))} {names.secondary}
                       </span>
                     </span>
-                  </li>
+                  </li>}
+                  {data.allocation_status === 'provisional' && <li className={chip}>Provisional split</li>}
                   <li className={cx(chip, 'whitespace-nowrap')} data-testid="settlement-claims">
                     <Receipt className="h-3.5 w-3.5 text-ink-3" aria-hidden="true" />
                     {claimCount === 0
@@ -354,10 +361,10 @@ export function SettlementBanner({ period, periodInfo = null, refreshKey = 0, on
               </>
             )}
           </div>
-          {data && (settlement.loading || isPrimary) && (
+          {data && (settlement.loading || authenticated) && (
             <div className="flex w-full flex-col gap-2 sm:w-auto sm:shrink-0 sm:flex-row sm:items-center">
               {settlement.loading && <LoadingState inline />}
-              {isPrimary && (
+              {authenticated && (
                 <>
                   <button
                     type="button"
@@ -401,7 +408,7 @@ export function SettlementBanner({ period, periodInfo = null, refreshKey = 0, on
             <Notice
               tone="warning"
               actions={
-                isPrimary && (
+                authenticated && (
                   <button
                     type="button"
                     className={cx(btnSecondary, btnSmall)}
@@ -609,10 +616,10 @@ export function SettlementBanner({ period, periodInfo = null, refreshKey = 0, on
         </div>
       )}
 
-      {dialog?.kind === 'payment' && balance && data && (
+      {dialog?.kind === 'payment' && data && (
         <RecordPaymentDialog
           period={period}
-          balanceOut={balance.balance_out}
+          balanceOut={balance?.balance_out ?? null}
           ledgerPayments={data.ledger_payments}
           onClose={() => setDialog(null)}
           onSaved={(entry) => {

@@ -8,10 +8,12 @@ from collections.abc import Iterable
 from datetime import UTC, date, datetime
 
 from sqlalchemy import exists, select, union
+from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from app.models import (
     AuditReport,
+    IncomeSource,
     LedgerPeriod,
     PartnerClaim,
     SettlementEntry,
@@ -21,9 +23,11 @@ from app.models import (
 )
 
 # Every table with a foreign key to ``ledger_periods`` (keep in step with schema.sql).
-_REFERENCING_MODELS = (Transaction, PartnerClaim, StatementUpload, AuditReport, SettlementSnapshot, SettlementEntry)
+_REFERENCING_MODELS = (
+    Transaction, PartnerClaim, StatementUpload, AuditReport, SettlementSnapshot, SettlementEntry, IncomeSource,
+)
 # What makes a month worth listing: an upload's provenance month alone does not.
-_CONTENT_MODELS = (Transaction, PartnerClaim, SettlementEntry, SettlementSnapshot, AuditReport)
+_CONTENT_MODELS = (Transaction, PartnerClaim, SettlementEntry, SettlementSnapshot, AuditReport, IncomeSource)
 
 PERIOD_KEY_RE = re.compile(r"^\d{4}-(0[1-9]|1[0-2])$")
 
@@ -72,25 +76,34 @@ def months_between(first: str | None, last: str | None) -> list[str]:
     return keys
 
 
-def get_or_create_period(db: Session, period_key: str) -> LedgerPeriod:
-    period = db.get(LedgerPeriod, period_key)
-    if period is None:
-        start, end = period_bounds(period_key)
-        period = LedgerPeriod(period_key=period_key, start_date=start, end_date=end, is_closed=False)
-        db.add(period)
-        db.flush()
-    return period
+def get_or_create_period(db: Session, period_key: str, *, lock: bool = False) -> LedgerPeriod:
+    statement = select(LedgerPeriod).where(LedgerPeriod.period_key == period_key)
+    if lock:
+        statement = statement.with_for_update(of=LedgerPeriod).execution_options(populate_existing=True)
+        period = db.scalars(statement).one_or_none()
+    else:
+        period = db.get(LedgerPeriod, period_key)
+    if period is not None:
+        return period
+
+    start, end = period_bounds(period_key)
+    db.execute(
+        insert(LedgerPeriod)
+        .values(period_key=period_key, start_date=start, end_date=end)
+        .on_conflict_do_nothing(index_elements=[LedgerPeriod.period_key])
+    )
+    return db.scalars(statement).one()
 
 
 def ensure_open(db: Session, period_key: str) -> LedgerPeriod:
-    period = get_or_create_period(db, period_key)
+    period = get_or_create_period(db, period_key, lock=True)
     if period.is_closed:
         raise PeriodClosedError(f"period {period_key} is closed")
     return period
 
 
 def close_period(db: Session, period_key: str) -> LedgerPeriod:
-    period = get_or_create_period(db, period_key)
+    period = get_or_create_period(db, period_key, lock=True)
     period.is_closed = True
     period.closed_at = datetime.now(UTC)
     db.flush()
@@ -98,7 +111,7 @@ def close_period(db: Session, period_key: str) -> LedgerPeriod:
 
 
 def reopen_period(db: Session, period_key: str) -> LedgerPeriod:
-    period = get_or_create_period(db, period_key)
+    period = get_or_create_period(db, period_key, lock=True)
     period.is_closed = False
     period.closed_at = None
     db.flush()

@@ -22,7 +22,7 @@ describe('trendYDomain', () => {
 
 describe('views', () => {
   it('are named in plain words', () => {
-    expect(VIEWS.map((v) => v.label)).toEqual(['Household', 'My share', 'Cash flow']);
+    expect(VIEWS.map((v) => v.label)).toEqual(['Household', 'Primary share', 'Cash flow']);
   });
 });
 

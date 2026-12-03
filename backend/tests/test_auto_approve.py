@@ -15,7 +15,7 @@ from app.services.auto_approve import Past, decide
 from app.services.parsers.base import ParsedStatement, ParsedTransaction, StatementMetadata
 from app.services.periods import close_period
 from tests.conftest import requires_db
-from tests.factories import make_transaction
+from tests.factories import make_transaction, seed_monthly_income
 
 D = Decimal
 GYM = "Iron Works Gym"
@@ -181,6 +181,8 @@ def test_dry_run_changes_nothing(client, primary_headers, ledger, seeded_db):
 
 @requires_db
 def test_run_by_period_approves_and_recomputes(client, primary_headers, ledger, seeded_db, config):
+    seed_monthly_income(seeded_db, config, "2026-08")
+    seeded_db.commit()
     resp = client.post("/api/transactions/auto-approve", headers=primary_headers, json={"period": "2026-08"})
     assert resp.status_code == 200, resp.text
     assert resp.json()["approved"] == 2
@@ -250,8 +252,8 @@ def test_split_parts_count_as_history_and_bad_period_is_refused(client, primary_
 
 
 @requires_db
-def test_secondary_cannot_auto_approve(client, secondary_headers):
-    assert client.post("/api/transactions/auto-approve", headers=secondary_headers, json={}).status_code == 403
+def test_secondary_can_auto_approve(client, secondary_headers):
+    assert client.post("/api/transactions/auto-approve", headers=secondary_headers, json={}).status_code == 200
 
 
 # --------------------------------------------------------------------------- #

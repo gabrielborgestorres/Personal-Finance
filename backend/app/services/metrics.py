@@ -68,8 +68,8 @@ from decimal import ROUND_HALF_UP, Decimal
 from sqlalchemy import case, func, select
 from sqlalchemy.orm import Session
 
-from app.config import APPROVED_STATUSES, TRANSFER_CATEGORY_PREFIX, AppConfig
-from app.models import Account, LedgerPeriod, PartnerClaim, Transaction
+from app.config import AppConfig
+from app.models import Account, LedgerPeriod, Transaction
 from app.schemas import (
     CategoryAmount,
     InvestmentAccountSummary,
@@ -82,11 +82,11 @@ from app.schemas import (
     TrendPoint,
     YearMetricsOut,
 )
+from app.services import income, settlement
 from app.services.periods import period_bounds, period_key_for, previous_period_key
 
 PARTNER_CLAIMS_CATEGORY = "Partner claims"
 INVESTMENT_ACCOUNT_TYPE = "investment_cash"
-INCOME_CATEGORY_PREFIX = "Income:"
 
 TWO_PLACES = Decimal("0.01")
 ZERO = Decimal("0.00")
@@ -100,11 +100,12 @@ def period_metrics(db: Session, config: AppConfig, period_key: str) -> MetricsOu
     """
     period_bounds(period_key)  # validates the YYYY-MM format
     db.flush()
-    categories = _spend_by_category(db, period_key)
-    claims = _claim_totals(db, period_key)
+    basis = income.resolve(db, config, period_key)
+    expenses = settlement.attributed_expenses(db, period_key, config, basis)
+    categories, claims, people = _expense_totals(expenses, config)
     return MetricsOut(
         period_key=period_key,
-        macro=_macro(categories, claims, _by_person(db, config, period_key)),
+        macro=_macro(categories, claims, people),
         micro=_micro(categories, claims),
         liquidity=_liquidity(db, config, period_key),
     )
@@ -174,6 +175,10 @@ def sum_metrics(key: str, items: Iterable[MetricsOut]) -> MetricsOut:
     def total(get) -> Decimal:
         return quantize(sum((get(m) for m in items), ZERO))
 
+    def allocated_total(get) -> Decimal | None:
+        amount = income.sum_complete([get(m) for m in items])
+        return quantize(amount) if amount is not None else None
+
     def categories(get) -> list[CategoryAmount]:
         sums: dict[str, Decimal] = {}
         for m in items:
@@ -188,7 +193,9 @@ def sum_metrics(key: str, items: Iterable[MetricsOut]) -> MetricsOut:
             people[p.user_id] = (
                 p.model_copy()
                 if seen is None
-                else seen.model_copy(update={"paid": seen.paid + p.paid, "bears": seen.bears + p.bears})
+                else seen.model_copy(update={
+                    "paid": seen.paid + p.paid, "bears": income.sum_complete([seen.bears, p.bears]),
+                })
             )
     accounts: dict[str, dict] = {}
     for m in items:
@@ -206,14 +213,18 @@ def sum_metrics(key: str, items: Iterable[MetricsOut]) -> MetricsOut:
             refunds=total(lambda m: m.macro.refunds),
             by_category=categories(lambda m: m.macro.by_category),
             by_person=[
-                p.model_copy(update={"paid": quantize(p.paid), "bears": quantize(p.bears)}) for p in people.values()
+                p.model_copy(update={
+                    "paid": quantize(p.paid), "bears": quantize(p.bears) if p.bears is not None else None,
+                })
+                for p in people.values()
             ],
         ),
         micro=MicroMetrics(
-            true_net_expense=total(lambda m: m.micro.true_net_expense),
-            from_transactions=total(lambda m: m.micro.from_transactions),
-            from_partner_claims=total(lambda m: m.micro.from_partner_claims),
-            by_category=categories(lambda m: m.micro.by_category),
+            true_net_expense=allocated_total(lambda m: m.micro.true_net_expense),
+            from_transactions=allocated_total(lambda m: m.micro.from_transactions),
+            from_partner_claims=allocated_total(lambda m: m.micro.from_partner_claims),
+            by_category=categories(lambda m: m.micro.by_category)
+            if all(m.micro.true_net_expense is not None for m in items) else [],
         ),
         liquidity=LiquidityMetrics(
             credits=total(lambda m: m.liquidity.credits),
@@ -288,117 +299,53 @@ class _CategoryTotals:
     """Σ |amount| over debits only - refunds are not netted."""
     credits: Decimal
     """Σ amount over credits only - refunds and other money back in a spend category."""
-    primary_net_spend: Decimal
+    primary_net_spend: Decimal | None
     """Σ -allocated_primary_amount - the primary user's net share."""
 
 
 @dataclass(frozen=True)
-class _PersonTotals:
-    """Per-person sums over the approved, non-transfer rows of a period, by the account's payer."""
-
-    paid: dict[str, Decimal]
-    primary_bears: Decimal
-    secondary_bears: Decimal
-
-
-@dataclass(frozen=True)
 class _ClaimTotals:
-    """Sums over the partner claims of a period."""
-
     count: int
     amount: Decimal
-    primary_owes: Decimal
+    primary_owes: Decimal | None
 
 
-def _approved_non_transfer(period_key: str) -> tuple:
-    """Filter clauses shared by the macro and micro views.
+def _expense_totals(
+    rows: list[settlement.Expense], config: AppConfig,
+) -> tuple[list[_CategoryTotals], _ClaimTotals, list[PersonSpend]]:
+    transactions: dict[str, list[settlement.Expense]] = {}
+    claims = []
+    paid = dict.fromkeys(config.user_ids, ZERO)
+    for record in rows:
+        if isinstance(record.row, Transaction):
+            transactions.setdefault(record.row.category, []).append(record)
+        else:
+            claims.append(record)
+        if record.paid_by in paid:
+            paid[record.paid_by] += max(record.amount, ZERO)
 
-    Income categories (``Income:*``) are left out: both views are *expense* views, so
-    a salary credit must not shrink "household burn" or "true net expense". Refunds
-    keep their own spend category and therefore still net off.
-    """
-    return (
-        Transaction.period_key == period_key,
-        Transaction.review_status.in_(APPROVED_STATUSES),
-        Transaction.is_internal_transfer.is_not(True),
-        # A split parent carries no money of its own; its parts are ordinary rows here.
-        Transaction.is_split.is_not(True),
-        ~Transaction.category.startswith(TRANSFER_CATEGORY_PREFIX),
-        ~Transaction.category.startswith(INCOME_CATEGORY_PREFIX),
-    )
-
-
-def _spend_by_category(db: Session, period_key: str) -> list[_CategoryTotals]:
-    debit_abs = case((Transaction.amount < 0, -Transaction.amount), else_=0)
-    credit = case((Transaction.amount > 0, Transaction.amount), else_=0)
-    stmt = (
-        select(
-            Transaction.category,
-            func.coalesce(func.sum(debit_abs), 0),
-            func.coalesce(func.sum(credit), 0),
-            func.coalesce(func.sum(-Transaction.allocated_primary_amount), 0),
-        )
-        .where(*_approved_non_transfer(period_key))
-        .group_by(Transaction.category)
-    )
-    return [
+    categories = [
         _CategoryTotals(
-            category=category,
-            gross_debits=quantize(gross),
-            credits=quantize(credits),
-            primary_net_spend=quantize(primary),
+            category,
+            quantize(sum((max(record.amount, ZERO) for record in records), ZERO)),
+            quantize(sum((max(-record.amount, ZERO) for record in records), ZERO)),
+            income.sum_complete([record.primary for record in records]),
         )
-        for category, gross, credits, primary in db.execute(stmt)
+        for category, records in transactions.items()
     ]
-
-
-def _claim_totals(db: Session, period_key: str) -> _ClaimTotals:
-    stmt = select(
-        func.count(),
-        func.coalesce(func.sum(PartnerClaim.amount), 0),
-        func.coalesce(func.sum(PartnerClaim.primary_owes), 0),
-    ).where(PartnerClaim.period_key == period_key)
-    count, amount, primary_owes = db.execute(stmt).one()
-    return _ClaimTotals(count=int(count or 0), amount=quantize(amount), primary_owes=quantize(primary_owes))
-
-
-def _by_person(db: Session, config: AppConfig, period_key: str) -> list[PersonSpend]:
-    """What each person paid (gross debits on the accounts billed to them, plus the claims
-    they paid) and what each bears after the split (allocated amounts with refunds netted,
-    plus their side of the claims). Primary first, then secondary."""
-    debit_abs = case((Transaction.amount < 0, -Transaction.amount), else_=0)
-    stmt = (
-        select(
-            Transaction.account_id,
-            func.coalesce(func.sum(debit_abs), 0),
-            func.coalesce(func.sum(-Transaction.allocated_primary_amount), 0),
-            func.coalesce(func.sum(-Transaction.allocated_secondary_amount), 0),
-        )
-        .where(*_approved_non_transfer(period_key))
-        .group_by(Transaction.account_id)
+    claim_totals = _ClaimTotals(
+        len(claims), quantize(sum((claim.amount for claim in claims), ZERO)),
+        income.sum_complete([claim.primary for claim in claims]),
     )
-    paid = {config.primary_user_id: ZERO, config.secondary_user_id: ZERO}
-    bears = {config.primary_user_id: ZERO, config.secondary_user_id: ZERO}
-    for account_id, debits, primary, secondary in db.execute(stmt):
-        try:
-            payer = config.payer_for_account(account_id or "")
-        except KeyError:
-            payer = config.primary_user_id  # an account no longer configured: its bill is the owner's, assume primary
-        paid[payer] = paid.get(payer, ZERO) + _as_decimal(debits)
-        bears[config.primary_user_id] += _as_decimal(primary)
-        bears[config.secondary_user_id] += _as_decimal(secondary)
-    claims = select(
-        PartnerClaim.paid_by, PartnerClaim.amount, PartnerClaim.primary_owes, PartnerClaim.secondary_owes
-    ).where(PartnerClaim.period_key == period_key)
-    for paid_by, amount, primary_owes, secondary_owes in db.execute(claims):
-        if paid_by in paid:
-            paid[paid_by] += _as_decimal(amount)
-        bears[config.primary_user_id] += _as_decimal(primary_owes)
-        bears[config.secondary_user_id] += _as_decimal(secondary_owes)
-    return [
-        PersonSpend(user_id=user_id, paid=quantize(paid[user_id]), bears=quantize(bears[user_id]))
-        for user_id in (config.primary_user_id, config.secondary_user_id)
-    ]
+    people = []
+    for user_id, shares in zip(
+        config.user_ids, ([row.primary for row in rows], [row.secondary for row in rows]), strict=True
+    ):
+        bears = income.sum_complete(shares)
+        people.append(PersonSpend(
+            user_id=user_id, paid=quantize(paid[user_id]), bears=quantize(bears) if bears is not None else None
+        ))
+    return categories, claim_totals, people
 
 
 def _macro(categories: list[_CategoryTotals], claims: _ClaimTotals, by_person: list[PersonSpend]) -> MacroMetrics:
@@ -420,15 +367,19 @@ def _macro(categories: list[_CategoryTotals], claims: _ClaimTotals, by_person: l
 
 
 def _micro(categories: list[_CategoryTotals], claims: _ClaimTotals) -> MicroMetrics:
-    from_transactions = quantize(sum((c.primary_net_spend for c in categories), ZERO))
-    by_category = [CategoryAmount(category=c.category, amount=c.primary_net_spend) for c in categories]
-    if claims.count:
-        by_category.append(CategoryAmount(category=PARTNER_CLAIMS_CATEGORY, amount=claims.primary_owes))
+    from_transactions = income.sum_complete([c.primary_net_spend for c in categories])
+    true_net = income.sum_complete([from_transactions, claims.primary_owes])
+    by_category = [
+        CategoryAmount(category=c.category, amount=quantize(c.primary_net_spend))
+        for c in categories if c.primary_net_spend is not None
+    ]
+    if claims.count and claims.primary_owes is not None:
+        by_category.append(CategoryAmount(category=PARTNER_CLAIMS_CATEGORY, amount=quantize(claims.primary_owes)))
     return MicroMetrics(
-        true_net_expense=from_transactions + claims.primary_owes,
-        from_transactions=from_transactions,
-        from_partner_claims=claims.primary_owes,
-        by_category=_sorted_categories(by_category),
+        true_net_expense=quantize(true_net) if true_net is not None else None,
+        from_transactions=quantize(from_transactions) if from_transactions is not None else None,
+        from_partner_claims=quantize(claims.primary_owes) if claims.primary_owes is not None else None,
+        by_category=_sorted_categories(by_category) if true_net is not None else [],
     )
 
 

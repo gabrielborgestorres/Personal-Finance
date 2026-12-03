@@ -20,17 +20,9 @@ export function ClaimPage() {
   const [refreshKey, setRefreshKey] = useState(0);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const recent = useAsync(() => api.listClaims({ period }), `claims:${period}:${refreshKey}`);
-  // The period's counts say whether anything is approved yet (an approved line borne by its
-  // payer never reaches the settlement lines). Only the primary role may list periods; the
-  // partner's net line decides from the settlement payload alone.
-  const periods = useAsync(() => api.listPeriods(), 'periods', session?.role === 'primary');
+  const periods = useAsync(() => api.listPeriods(), 'periods', !!session);
   const periodInfo = periods.data?.find((p) => p.period_key === period) ?? null;
-
-  const mine = (recent.data ?? []).filter((c) => !session || c.paid_by === session.user_id || session.role === 'primary');
-
-  // The API lets the primary user delete anything and the secondary user only their own unsettled claims.
-  const canDelete = (claim: ClaimOut) =>
-    !!session && (session.role === 'primary' || (claim.paid_by === session.user_id && !claim.is_settled));
+  const claims = recent.data ?? [];
 
   async function remove(claim: ClaimOut) {
     setErrors((prev) => {
@@ -64,7 +56,7 @@ export function ClaimPage() {
       <SettlementNetLine period={period} periodInfo={periodInfo} refreshKey={refreshKey} />
       <Card
         flush
-        title="Your recent claims"
+        title="Recent claims"
         description={periodLabel(period)}
         actions={recent.loading && <LoadingState inline />}
       >
@@ -82,9 +74,9 @@ export function ClaimPage() {
           <div className="px-5 sm:px-6">
             <ClaimList
               compact
-              claims={mine}
+              claims={claims}
               onDelete={remove}
-              canDelete={canDelete}
+              canDelete={() => !!session && !periodInfo?.is_closed}
               errors={errors}
               emptyTitle={`No claims logged for ${periodLabel(period)}`}
             />

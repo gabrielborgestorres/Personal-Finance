@@ -285,7 +285,7 @@ def test_api_get_put_and_test(client, primary_headers, secondary_headers):
 
     transport = _proxy_transport()
     client.app.dependency_overrides[ai_router.get_catalogue] = lambda: ModelCatalogue(transport=transport)
-    assert client.get("/api/ai", headers=secondary_headers).status_code == 403
+    assert client.get("/api/ai", headers=secondary_headers).status_code == 200
 
     info = client.get("/api/ai", headers=primary_headers).json()
     assert info["stored"] is False and info["enabled"] is False  # the test settings run with LLM_PROVIDER=none

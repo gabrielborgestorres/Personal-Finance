@@ -21,16 +21,14 @@ describe('household form', () => {
     expect(amountForInput('abc')).toBe('abc');
   });
 
-  it('previews the split from the incomes on the form, or 50–50', () => {
+  it('previews 50–50 and leaves monthly proportional allocation to the income period', () => {
     const form = householdFormFrom(household());
-    expect(splitPreviewText(splitPreview(form)!, { primary: 'Alex', secondary: 'Sam' })).toBe('Alex 55.6% · Sam 44.4%');
-    // Other income counts towards the share.
-    const withBonus = { ...form, secondary: { ...form.secondary, additional_income_pa: '20000' } };
-    expect(splitPreviewText(splitPreview(withBonus)!, { primary: 'Alex', secondary: 'Sam' })).toBe('Alex 50.0% · Sam 50.0%');
-    expect(splitPreview({ ...form, split_strategy: 'equal_50_50' })).toEqual({ primary: 50, secondary: 50 });
+    expect(splitPreview(form)).toBeNull();
+    const equal = splitPreview({ ...form, split_strategy: 'equal_50_50' });
+    expect(splitPreviewText(equal!, { primary: 'Alex', secondary: 'Sam' })).toBe('Alex 50.0% · Sam 50.0%');
     const noIncome = { ...form, primary: { ...form.primary, base_salary_pa: '' }, secondary: { ...form.secondary, base_salary_pa: '0' } };
     expect(splitPreview(noIncome)).toBeNull();
-    expect(parseHouseholdForm(noIncome).problems.split_strategy).toBeDefined();
+    expect(parseHouseholdForm(noIncome).problems.split_strategy).toBeUndefined();
     expect(parseHouseholdForm({ ...noIncome, split_strategy: 'equal_50_50' }).problems).toEqual({});
   });
 

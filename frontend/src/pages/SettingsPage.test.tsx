@@ -290,12 +290,11 @@ describe('<SettingsPage />', () => {
     expect(await screen.findByText('No accounts yet')).toBeInTheDocument();
   });
 
-  it('is not offered to the partner', () => {
+  it('is offered to both members', () => {
     mockFetch(() => undefined);
 
     renderWithProviders(<NavLinks role="secondary" />);
 
-    expect(screen.queryByRole('link', { name: 'Settings' })).not.toBeInTheDocument();
-    expect(screen.getAllByRole('link').map((l) => l.textContent)).toEqual(['Log a claim']);
+    expect(screen.getByRole('link', { name: 'Settings' })).toHaveAttribute('href', '/settings');
   });
 });

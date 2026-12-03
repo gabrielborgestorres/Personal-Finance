@@ -4,13 +4,13 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.auth import require_primary
+from app.auth import require_any_role
 from app.config import AppConfig
 from app.database import get_db
 from app.deps import get_effective_config
 from app.models import LedgerPeriod, Transaction
 from app.schemas import PeriodOut
-from app.services import auditor, settlement_snapshots, unusual
+from app.services import auditor, income, settlement, settlement_snapshots, unusual
 from app.services.llm import LLMClient
 from app.services.periods import (
     PERIOD_KEY_RE,
@@ -21,7 +21,7 @@ from app.services.periods import (
 )
 from app.services.providers import get_audit_llm
 
-router = APIRouter(prefix="/periods", tags=["periods"], dependencies=[Depends(require_primary)])
+router = APIRouter(prefix="/periods", tags=["periods"], dependencies=[Depends(require_any_role)])
 
 
 def _validate_key(period_key: str) -> str:
@@ -77,7 +77,7 @@ def close(
     llm: LLMClient = Depends(get_audit_llm),
 ) -> PeriodOut:
     _validate_key(period_key)
-    period = get_or_create_period(db, period_key)
+    period = get_or_create_period(db, period_key, lock=True)
     if period.is_closed:
         raise HTTPException(status.HTTP_409_CONFLICT, f"period {period_key} is already closed; reopen it first")
     counts = _counts(db)
@@ -87,6 +87,11 @@ def close(
             status.HTTP_409_CONFLICT,
             f"{pending} transaction(s) are still pending review; approve them or pass force=true",
         )
+    basis = income.resolve(db, config, period_key)
+    if basis.strategy == "salary_proportional" and basis.status != "confirmed":
+        if any(record.row.claim_type == "shared_proportional"
+               for record in settlement.attributed_expenses(db, period_key, config, basis)):
+            raise HTTPException(status.HTTP_409_CONFLICT, "Confirm monthly actual income before closing this split")
     auditor.run_audit(db, config, llm, period_key)
     settlement_snapshots.snapshot_settlement(db, period_key, config)
     period = close_period(db, period_key)

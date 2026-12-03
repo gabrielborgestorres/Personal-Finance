@@ -44,7 +44,7 @@ function differ(a: string | number | null | undefined, b: string | number | null
  * outstanding balance; an older one on the month's net.
  */
 export function snapshotDiffers(
-  data: Pick<SettlementOut, 'net_owed_by_secondary' | 'snapshot'> & { balance?: Pick<SettlementBalance, 'balance_out'> },
+  data: Pick<SettlementOut, 'net_owed_by_secondary' | 'snapshot'> & { balance?: Pick<SettlementBalance, 'balance_out'> | null },
 ): boolean {
   if (!data.snapshot) return false;
   const recordedBalance = data.snapshot.balance_out;

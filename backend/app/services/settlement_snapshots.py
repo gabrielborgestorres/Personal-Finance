@@ -14,7 +14,7 @@ from sqlalchemy.orm import Session
 
 from app.config import AppConfig
 from app.models import SettlementSnapshot
-from app.services import balance, settlement
+from app.services import balance, income, settlement
 from app.services.periods import period_bounds
 
 
@@ -27,6 +27,8 @@ def settlement_due_date(period_key: str, config: AppConfig) -> date:
 
 def snapshot_settlement(db: Session, period_key: str, config: AppConfig) -> SettlementSnapshot:
     """Compute the live settlement and running balance and upsert them as the period's snapshot."""
+    basis = income.resolve(db, config, period_key)
+    settlement.freeze_shares(db, period_key, config, basis)
     summary = settlement.compute_settlement(db, period_key, config)
     running = balance.compute_balance(db, period_key, config, cache={period_key: summary})
     row = db.get(SettlementSnapshot, period_key)
@@ -40,11 +42,19 @@ def snapshot_settlement(db: Session, period_key: str, config: AppConfig) -> Sett
     row.primary_personal_on_secondary_paid = summary.primary_personal_on_secondary_paid
     row.settlement_payments_received = summary.settlement_payments_received
     row.line_count = len(summary.lines)
-    row.carried_in = running.carried_in
-    row.payments = running.payments_ledger + running.payments_manual
-    row.adjustments = running.adjustments
-    row.balance_out = running.balance_out
-    row.snapshot_at = datetime.now(UTC)
+    row.carried_in = running.carried_in if running is not None else None
+    row.payments = (
+        running.payments_ledger + running.payments_manual
+        if running is not None else summary.settlement_payments_received
+    )
+    row.adjustments = running.adjustments if running is not None else None
+    row.balance_out = running.balance_out if running is not None else None
+    report = income.summary(db, config, period_key)
+    report.is_closed = True
+    recorded_at = datetime.now(UTC)
+    report.recorded_at = recorded_at
+    row.income_summary = report.model_dump(mode="json")
+    row.snapshot_at = recorded_at
     db.flush()
     return row
 

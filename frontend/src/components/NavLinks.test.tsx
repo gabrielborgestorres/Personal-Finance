@@ -28,6 +28,7 @@ describe('<NavLinks />', () => {
 
     expect(screen.getAllByRole('link').map((l) => l.textContent)).toEqual([
       'Dashboard',
+      'Income',
       'Transactions',
       'Review',
       'Upload statement',
@@ -83,15 +84,13 @@ describe('<NavLinks />', () => {
     expect(navigated).toBe(1);
   });
 
-  it('gives the partner only the claim form, on its own and without group labels', () => {
+  it('offers the same navigation to the secondary member', () => {
     mockFetch(() => undefined);
     renderWithProviders(<NavLinks role="secondary" reviewCount={4} />, { route: '/claim' });
 
-    const links = screen.getAllByRole('link');
-    expect(links.map((l) => l.textContent)).toEqual(['Log a claim']);
-    expect(links[0]).toHaveAttribute('aria-current', 'page');
-    expect(screen.getAllByRole('list')).toHaveLength(1);
-    expect(screen.queryByText('Partner')).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Log a claim' })).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('link', { name: 'Income' })).toHaveAttribute('href', '/income');
+    expect(screen.getByRole('link', { name: 'Settings' })).toHaveAttribute('href', '/settings');
   });
 
   it('shows the count of lines waiting, names their months, and opens Review on the period given', () => {
@@ -111,11 +110,11 @@ describe('<NavLinks />', () => {
     expect(screen.getByRole('link', { name: 'Review (1 line to review)' })).toHaveAttribute('href', '/review');
   });
 
-  it('is not offered to the partner', () => {
+  it('offers the review badge to the secondary member', () => {
     mockFetch(() => undefined);
     renderWithProviders(<NavLinks role="secondary" reviewPeriod="2026-07" reviewCount={12} />);
 
-    expect(screen.queryByRole('link', { name: /Review/ })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Review/ })).toHaveAttribute('href', '/review?period=2026-07');
   });
 });
 
@@ -198,15 +197,17 @@ describe('the Review badge in the app shell', () => {
     expect(within(mainNav()).getByRole('link', { name: 'Review' })).toBeInTheDocument();
   });
 
-  it('asks nothing for the partner', async () => {
+  it('loads the review badge for the secondary member', async () => {
     const { calls } = mockFetch(({ method, url }) => {
       if (method === 'GET' && url === '/api/config') return jsonResponse(fixtureConfig);
+      if (method === 'GET' && url === '/api/periods') return jsonResponse(periods);
       return undefined;
     });
 
     renderWithProviders(<App />, { route: '/claim', session: secondarySession });
 
     expect(await within(await screen.findByRole('navigation', { name: 'Main' })).findByRole('link', { name: 'Log a claim' })).toBeInTheDocument();
-    expect(periodFetches(calls)).toBe(0);
+    expect(await screen.findByRole('link', { name: 'Review (7 lines to review)' })).toBeInTheDocument();
+    expect(periodFetches(calls)).toBe(2);
   });
 });

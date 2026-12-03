@@ -2,6 +2,7 @@ import {
   Brain,
   CirclePlus,
   HandCoins,
+  Wallet,
   LayoutDashboard,
   Receipt,
   Settings,
@@ -42,16 +43,17 @@ const NAV_GROUPS: NavGroup[] = [
   {
     label: 'Money',
     items: [
-      { to: '/', label: 'Dashboard', roles: ['primary'], icon: LayoutDashboard },
+      { to: '/', label: 'Dashboard', roles: ['primary', 'secondary'], icon: LayoutDashboard },
+      { to: '/income', label: 'Income', roles: ['primary', 'secondary'], icon: Wallet },
       {
         to: '/transactions',
         label: 'Transactions',
-        roles: ['primary'],
+        roles: ['primary', 'secondary'],
         icon: Receipt,
         children: [
-          { to: REVIEW_PATH, label: 'Review', roles: ['primary'] },
-          { to: '/upload', label: 'Upload statement', roles: ['primary'] },
-          { to: '/transfers', label: 'Transfers', roles: ['primary'] },
+          { to: REVIEW_PATH, label: 'Review', roles: ['primary', 'secondary'] },
+          { to: '/upload', label: 'Upload statement', roles: ['primary', 'secondary'] },
+          { to: '/transfers', label: 'Transfers', roles: ['primary', 'secondary'] },
         ],
       },
     ],
@@ -62,9 +64,8 @@ const NAV_GROUPS: NavGroup[] = [
       {
         to: '/claims',
         label: 'Claims',
-        roles: ['primary'],
+        roles: ['primary', 'secondary'],
         icon: HandCoins,
-        // The partner sees only this page; with its parent hidden it stands on its own, with this icon.
         children: [{ to: '/claim', label: 'Log a claim', roles: ['primary', 'secondary'], icon: CirclePlus }],
       },
     ],
@@ -72,8 +73,8 @@ const NAV_GROUPS: NavGroup[] = [
   {
     label: 'Setup',
     items: [
-      { to: '/memory', label: 'Merchant memory', roles: ['primary'], icon: Brain },
-      { to: '/settings', label: 'Settings', roles: ['primary'], icon: Settings },
+      { to: '/memory', label: 'Merchant memory', roles: ['primary', 'secondary'], icon: Brain },
+      { to: '/settings', label: 'Settings', roles: ['primary', 'secondary'], icon: Settings },
     ],
   },
 ];
@@ -110,7 +111,6 @@ export function NavLinks({ role, onNavigate, reviewPeriod = null, reviewCount = 
   const { pathname } = useLocation();
   const idBase = useId();
   const groups = visibleGroups(role);
-  // One group (the partner's single page) needs no heading.
   const labelled = groups.length > 1;
 
   function badge(item: NavItem) {

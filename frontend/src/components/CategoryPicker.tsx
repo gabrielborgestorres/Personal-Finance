@@ -203,7 +203,7 @@ export function CategoryPicker({
   const config = useConfig();
   const reloadConfig = useReloadConfig();
   const session = useContext(AuthContext)?.session ?? null;
-  const isPrimary = session?.role === 'primary';
+  const authenticated = !!session;
   const emojis = config.category_emojis;
   const idBase = useId();
   const valueId = `${idBase}-value`;
@@ -224,8 +224,8 @@ export function CategoryPicker({
   const [error, setError] = useState<string | null>(null);
 
   const options = useMemo(() => categoryOptions(config.categories, value), [config.categories, value]);
-  const canAdd = allowAdd && isPrimary;
-  const suggestFor = isPrimary ? merchant?.trim() || null : null;
+  const canAdd = allowAdd && authenticated;
+  const suggestFor = authenticated ? merchant?.trim() || null : null;
 
   const sections = useMemo<Section[]>(() => {
     if (!query.trim()) return browseSections(options, emojis, suggestions);

@@ -13,7 +13,7 @@ Definitions
       personal             -> the account owner bears 100 %
       secondary_personal   -> the secondary user bears 100 %
       primary_personal     -> the primary user bears 100 %
-      shared_proportional  -> primary_ratio / secondary_ratio (from config)
+      shared_proportional  -> the month’s actual income ratio or the household equal setting
       shared_equal         -> 50 / 50
 
 * Who *paid* is ``AppConfig.payer_for_account(account_id)`` for transactions (the
@@ -60,9 +60,10 @@ from decimal import ROUND_HALF_UP, Decimal
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.config import APPROVED_STATUSES, CLAIM_TYPES, TRANSFER_CATEGORY_PREFIX, AppConfig
-from app.models import LedgerPeriod, PartnerClaim, Transaction
+from app.config import APPROVED_STATUSES, CLAIM_TYPES, INCOME_CATEGORY_PREFIX, TRANSFER_CATEGORY_PREFIX, AppConfig
+from app.models import PartnerClaim, SettlementSnapshot, Transaction
 from app.schemas import SettlementLine, SettlementSummary
+from app.services import income
 
 SHARED_CLAIM_TYPES: tuple[str, ...] = ("shared_proportional", "shared_equal")
 SETTLEMENT_CATEGORY = "Transfers:Settlement"
@@ -118,94 +119,135 @@ def claim_shares(amount: Decimal, claim_type: str, paid_by: str, config: AppConf
     return allocate(amount, claim_type, paid_by, config)
 
 
-def compute_settlement(db: Session, period_key: str, config: AppConfig) -> SettlementSummary:
-    """Aggregate approved transactions and partner claims for ``period_key``.
+Shares = tuple[Decimal | None, Decimal | None]
 
-    Read-only apart from an initial ``flush()`` so that rows the caller has added to
-    the session but not yet flushed are included. A period that does not exist yields
-    an all-zero summary rather than an error.
-    """
+
+def period_shares(
+    amount: Decimal, claim_type: str, owner: str, config: AppConfig, basis: income.Basis
+) -> Shares:
+    if claim_type != "shared_proportional":
+        return allocate(amount, claim_type, owner, config)
+    if basis.ratio is None:
+        return None, None
+    raw_primary = (
+        amount * basis.primary_income / basis.total_income
+        if basis.primary_income is not None and basis.total_income is not None else amount * basis.ratio
+    )
+    primary = quantize(raw_primary, min(config.settlement.rounding_decimals, 2))
+    return primary, amount - primary
+
+
+def transaction_shares(txn: Transaction, config: AppConfig, basis: income.Basis) -> Shares:
+    if basis.historical or txn.claim_type != "shared_proportional":
+        return txn.allocated_primary_amount, txn.allocated_secondary_amount
+    return period_shares(txn.amount, txn.claim_type, config.primary_user_id, config, basis)
+
+
+def booked_claim_shares(claim: PartnerClaim, config: AppConfig, basis: income.Basis) -> Shares:
+    if basis.historical or claim.claim_type != "shared_proportional":
+        return claim.primary_owes, claim.secondary_owes
+    return period_shares(claim.amount, claim.claim_type, claim.paid_by, config, basis)
+
+
+@dataclass(frozen=True)
+class Expense:
+    row: Transaction | PartnerClaim
+    amount: Decimal
+    primary: Decimal | None
+    secondary: Decimal | None
+    paid_by: str
+
+    @property
+    def is_shared(self) -> bool:
+        return self.row.claim_type in SHARED_CLAIM_TYPES
+
+
+def attributed_expenses(
+    db: Session, period_key: str, config: AppConfig, basis: income.Basis
+) -> list[Expense]:
+    rows = []
+    for txn in _approved_non_transfer_transactions(db, period_key):
+        primary, secondary = transaction_shares(txn, config, basis)
+        rows.append(Expense(
+            txn, -txn.amount, -primary if primary is not None else None,
+            -secondary if secondary is not None else None, _payer_for_transaction(txn, config),
+        ))
+    for claim in _claims(db, period_key):
+        primary, secondary = booked_claim_shares(claim, config, basis)
+        rows.append(Expense(claim, claim.amount, primary, secondary, claim.paid_by))
+    return rows
+
+
+def compute_settlement(db: Session, period_key: str, config: AppConfig) -> SettlementSummary:
+    """Compute debt from the same cost attribution used in the income and expense views."""
     db.flush()
     decimals = config.settlement.rounding_decimals
-    summary = _empty_summary(period_key, config)
-    if not period_key or db.get(LedgerPeriod, period_key) is None:
-        return summary
-
+    basis = income.resolve(db, config, period_key)
+    summary = _empty_summary(period_key, config, basis)
     buckets = _Buckets()
     lines: list[SettlementLine] = []
-
-    for txn in _approved_non_transfer_transactions(db, period_key):
-        payer = _payer_for_transaction(txn, config)
-        paid_by_primary = config.is_primary(payer)
-        primary_share = _as_decimal(txn.allocated_primary_amount)
-        secondary_share = _as_decimal(txn.allocated_secondary_amount)
-        effect = _effect(paid_by_primary, primary_share, secondary_share)
+    unresolved = False
+    for record in attributed_expenses(db, period_key, config, basis):
+        row = record.row
+        if isinstance(row, PartnerClaim) and not row.is_settled:
+            summary.unsettled_claim_count += 1
+        if record.primary is None or record.secondary is None:
+            unresolved = True
+            continue
+        paid_by_primary = config.is_primary(record.paid_by)
+        effect = _effect(paid_by_primary, -record.primary, -record.secondary)
         if effect == 0:
             continue
-        buckets.add(effect, paid_by_primary, txn.claim_type in SHARED_CLAIM_TYPES)
-        lines.append(
-            SettlementLine(
-                source="transaction",
-                id=txn.id,
-                date=txn.transaction_date,
-                merchant=txn.cleaned_merchant,
-                amount=_as_decimal(txn.amount),
-                claim_type=txn.claim_type,
-                paid_by=payer,
-                primary_share=primary_share,
-                secondary_share=secondary_share,
-                effect_on_secondary_owes=effect,
-            )
-        )
+        buckets.add(effect, paid_by_primary, record.is_shared)
+        transaction = isinstance(row, Transaction)
+        lines.append(SettlementLine(
+            source="transaction" if transaction else "claim",
+            id=row.id,
+            date=row.transaction_date if transaction else row.claim_date,
+            merchant=row.cleaned_merchant if transaction else row.merchant,
+            amount=-record.amount,
+            claim_type=row.claim_type,
+            paid_by=record.paid_by,
+            primary_share=-record.primary,
+            secondary_share=-record.secondary,
+            effect_on_secondary_owes=effect,
+        ))
 
-    unsettled = 0
-    for claim in _claims(db, period_key):
-        if not claim.is_settled:
-            unsettled += 1
-        paid_by_primary = config.is_primary(claim.paid_by)
-        # Claims are stored as positive costs; present them in ledger sign.
-        primary_share = -_as_decimal(claim.primary_owes)
-        secondary_share = -_as_decimal(claim.secondary_owes)
-        effect = _effect(paid_by_primary, primary_share, secondary_share)
-        if effect == 0:
-            continue
-        buckets.add(effect, paid_by_primary, claim.claim_type in SHARED_CLAIM_TYPES)
-        lines.append(
-            SettlementLine(
-                source="claim",
-                id=claim.id,
-                date=claim.claim_date,
-                merchant=claim.merchant,
-                amount=-_as_decimal(claim.amount),
-                claim_type=claim.claim_type,
-                paid_by=claim.paid_by,
-                primary_share=primary_share,
-                secondary_share=secondary_share,
-                effect_on_secondary_owes=effect,
-            )
-        )
-
-    # Both sources arrive date-ordered; a stable sort merges them by date.
-    lines.sort(key=lambda line: line.date)
-
-    summary.secondary_share_of_primary_paid_shared = quantize(buckets.secondary_share_of_primary_paid_shared, decimals)
-    summary.primary_share_of_secondary_paid_shared = quantize(buckets.primary_share_of_secondary_paid_shared, decimals)
-    summary.secondary_personal_on_primary_paid = quantize(buckets.secondary_personal_on_primary_paid, decimals)
-    summary.primary_personal_on_secondary_paid = quantize(buckets.primary_personal_on_secondary_paid, decimals)
+    p_shared = quantize(buckets.primary_share_of_secondary_paid_shared, decimals)
+    s_shared = quantize(buckets.secondary_share_of_primary_paid_shared, decimals)
+    p_personal = quantize(buckets.primary_personal_on_secondary_paid, decimals)
+    s_personal = quantize(buckets.secondary_personal_on_primary_paid, decimals)
+    snapshot = db.get(SettlementSnapshot, period_key) if basis.historical else None
+    if snapshot is not None:
+        p_shared = snapshot.primary_share_of_secondary_paid_shared
+        s_shared = snapshot.secondary_share_of_primary_paid_shared
+        p_personal = snapshot.primary_personal_on_secondary_paid
+        s_personal = snapshot.secondary_personal_on_primary_paid
+    summary.secondary_share_of_primary_paid_shared = None if unresolved else s_shared
+    summary.primary_share_of_secondary_paid_shared = None if unresolved else p_shared
+    summary.secondary_personal_on_primary_paid = None if unresolved else s_personal
+    summary.primary_personal_on_secondary_paid = None if unresolved else p_personal
     summary.net_owed_by_secondary = (
-        summary.secondary_share_of_primary_paid_shared
-        - summary.primary_share_of_secondary_paid_shared
-        + summary.secondary_personal_on_primary_paid
-        - summary.primary_personal_on_secondary_paid
+        snapshot.net_owed_by_secondary if snapshot is not None else
+        None if unresolved else s_shared - p_shared + s_personal - p_personal
     )
-    # Imported here: the balance module builds on this one.
+
     from app.services.balance import ledger_payments_total
 
     summary.settlement_payments_received = ledger_payments_total(db, period_key, config)
     summary.pending_review_count = _pending_review_count(db, period_key)
-    summary.unsettled_claim_count = unsettled
-    summary.lines = lines
+    summary.lines = sorted(lines, key=lambda line: line.date)
     return summary
+
+
+def freeze_shares(db: Session, period_key: str, config: AppConfig, basis: income.Basis) -> None:
+    """Freeze the allocated cents alongside the period snapshot for historical views."""
+    for txn in db.scalars(select(Transaction).where(
+        Transaction.period_key == period_key, Transaction.claim_type == "shared_proportional"
+    )):
+        txn.allocated_primary_amount, txn.allocated_secondary_amount = transaction_shares(txn, config, basis)
+    for claim in _claims(db, period_key):
+        claim.primary_owes, claim.secondary_owes = booked_claim_shares(claim, config, basis)
 
 
 # --------------------------------------------------------------------------- #
@@ -284,14 +326,15 @@ def _payer_for_transaction(txn: Transaction, config: AppConfig) -> str:
     return config.primary_user_id
 
 
-def _empty_summary(period_key: str, config: AppConfig) -> SettlementSummary:
+def _empty_summary(period_key: str, config: AppConfig, basis: income.Basis) -> SettlementSummary:
     zero = quantize(Decimal(0), config.settlement.rounding_decimals)
     return SettlementSummary(
         period_key=period_key,
         primary_user_id=config.primary_user_id,
         secondary_user_id=config.secondary_user_id,
-        primary_ratio=config.primary_ratio,
-        secondary_ratio=config.secondary_ratio,
+        primary_ratio=basis.ratio,
+        secondary_ratio=1 - basis.ratio if basis.ratio is not None else None,
+        allocation_status=basis.status,
         secondary_share_of_primary_paid_shared=zero,
         primary_share_of_secondary_paid_shared=zero,
         secondary_personal_on_primary_paid=zero,
@@ -311,6 +354,7 @@ def _approved_non_transfer_transactions(db: Session, period_key: str) -> list[Tr
             Transaction.is_internal_transfer.is_not(True),
             Transaction.is_split.is_not(True),
             ~Transaction.category.startswith(TRANSFER_CATEGORY_PREFIX),
+            ~Transaction.category.startswith(INCOME_CATEGORY_PREFIX),
         )
         .order_by(Transaction.transaction_date, Transaction.created_at, Transaction.split_index)
     )

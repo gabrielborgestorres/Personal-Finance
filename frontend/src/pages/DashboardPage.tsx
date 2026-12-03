@@ -11,6 +11,7 @@ import { ErrorMessage } from '../components/ErrorMessage';
 import { FirstRunChecklist } from '../components/FirstRunChecklist';
 import { InvestmentCard } from '../components/InvestmentCard';
 import { LoadingState } from '../components/LoadingState';
+import { IncomeResult } from '../components/IncomeResult';
 import { MetricsSection } from '../components/MetricsSection';
 import { Notice } from '../components/Notice';
 import { PageHeader } from '../components/PageHeader';
@@ -251,6 +252,7 @@ export function DashboardPage() {
           {!year && (
             <SettlementBanner period={period} periodInfo={periodInfo} refreshKey={refreshKey} onChanged={bump} />
           )}
+          {!year && <IncomeResult period={period} refreshKey={refreshKey} />}
           <MetricsSection
             year={year}
             period={period}

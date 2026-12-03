@@ -20,7 +20,7 @@ export function Layout() {
   const location = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
   // One GET /api/periods for the Review badge; pages that load the periods again share theirs, so no polling.
-  const periods = useAsync(() => api.listPeriods(), 'nav-periods', session?.role === 'primary');
+  const periods = useAsync(() => api.listPeriods(), 'nav-periods', !!session);
   const { setData: setPeriods, reload: refreshPeriods } = periods;
   const share = useCallback((list: PeriodOut[]) => setPeriods(() => list), [setPeriods]);
   const badgeSync = useMemo(() => ({ share, refresh: refreshPeriods }), [share, refreshPeriods]);

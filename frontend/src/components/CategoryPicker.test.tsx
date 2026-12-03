@@ -301,12 +301,12 @@ describe('<CategoryPicker />', () => {
     expect(suggestionCalls(calls)).toHaveLength(0);
   });
 
-  it('asks nothing for the secondary user', async () => {
+  it('fetches suggestions for the secondary user', async () => {
     const user = userEvent.setup();
     const { calls } = mockFetch(() => undefined);
     const { button } = renderPicker({ session: secondarySession });
     await user.click(button);
-    expect(suggestionCalls(calls)).toHaveLength(0);
+    await waitFor(() => expect(suggestionCalls(calls)).toHaveLength(1));
   });
 
   it('adds a category typed as "Group:Name" beside its group, reloads the config and picks it', async () => {
@@ -378,13 +378,13 @@ describe('<CategoryPicker />', () => {
     expect(screen.getByText('No categories match.')).toBeInTheDocument();
   });
 
-  it('offers nothing to add to the secondary user', async () => {
+  it('offers category creation to the secondary user', async () => {
     const user = userEvent.setup();
     mockFetch(() => undefined);
     const { button } = renderPicker({ session: secondarySession });
     await user.click(button);
     await user.type(search(), 'Takeaway');
-    expect(within(listbox()).queryByRole('option')).not.toBeInTheDocument();
-    expect(search()).toHaveAttribute('placeholder', 'Search…');
+    expect(within(listbox()).getByRole('option', { name: /Add/ })).toBeInTheDocument();
+    expect(search()).toHaveAttribute('placeholder', 'Search or add…');
   });
 });

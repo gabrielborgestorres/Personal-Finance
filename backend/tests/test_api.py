@@ -20,7 +20,7 @@ from app.routers.claims import earliest_claim_date
 from app.services import guesser, periods
 from app.services.ingestion import NO_ACCOUNT_MESSAGE, UNCLEAR_ACCOUNT_MESSAGE, AccountResolutionError
 from tests.conftest import requires_db
-from tests.factories import make_claim, make_transaction
+from tests.factories import make_claim, make_transaction, seed_monthly_income
 from tests.fixtures import generate
 
 pytestmark = pytest.mark.usefixtures("client")
@@ -133,16 +133,16 @@ def test_login_and_role_gates(client, primary_headers, secondary_headers):
     me = client.get("/api/auth/me", headers=secondary_headers).json()
     assert me["role"] == "secondary" and me["user_id"] == "user_secondary"
 
-    # secondary may read config / settlement / claims but nothing else
+    # Both household identities can use the app.
     assert client.get("/api/config", headers=secondary_headers).status_code == 200
     assert client.get("/api/settlement/2026-08", headers=secondary_headers).status_code == 200
     assert client.get("/api/claims", headers=secondary_headers).status_code == 200
     for path in ("/api/transactions", "/api/periods", "/api/metrics/2026-08", "/api/memory", "/api/statements"):
-        assert client.get(path, headers=secondary_headers).status_code == 403, path
+        assert client.get(path, headers=secondary_headers).status_code == 200, path
 
     cfg = client.get("/api/config", headers=primary_headers).json()
     assert cfg["currency_symbol"] == "£"
-    assert abs(cfg["split"]["primary_ratio"] - 0.555556) < 1e-6
+    assert cfg["split"]["primary_ratio"] is None
     assert "primary_personal" in cfg["claim_types"]
     assert "base_salary_pa" not in str(cfg)  # salaries never leave the server
     labels = {a["id"]: a["label"] for a in cfg["accounts"]}
@@ -156,7 +156,9 @@ def test_login_and_role_gates(client, primary_headers, secondary_headers):
 
 
 @requires_db
-def test_upload_amex_statement_end_to_end(client, primary_headers, llm_stub, fixtures_dir):
+def test_upload_amex_statement_end_to_end(client, primary_headers, llm_stub, fixtures_dir, seeded_db, config):
+    seed_monthly_income(seeded_db, config, '2026-08')
+    seeded_db.commit()
     resp = upload(client, primary_headers, fixtures_dir["amex_pdf"])
     assert resp.status_code == 200, resp.text
     result = resp.json()
@@ -238,7 +240,11 @@ def test_upload_amex_statement_end_to_end(client, primary_headers, llm_stub, fix
 
 
 @requires_db
-def test_checking_statement_rules_transfers_and_mirrors(client, primary_headers, llm_stub, fixtures_dir):
+def test_checking_statement_rules_transfers_and_mirrors(
+    client, primary_headers, llm_stub, fixtures_dir, seeded_db, config
+):
+    seed_monthly_income(seeded_db, config, '2026-08')
+    seeded_db.commit()
     assert upload(client, primary_headers, fixtures_dir["amex_pdf"]).status_code == 200
     resp = upload(client, primary_headers, fixtures_dir["hsbc_table_pdf"])
     assert resp.status_code == 200, resp.text
@@ -584,10 +590,12 @@ def test_reflagging_an_investment_transfer_recreates_its_mirror(client, primary_
 
 
 @requires_db
-def test_claims_and_settlement(client, primary_headers, secondary_headers, llm_stub, fixtures_dir):
+def test_claims_and_settlement(client, primary_headers, secondary_headers, llm_stub, fixtures_dir, seeded_db, config):
+    seed_monthly_income(seeded_db, config, '2026-08')
+    seeded_db.commit()
     assert upload(client, primary_headers, fixtures_dir["hsbc_table_pdf"]).status_code == 200
 
-    # Secondary submits a shared claim; paid_by is forced to the secondary user.
+    # The secondary user can submit a shared claim and choose the payer.
     resp = client.post(
         "/api/claims",
         headers=secondary_headers,
@@ -596,7 +604,7 @@ def test_claims_and_settlement(client, primary_headers, secondary_headers, llm_s
             "amount": "100.00",
             "merchant": "Corner Shop",
             "claim_type": "shared_proportional",
-            "paid_by": "user_primary",
+            "paid_by": "user_secondary",
         },
     )
     assert resp.status_code == 201, resp.text
@@ -650,9 +658,8 @@ def test_claims_and_settlement(client, primary_headers, secondary_headers, llm_s
     assert client.post("/api/settlement/entries", headers=primary_headers, json=payment).status_code == 201
     assert client.get("/api/settlement/2026-08", headers=primary_headers).json()["unsettled_claim_count"] == 0
 
-    # Secondary may not delete a settled claim, primary may.
-    assert client.delete(f"/api/claims/{claim['id']}", headers=secondary_headers).status_code == 403
-    assert client.delete(f"/api/claims/{claim['id']}", headers=primary_headers).status_code == 204
+    # Either member can delete an open month's settled claim.
+    assert client.delete(f"/api/claims/{claim['id']}", headers=secondary_headers).status_code == 204
     assert client.get("/api/settlement/2026-08", headers=primary_headers).json()["unsettled_claim_count"] == 0
     # The month still holds the uploaded transactions, so its period stays.
     assert "2026-08" in {p["period_key"] for p in client.get("/api/periods", headers=primary_headers).json()}
@@ -785,7 +792,9 @@ def test_period_cleanup_checks_every_table_that_files_under_a_period(seeded_db, 
 
 
 @requires_db
-def test_metrics_audit_and_period_close(client, primary_headers, llm_stub, fixtures_dir):
+def test_metrics_audit_and_period_close(client, primary_headers, llm_stub, fixtures_dir, seeded_db, config):
+    seed_monthly_income(seeded_db, config, '2026-08')
+    seeded_db.commit()
     assert (
         upload(client, primary_headers, fixtures_dir["energy_history_csv"], account_id="acc_checking_hsbc").status_code
         == 200

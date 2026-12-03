@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.auth import require_primary
+from app.auth import require_any_role
 from app.config import AppConfig
 from app.database import get_db
 from app.deps import get_effective_config
@@ -14,7 +14,7 @@ from app.models import Transaction, TransferBuffer
 from app.schemas import ManualMatchRequest, RematchOut, TransferBufferOut
 from app.services import transfers
 
-router = APIRouter(prefix="/transfers", tags=["transfers"], dependencies=[Depends(require_primary)])
+router = APIRouter(prefix="/transfers", tags=["transfers"], dependencies=[Depends(require_any_role)])
 
 
 def _to_out(entry: TransferBuffer, db: Session) -> TransferBufferOut:

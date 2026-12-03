@@ -6,12 +6,12 @@ from decimal import Decimal
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from sqlalchemy.orm import Session
 
-from app.auth import require_primary
+from app.auth import require_any_role
 from app.database import get_db
 from app.schemas import MemoryOut
 from app.services import memory
 
-router = APIRouter(prefix="/memory", tags=["memory"], dependencies=[Depends(require_primary)])
+router = APIRouter(prefix="/memory", tags=["memory"], dependencies=[Depends(require_any_role)])
 
 
 @router.get("", response_model=list[MemoryOut])

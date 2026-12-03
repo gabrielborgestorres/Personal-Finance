@@ -206,7 +206,7 @@ def test_default_github_dependency_is_a_shared_client():
     assert isinstance(system_router.get_updater(settings), UpdaterClient)
 
 
-def test_system_endpoints_are_primary_only(client, primary_headers, secondary_headers, monkeypatch):
+def test_system_endpoints_are_available_to_both_members(client, primary_headers, secondary_headers, monkeypatch):
     from app.routers import system as system_router
 
     # The pre-update backup is covered in test_backups.py; here it simply succeeds.
@@ -219,7 +219,7 @@ def test_system_endpoints_are_primary_only(client, primary_headers, secondary_he
     client.app.dependency_overrides[system_router.get_updater] = lambda: UpdaterClient(
         settings, transport=fake.transport
     )
-    assert client.get("/api/system", headers=secondary_headers).status_code == 403
+    assert client.get("/api/system", headers=secondary_headers).status_code == 200
     info = client.get("/api/system", headers=primary_headers).json()
     assert info["app"]["name"] == "Settl" and info["update_available"] is True
     assert client.post("/api/system/check", headers=primary_headers).status_code == 200

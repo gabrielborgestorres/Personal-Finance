@@ -47,6 +47,19 @@ def ensure_period(db: Session, period_key: str) -> LedgerPeriod:
     return get_or_create_period(db, period_key)
 
 
+def seed_monthly_income(db: Session, config: AppConfig, period_key: str) -> None:
+    """Fund a synthetic legacy scenario with manual income at the same fixture ratio."""
+    from app.models import IncomeReceipt, IncomeSource
+
+    period = get_or_create_period(db, period_key)
+    for user in (config.users.primary, config.users.secondary):
+        source = IncomeSource(period_key=period_key, user_id=user.id, name="Synthetic monthly income")
+        source.receipts.append(IncomeReceipt(amount=user.total_income_pa, received_on=period.start_date))
+        db.add(source)
+    period.income_confirmed = True
+    db.flush()
+
+
 def make_transaction(
     db: Session,
     config: AppConfig,

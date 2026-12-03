@@ -3,8 +3,9 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { api, editErrorMessage, isApiError, type AppConfig, type ClaimCreate, type ClaimOut, type ClaimType } from '../api';
 import { useAuth } from '../auth/AuthContext';
 import { useConfig, useCurrency, useNames } from '../config/ConfigContext';
+import { useAsync } from '../hooks/useAsync';
 import { claimDateProblem, earliestClaimDate, isDateProblem, isLargeClaim } from '../lib/claims';
-import { todayIso } from '../lib/dates';
+import { periodKeyForDate, todayIso } from '../lib/dates';
 import { claimTypeEffect } from '../lib/format';
 import { splitPreviewText } from '../lib/household';
 import { formatMoney, normaliseAmountInput } from '../lib/money';
@@ -36,6 +37,7 @@ interface SplitOption {
  */
 function incomeSplitHint(names: Names, split: AppConfig['split']): string {
   if (split.strategy === 'equal_50_50') return 'Shared cost, split by income (currently 50/50, as the household splits equally)';
+  if (split.primary_ratio === null || split.secondary_ratio === null) return 'Shared cost, divided by actual income in the claim’s month';
   const primary = Number(split.primary_ratio);
   const secondary = Number(split.secondary_ratio);
   if (!Number.isFinite(primary) || !Number.isFinite(secondary)) return 'Shared cost, divided by income';
@@ -85,7 +87,14 @@ export function ClaimForm({ onCreated, onDateChange }: Props) {
   /** A large amount waiting for the user to say "log it"; null when no question is open. */
   const [confirmAmount, setConfirmAmount] = useState<string | null>(null);
 
-  const isPrimary = session?.role === 'primary';
+  const authenticated = !!session;
+  const period = periodKeyForDate(claimDate);
+  const income = useAsync(() => api.getIncome(period), `claim-income:${period}`, authenticated);
+  const split = {
+    ...config.split,
+    primary_ratio: income.data?.allocation.primary_ratio ?? null,
+    secondary_ratio: income.data?.allocation.secondary_ratio ?? null,
+  };
   const submitRef = useRef<HTMLButtonElement>(null);
 
   // The "Log it?" prompt replaces the submit button; when it goes (answered or
@@ -153,7 +162,7 @@ export function ClaimForm({ onCreated, onDateChange }: Props) {
       claim_type: claimType,
     };
     if (description.trim()) body.description = description.trim();
-    if (isPrimary) body.paid_by = paidBy;
+    if (authenticated) body.paid_by = paidBy;
     try {
       const created = await api.createClaim(body);
       onCreated(created);
@@ -298,7 +307,7 @@ export function ClaimForm({ onCreated, onDateChange }: Props) {
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block text-sm font-semibold text-ink">{opt.label(names)}</span>
-                  <span className="block text-xs text-ink-3">{opt.hint(names, config.split, paidBy === config.users.primary.id ? 'primary' : 'secondary')}</span>
+                  <span className="block text-xs text-ink-3">{opt.hint(names, split, paidBy === config.users.primary.id ? 'primary' : 'secondary')}</span>
                 </span>
                 <input
                   type="radio"
@@ -314,7 +323,7 @@ export function ClaimForm({ onCreated, onDateChange }: Props) {
         </div>
       </fieldset>
 
-      {isPrimary && (
+      {authenticated && (
         <div>
           <label htmlFor="claim-paid-by" className={labelBase}>
             Paid by

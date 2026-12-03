@@ -12,7 +12,7 @@ from app.models import PartnerClaim, StatementUpload, Transaction, TransferBuffe
 from app.services import ingestion
 from app.services.parsers.base import ParsedStatement, ParsedTransaction, StatementMetadata
 from tests.conftest import requires_db
-from tests.factories import make_transaction
+from tests.factories import make_transaction, seed_monthly_income
 from tests.fixtures import generate
 from tests.test_api import find, keyword_llm, list_txns, upload
 
@@ -110,7 +110,9 @@ def test_removing_the_checking_leg_removes_its_mirror(client, primary_headers, l
 
 
 @requires_db
-def test_closed_period_locks_edits(client, primary_headers, llm_stub, fx):
+def test_closed_period_locks_edits(client, primary_headers, llm_stub, fx, seeded_db, config):
+    seed_monthly_income(seeded_db, config, '2026-08')
+    seeded_db.commit()
     assert upload(client, primary_headers, fx["hsbc_table_pdf"]).status_code == 200
     claim = client.post(
         "/api/claims",

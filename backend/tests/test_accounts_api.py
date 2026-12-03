@@ -80,7 +80,7 @@ def test_crud_over_the_api(client, primary_headers, secondary_headers):
     listed = client.get("/api/accounts", headers=primary_headers).json()
     assert {a["id"] for a in listed} >= {"acc_checking_hsbc", "acc_cc_amex", "acc_invest_robinhood"}
     assert all(a["transaction_count"] == 0 and a["is_active"] for a in listed)
-    assert client.get("/api/accounts", headers=secondary_headers).status_code == 403
+    assert client.get("/api/accounts", headers=secondary_headers).status_code == 200
 
     created = client.post("/api/accounts", json=NEW_CARD, headers=primary_headers)
     assert created.status_code == 201, created.text

@@ -9,7 +9,6 @@ import {
   fieldForError,
   householdFormChanged,
   householdFormFrom,
-  NO_INCOME_MESSAGE,
   parseHouseholdForm,
   ROUNDING_MAX,
   ROUNDING_MIN,
@@ -114,7 +113,7 @@ function PersonCard({ person, title, fields, symbol, problems, disabled, idFor, 
           />
         </Field>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field id={salaryId} label="Annual salary" help="Before tax, per year." problem={problems[`${person}.base_salary_pa`]}>
+          <Field id={salaryId} label="Annual salary" help="Legacy annual setting. Monthly allocations use actual receipts." problem={problems[`${person}.base_salary_pa`]}>
             <AmountInput
               id={salaryId}
               value={fields.base_salary_pa}
@@ -313,7 +312,7 @@ export function HouseholdPanel() {
         />
       </div>
 
-      <Card icon={Scale} title="How shared costs are split" description="Applies to every shared line and claim; personal items are never split.">
+      <Card icon={Scale} title="How shared costs are split" description="Applies to proportional shared expenses.">
         <fieldset className="space-y-3">
           <legend className="sr-only">Split strategy</legend>
           <RadioOption<SplitStrategy>
@@ -324,7 +323,7 @@ export function HouseholdPanel() {
             disabled={saving}
             label={PROPORTIONAL_LABEL}
             problemId={problems.split_strategy ? f('split-problem') : undefined}
-            hint="Each person pays the share their income is of the household's total."
+            hint="Each person pays their share of the actual income recorded for the expense month."
             onChange={(value) => setField('split_strategy', value)}
           />
           <RadioOption<SplitStrategy>
@@ -345,8 +344,8 @@ export function HouseholdPanel() {
               {splitPreviewText(preview, names)}
             </p>
           ) : (
-            <p id={f('split-problem')} aria-live="polite" className="mt-1 text-sm text-critical-ink">
-              {problems.split_strategy ?? NO_INCOME_MESSAGE}
+            <p id={f('split-problem')} aria-live="polite" className="mt-1 text-sm text-ink-2">
+              The Income page shows the proportional split for each month.
             </p>
           )}
         </div>

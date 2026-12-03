@@ -8,7 +8,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
 
-from app.auth import require_primary
+from app.auth import require_any_role
 from app.config import AppConfig, Settings
 from app.database import get_db
 from app.deps import get_config, get_settings
@@ -23,7 +23,7 @@ from app.services.updates import (
     system_info,
 )
 
-router = APIRouter(prefix="/system", tags=["system"], dependencies=[Depends(require_primary)])
+router = APIRouter(prefix="/system", tags=["system"], dependencies=[Depends(require_any_role)])
 
 
 _github: GitHubClient | None = None
@@ -143,12 +143,12 @@ def reset(
     ``transactions`` (confirm with ``DELETE TRANSACTIONS``) deletes every transaction
     (split parts and mirror legs included), every transfer-buffer row, statement
     upload, audit report and settlement snapshot, and every ledger period that no
-    partner claim files under, closed ones included. It keeps partner claims (and
-    their periods), merchant memory, accounts and the app settings (AI, household,
+    partner claim, settlement entry or income source files under. It keeps partner claims,
+    manual income, merchant memory, accounts and the app settings (AI, household,
     categories, rules).
 
     ``everything`` (confirm with ``DELETE EVERYTHING``) also deletes partner claims,
-    every period, merchant memory, the app settings and the accounts, then seeds the
+    manual income, every period, merchant memory, the app settings and the accounts, then seeds the
     accounts from ``config.yaml`` again exactly as on first start. Logins stay valid
     (the passwords live in ``.env``).
 

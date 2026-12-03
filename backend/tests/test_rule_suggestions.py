@@ -118,4 +118,4 @@ def test_suggestions_endpoints(client, primary_headers, secondary_headers, seede
     url = "/api/settings/rules/suggestions/dismiss"
     assert client.post(url, headers=primary_headers, json={"key": item["key"]}).status_code == 204
     assert client.get("/api/settings/rules/suggestions", headers=primary_headers).json()["suggestions"] == []
-    assert client.get("/api/settings/rules/suggestions", headers=secondary_headers).status_code == 403
+    assert client.get("/api/settings/rules/suggestions", headers=secondary_headers).status_code == 200

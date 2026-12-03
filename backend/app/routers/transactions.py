@@ -8,11 +8,11 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from sqlalchemy import and_, exists, func, or_, select
 from sqlalchemy.orm import Session, selectinload
 
-from app.auth import require_primary
+from app.auth import require_any_role
 from app.config import CLAIM_TYPES, REVIEW_STATUSES, UNCATEGORIZED, AppConfig
 from app.database import get_db
 from app.deps import get_effective_config
-from app.models import LedgerPeriod, Transaction, TransferBuffer
+from app.models import Transaction, TransferBuffer
 from app.schemas import (
     ApproveRequest,
     AutoApproveItem,
@@ -26,13 +26,24 @@ from app.schemas import (
     TransactionUpdate,
     UnusualOut,
 )
-from app.services import ai_accuracy, auto_approve, ingestion, memory, rules, settlement, splits, transfers, unusual
+from app.services import (
+    ai_accuracy,
+    auto_approve,
+    income,
+    ingestion,
+    memory,
+    rules,
+    settlement,
+    splits,
+    transfers,
+    unusual,
+)
 from app.services.embeddings import EmbeddingClient
 from app.services.guesser import INTERNAL_TRANSFER_CATEGORY
-from app.services.periods import PERIOD_KEY_RE
+from app.services.periods import PERIOD_KEY_RE, ensure_open
 from app.services.providers import get_embedder
 
-router = APIRouter(prefix="/transactions", tags=["transactions"], dependencies=[Depends(require_primary)])
+router = APIRouter(prefix="/transactions", tags=["transactions"], dependencies=[Depends(require_any_role)])
 
 NOTE_MAX_LENGTH = 500
 
@@ -46,8 +57,21 @@ def _outs(db: Session, config: AppConfig, rows: list[Transaction]) -> list[Trans
     """Rows as the API shows them, each flagged when filed unlike its merchant usually is (one history query)."""
     flags = unusual.annotate(db, config, rows)
     out: list[TransactionOut] = []
+    allocations: dict[str, income.Basis] = {}
     for row in rows:
         item = TransactionOut.model_validate(row)
+        key = row.period_key
+        if key and (row.claim_type == "shared_proportional" or row.parts):
+            if key not in allocations:
+                allocations[key] = income.resolve(db, config, key)
+            basis = allocations[key]
+            item.allocated_primary_amount, item.allocated_secondary_amount = settlement.transaction_shares(
+                row, config, basis
+            )
+            for part, dto in zip(row.parts, item.parts, strict=True):
+                dto.allocated_primary_amount, dto.allocated_secondary_amount = settlement.transaction_shares(
+                    part, config, basis
+                )
         flag = flags.get(row.id)
         if flag is not None:
             item.unusual = UnusualOut(
@@ -69,11 +93,8 @@ def _get_or_404(db: Session, txn_id: uuid.UUID) -> Transaction:
 
 def _ensure_editable(db: Session, txn: Transaction) -> None:
     """Edits, approvals and deletions are refused once the period is closed."""
-    if not txn.period_key:
-        return
-    period = db.get(LedgerPeriod, txn.period_key)
-    if period is not None and period.is_closed:
-        raise HTTPException(status.HTTP_409_CONFLICT, f"period {txn.period_key} is closed; reopen it first")
+    if txn.period_key:
+        ensure_open(db, txn.period_key)
 
 
 def _owner_for(txn: Transaction, config: AppConfig) -> str:
@@ -162,6 +183,7 @@ def apply_update(db: Session, txn: Transaction, update: TransactionUpdate, confi
     A ``category`` must be one of ``config.categories`` (matched ignoring case and
     stored in its configured spelling) or ``Uncategorized``; ``subcategory`` is free text.
     """
+    _ensure_editable(db, txn)
     data = update.model_dump(exclude_unset=True)
     _split_guard(txn, data)
     if "note" in data:
@@ -220,7 +242,10 @@ def apply_update(db: Session, txn: Transaction, update: TransactionUpdate, confi
             txn.is_internal_transfer = False
             if not category_given and txn.category == INTERNAL_TRANSFER_CATEGORY:
                 txn.category = UNCATEGORIZED
-    alloc_p, alloc_s = settlement.allocate(Decimal(txn.amount), txn.claim_type, _owner_for(txn, config), config)
+    basis = income.resolve(db, config, txn.period_key or "")
+    alloc_p, alloc_s = settlement.period_shares(
+        Decimal(txn.amount), txn.claim_type, _owner_for(txn, config), config, basis
+    )
     txn.allocated_primary_amount = alloc_p
     txn.allocated_secondary_amount = alloc_s
     db.flush()
@@ -365,9 +390,8 @@ def update_transaction(
     db: Session = Depends(get_db),
     config: AppConfig = Depends(get_effective_config),
     embedder: EmbeddingClient = Depends(get_embedder),
-) -> Transaction:
+) -> TransactionOut:
     txn = _get_or_404(db, txn_id)
-    _ensure_editable(db, txn)
     apply_update(db, txn, body, config)
     # Correcting an already-confirmed transaction is new evidence for the learning loop;
     # a note on its own says nothing about the classification.
@@ -376,7 +400,7 @@ def update_transaction(
         _remember(db, txn, embedder)
     db.commit()
     db.refresh(txn)
-    return txn
+    return _outs(db, config, [txn])[0]
 
 
 @router.post("/approve-batch", response_model=BatchApproveOut)
@@ -391,7 +415,7 @@ def approve_batch(
     missing = [str(i) for i in body.ids if i not in found]
     if missing:
         raise HTTPException(status.HTTP_404_NOT_FOUND, f"unknown transaction id(s): {', '.join(missing)}")
-    for txn in rows:
+    for txn in sorted(rows, key=lambda row: row.period_key or ""):
         _ensure_editable(db, txn)
     for txn in rows:
         _flag_internal_category(db, txn, config)
@@ -399,7 +423,7 @@ def approve_batch(
     db.commit()
     for txn in rows:
         db.refresh(txn)
-    return BatchApproveOut(approved=len(rows), items=[TransactionOut.model_validate(r) for r in rows])
+    return BatchApproveOut(approved=len(rows), items=_outs(db, config, list(rows)))
 
 
 @router.post("/auto-approve", response_model=AutoApproveOut)
@@ -442,17 +466,16 @@ def approve_transaction(
     db: Session = Depends(get_db),
     config: AppConfig = Depends(get_effective_config),
     embedder: EmbeddingClient = Depends(get_embedder),
-) -> Transaction:
+) -> TransactionOut:
     body = body or ApproveRequest()
     txn = _get_or_404(db, txn_id)
-    _ensure_editable(db, txn)
     apply_update(db, txn, body, config)
     if body.is_internal_transfer is None:
         _flag_internal_category(db, txn, config)
     _approve(db, txn, config, embedder, body.remember)
     db.commit()
     db.refresh(txn)
-    return txn
+    return _outs(db, config, [txn])[0]
 
 
 @router.delete("/{txn_id}", status_code=status.HTTP_204_NO_CONTENT)
@@ -473,7 +496,7 @@ def split_transaction(
     body: SplitRequest,
     db: Session = Depends(get_db),
     config: AppConfig = Depends(get_effective_config),
-) -> Transaction:
+) -> TransactionOut:
     """Split a transaction into parts with their own category and claim type.
 
     Replaces any previous split. The parts must sum exactly to the amount and carry
@@ -490,14 +513,15 @@ def split_transaction(
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, str(exc)) from exc
     db.commit()
     db.refresh(txn)
-    return txn
+    return _outs(db, config, [txn])[0]
 
 
 @router.delete("/{txn_id}/split", response_model=TransactionOut)
 def unsplit_transaction(
     txn_id: uuid.UUID,
     db: Session = Depends(get_db),
-) -> Transaction:
+    config: AppConfig = Depends(get_effective_config),
+) -> TransactionOut:
     """Remove a split: the parts are deleted and the parent is an ordinary row again."""
     txn = _get_or_404(db, txn_id)
     _ensure_editable(db, txn)
@@ -507,4 +531,4 @@ def unsplit_transaction(
         raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from exc
     db.commit()
     db.refresh(txn)
-    return txn
+    return _outs(db, config, [txn])[0]

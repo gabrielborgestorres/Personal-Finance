@@ -30,9 +30,9 @@ export const VIEWS: ViewDefinition[] = [
   },
   {
     id: 'micro',
-    label: 'My share',
-    short: 'My share',
-    hint: 'Your true share of expenses after the split.',
+    label: 'Primary share',
+    short: 'Primary share',
+    hint: 'The primary member’s share of expenses after the split.',
     trendKey: 'true_net_expense',
     accentToken: 'accent-micro',
     accent: { bg: 'bg-accent-micro', text: 'text-accent-micro', soft: 'bg-accent-micro/10', ring: 'ring-accent-micro/30' },
@@ -105,7 +105,7 @@ export function storeRefundsMode(mode: RefundsMode): void {
  */
 export interface SubFigure {
   label: string;
-  value: Money;
+  value: Money | null;
   /** A short note under the figure, e.g. how many claims make it up. */
   note?: string;
   /** A note that is a money figure, formatted with the currency: "Refunds £83.00". */
@@ -236,7 +236,7 @@ export function groupCategories(rows: ReadonlyArray<CategoryAmount>): CategoryGr
 
 export interface ViewFigures {
   headlineLabel: string;
-  headline: Money;
+  headline: Money | null;
   subFigures: SubFigure[];
   breakdown: Breakdown;
 }
@@ -254,7 +254,7 @@ export function selectViewFigures(metrics: MetricsOut, view: MetricView, refunds
         breakdown: {
           kind: 'category',
           rows: metrics.micro.by_category.filter((r) => r.category !== PARTNER_CLAIMS_CATEGORY),
-          claims: toNumber(metrics.micro.from_partner_claims) > 0 ? { amount: metrics.micro.from_partner_claims, count: null } : undefined,
+          claims: metrics.micro.from_partner_claims !== null && toNumber(metrics.micro.from_partner_claims) > 0 ? { amount: metrics.micro.from_partner_claims, count: null } : undefined,
         },
       };
     case 'liquidity':

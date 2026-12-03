@@ -18,7 +18,7 @@ interface Props {
   /** The month the banner shows (YYYY-MM); the date may run from its first day to today. */
   period: string;
   /** The outstanding balance in secondary-owes terms: it picks who paid and offers "the full amount". */
-  balanceOut: string;
+  balanceOut: string | null;
   /** Approved ledger settlement payments, checked so the same payment is not counted twice. */
   ledgerPayments: SettlementLedgerPayment[];
   onClose: () => void;

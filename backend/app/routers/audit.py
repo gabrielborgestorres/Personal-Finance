@@ -3,7 +3,7 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
-from app.auth import require_primary
+from app.auth import require_any_role
 from app.config import AppConfig
 from app.database import get_db
 from app.deps import get_effective_config
@@ -13,7 +13,7 @@ from app.services.llm import LLMClient
 from app.services.periods import PERIOD_KEY_RE, get_or_create_period
 from app.services.providers import get_audit_llm
 
-router = APIRouter(prefix="/audit", tags=["audit"], dependencies=[Depends(require_primary)])
+router = APIRouter(prefix="/audit", tags=["audit"], dependencies=[Depends(require_any_role)])
 
 
 def _validate(period_key: str) -> str:

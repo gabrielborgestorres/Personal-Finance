@@ -6,7 +6,7 @@ interface Props {
   onChange: (view: MetricView) => void;
 }
 
-/** Household / My share / Cash flow switch for the dashboard: one compact segmented row, the dots carry the identity. */
+/** Household / Primary share / Cash flow switch for the dashboard: one compact segmented row, the dots carry the identity. */
 export function ViewToggleBar({ view, onChange }: Props) {
   return (
     <div

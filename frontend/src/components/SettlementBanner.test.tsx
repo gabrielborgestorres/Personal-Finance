@@ -643,15 +643,15 @@ describe('<SettlementBanner />', () => {
     expect(await screen.findByRole('status')).toHaveTextContent('Payment removed.');
   });
 
-  it('hides the actions and the deletes from the partner', async () => {
+  it('offers settlement actions to both members', async () => {
     serve(running({ entries: [manualPayment, adjustment] }));
     renderWithProviders(<SettlementBanner period="2026-03" />, { session: secondarySession });
 
     await screen.findByTestId('settlement-headline');
     await openWorking();
     expect(screen.getByTestId('settlement-payments')).toHaveTextContent('Cash for the plumber');
-    expect(screen.queryByRole('button', { name: 'Record a payment' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Set the balance' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /^Delete / })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Record a payment' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Set the balance' })).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: /^Delete / })).toHaveLength(2);
   });
 });

@@ -13,7 +13,7 @@ from fastapi import APIRouter, Depends, HTTPException, Response, status
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from app.auth import require_primary
+from app.auth import require_any_role
 from app.config import AppConfig
 from app.database import get_db
 from app.deps import get_config, get_effective_config
@@ -30,7 +30,7 @@ from app.services.site_settings import (
     RuleTestOut,
 )
 
-router = APIRouter(prefix="/settings", tags=["settings"], dependencies=[Depends(require_primary)])
+router = APIRouter(prefix="/settings", tags=["settings"], dependencies=[Depends(require_any_role)])
 
 
 def _http(exc: ValueError) -> HTTPException:

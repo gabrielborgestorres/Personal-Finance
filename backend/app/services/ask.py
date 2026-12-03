@@ -415,10 +415,12 @@ def _money(config: AppConfig, value: Decimal) -> str:
 def _settlement(db: Session, config: AppConfig, spec: QuerySpec) -> AskResult:
     period = spec.settlement_period or ""
     summary = settlement.compute_settlement(db, period, config)
-    net = Decimal(summary.net_owed_by_secondary)
     primary, secondary = config.users.primary.display_name, config.users.secondary.display_name
     label = _month_label(period)
-    if net > 0:
+    net = summary.net_owed_by_secondary
+    if net is None:
+        answer = f"Monthly income is needed to calculate the proportional settlement for {label}."
+    elif net > 0:
         answer = f"{secondary} owed {primary} {_money(config, net)} for {label}."
     elif net < 0:
         answer = f"{primary} owed {secondary} {_money(config, -net)} for {label}."

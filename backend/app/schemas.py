@@ -5,7 +5,7 @@ from __future__ import annotations
 import uuid
 from datetime import date, datetime
 from decimal import Decimal
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -109,8 +109,8 @@ class TransactionPartOut(BaseModel):
     subcategory: str | None
     claim_type: str
     is_claimable: bool
-    allocated_primary_amount: Decimal
-    allocated_secondary_amount: Decimal
+    allocated_primary_amount: Decimal | None
+    allocated_secondary_amount: Decimal | None
     note: str | None = None
 
 
@@ -132,8 +132,8 @@ class TransactionOut(BaseModel):
     subcategory: str | None
     claim_type: str
     is_claimable: bool
-    allocated_primary_amount: Decimal
-    allocated_secondary_amount: Decimal
+    allocated_primary_amount: Decimal | None
+    allocated_secondary_amount: Decimal | None
     review_status: str
     is_internal_transfer: bool
     linked_transfer_id: uuid.UUID | None
@@ -323,8 +323,8 @@ class ClaimOut(BaseModel):
     description: str | None
     amount: Decimal
     claim_type: str
-    primary_owes: Decimal
-    secondary_owes: Decimal
+    primary_owes: Decimal | None
+    secondary_owes: Decimal | None
     is_settled: bool
     created_at: datetime | None
 
@@ -461,18 +461,19 @@ class SettlementSummary(BaseModel):
     period_key: str
     primary_user_id: str
     secondary_user_id: str
-    primary_ratio: Decimal
-    secondary_ratio: Decimal
-    secondary_share_of_primary_paid_shared: Decimal
-    primary_share_of_secondary_paid_shared: Decimal
-    secondary_personal_on_primary_paid: Decimal
-    primary_personal_on_secondary_paid: Decimal
-    net_owed_by_secondary: Decimal
+    primary_ratio: Decimal | None
+    secondary_ratio: Decimal | None
+    secondary_share_of_primary_paid_shared: Decimal | None
+    primary_share_of_secondary_paid_shared: Decimal | None
+    secondary_personal_on_primary_paid: Decimal | None
+    primary_personal_on_secondary_paid: Decimal | None
+    net_owed_by_secondary: Decimal | None
     # Signed total of the month's approved Transfers:Settlement lines (both directions):
     # positive = the secondary paid the primary, reducing what the secondary owes.
     settlement_payments_received: Decimal = Decimal("0")
     pending_review_count: int = 0
     unsettled_claim_count: int = 0
+    allocation_status: str | None = None
     settlement_due_date: date | None = None
     snapshot: SettlementSnapshotOut | None = None
     lines: list[SettlementLine] = Field(default_factory=list)
@@ -497,7 +498,7 @@ class PersonSpend(BaseModel):
     user_id: str
     paid: Decimal
     """Gross debits on the accounts billed to them, plus the claims they paid."""
-    bears: Decimal
+    bears: Decimal | None
     """Their net share after the split: allocated amounts (refunds netted) plus their side of the claims."""
 
 
@@ -515,9 +516,9 @@ class MacroMetrics(BaseModel):
 
 
 class MicroMetrics(BaseModel):
-    true_net_expense: Decimal
-    from_transactions: Decimal
-    from_partner_claims: Decimal
+    true_net_expense: Decimal | None
+    from_transactions: Decimal | None
+    from_partner_claims: Decimal | None
     by_category: list[CategoryAmount]
 
 
@@ -540,7 +541,7 @@ class TrendPoint(BaseModel):
     household_burn: Decimal
     # household_burn less refunds: the Household headline's default "net" figure.
     household_net: Decimal
-    true_net_expense: Decimal
+    true_net_expense: Decimal | None
     net_cash_flow: Decimal
 
 
@@ -712,3 +713,66 @@ class CategorySuggestionsOut(BaseModel):
     """Categories this merchant was filed under before, most used first."""
     frequent: list[CategoryCount]
     """The most used categories over the last 12 months, most used first."""
+
+
+# Manual monthly income ------------------------------------------------------
+
+IncomeAmount = Annotated[Decimal, Field(ge=0, max_digits=12, decimal_places=2)]
+
+
+class IncomeSourceIn(BaseModel):
+    user_id: str
+    name: str = Field(min_length=1, max_length=128)
+    expected: IncomeAmount | None = None
+    notes: str | None = Field(default=None, max_length=2000)
+
+
+class IncomeReceiptIn(BaseModel):
+    received_on: date
+    amount: IncomeAmount
+
+
+class IncomeReceiptOut(IncomeReceiptIn):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+
+
+class IncomeSourceOut(IncomeSourceIn):
+    id: uuid.UUID
+    actual: Decimal | None
+    outstanding: Decimal | None
+    receipts: list[IncomeReceiptOut]
+
+
+class IncomeAllocation(BaseModel):
+    strategy: Literal["salary_proportional", "equal_50_50"] | None
+    primary_ratio: Decimal | None
+    secondary_ratio: Decimal | None
+    status: Literal["equal", "missing", "both_zero", "confirm_zero", "provisional", "confirmed", "historical"]
+
+
+class IncomePerson(BaseModel):
+    user_id: str
+    expected: Decimal | None
+    actual: Decimal | None
+    outstanding: Decimal | None
+    personal_expenses: Decimal
+    shared_expenses: Decimal | None
+    attributed_expenses: Decimal | None
+    result: Decimal | None
+    savings_rate: Decimal | None
+
+
+class IncomeSummary(BaseModel):
+    period_key: str
+    is_closed: bool
+    allocation: IncomeAllocation
+    people: list[IncomePerson]
+    expected: Decimal | None
+    actual: Decimal | None
+    outstanding: Decimal | None
+    attributed_expenses: Decimal
+    result: Decimal | None
+    sources: list[IncomeSourceOut]
+    recorded_at: datetime | None = None

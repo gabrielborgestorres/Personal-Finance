@@ -68,6 +68,26 @@ CREATE TABLE IF NOT EXISTS ledger_periods (
     closed_at TIMESTAMP WITH TIME ZONE
 );
 
+ALTER TABLE ledger_periods ADD COLUMN IF NOT EXISTS income_confirmed BOOLEAN NOT NULL DEFAULT FALSE;
+
+CREATE TABLE IF NOT EXISTS income_sources (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    period_key VARCHAR(7) NOT NULL REFERENCES ledger_periods(period_key),
+    user_id VARCHAR(64) NOT NULL,
+    name VARCHAR(128) NOT NULL CHECK (length(trim(name)) > 0),
+    expected NUMERIC(12, 2) CHECK (expected >= 0),
+    notes TEXT
+);
+CREATE INDEX IF NOT EXISTS ix_income_sources_period_user ON income_sources (period_key, user_id);
+
+CREATE TABLE IF NOT EXISTS income_receipts (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    source_id UUID NOT NULL REFERENCES income_sources(id) ON DELETE CASCADE,
+    received_on DATE NOT NULL,
+    amount NUMERIC(12, 2) NOT NULL CHECK (amount >= 0)
+);
+CREATE INDEX IF NOT EXISTS ix_income_receipts_source ON income_receipts (source_id);
+
 -- Uploaded statement files (dedupe + provenance) ---------------------------
 CREATE TABLE IF NOT EXISTS statement_uploads (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -104,8 +124,8 @@ CREATE TABLE IF NOT EXISTS transactions (
     -- Dual Ledger & Settlement Routing
     claim_type claim_type_enum NOT NULL DEFAULT 'personal',
     is_claimable BOOLEAN GENERATED ALWAYS AS (claim_type != 'personal') STORED,
-    allocated_primary_amount NUMERIC(12, 2) NOT NULL,
-    allocated_secondary_amount NUMERIC(12, 2) NOT NULL,
+    allocated_primary_amount NUMERIC(12, 2),
+    allocated_secondary_amount NUMERIC(12, 2),
 
     -- State Management
     review_status review_status_enum DEFAULT 'pending_review',
@@ -136,6 +156,8 @@ CREATE TABLE IF NOT EXISTS transactions (
     note TEXT,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
+ALTER TABLE transactions ALTER COLUMN allocated_primary_amount DROP NOT NULL;
+ALTER TABLE transactions ALTER COLUMN allocated_secondary_amount DROP NOT NULL;
 -- Upgrades for databases created before split transactions existed.
 ALTER TABLE transactions ADD COLUMN IF NOT EXISTS is_split BOOLEAN NOT NULL DEFAULT FALSE;
 ALTER TABLE transactions ADD COLUMN IF NOT EXISTS split_parent_id UUID REFERENCES transactions(id) ON DELETE CASCADE;
@@ -181,11 +203,13 @@ CREATE TABLE IF NOT EXISTS partner_claims (
     description TEXT,
     amount NUMERIC(12, 2) NOT NULL,
     claim_type claim_type_enum NOT NULL DEFAULT 'shared_proportional',
-    primary_owes NUMERIC(12, 2) NOT NULL,
-    secondary_owes NUMERIC(12, 2) NOT NULL,
+    primary_owes NUMERIC(12, 2),
+    secondary_owes NUMERIC(12, 2),
     is_settled BOOLEAN DEFAULT FALSE,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
+ALTER TABLE partner_claims ALTER COLUMN primary_owes DROP NOT NULL;
+ALTER TABLE partner_claims ALTER COLUMN secondary_owes DROP NOT NULL;
 CREATE INDEX IF NOT EXISTS ix_partner_claims_period ON partner_claims (period_key);
 
 -- Unmatched Transfer Buffer (Cross-Ledger Timing) --------------------------
@@ -226,6 +250,7 @@ CREATE TABLE IF NOT EXISTS settlement_snapshots (
 );
 
 -- Upgrades: the running balance recorded alongside the month's own figures.
+ALTER TABLE settlement_snapshots ADD COLUMN IF NOT EXISTS income_summary JSONB;
 ALTER TABLE settlement_snapshots ADD COLUMN IF NOT EXISTS carried_in NUMERIC(12, 2);
 ALTER TABLE settlement_snapshots ADD COLUMN IF NOT EXISTS payments NUMERIC(12, 2);
 ALTER TABLE settlement_snapshots ADD COLUMN IF NOT EXISTS adjustments NUMERIC(12, 2);

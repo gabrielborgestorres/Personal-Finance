@@ -42,7 +42,7 @@ export const ROUNDING_MAX = 6;
 
 export const BLANK_NAME_MESSAGE = 'Enter a name.';
 export const BAD_AMOUNT_MESSAGE = 'Enter an amount of 0 or more.';
-export const NO_INCOME_MESSAGE = 'Enter an income for at least one person, or split 50–50.';
+
 export const SETTLEMENT_DAY_MESSAGE = `Enter a day between ${SETTLEMENT_DAY_MIN} and ${SETTLEMENT_DAY_MAX}.`;
 export const ROUNDING_MESSAGE = `Enter a whole number between ${ROUNDING_MIN} and ${ROUNDING_MAX}.`;
 export const CURRENCY_CODE_MESSAGE = 'Use the three-letter code, e.g. GBP.';
@@ -135,13 +135,6 @@ function parsePerson(fields: PersonFields): ParsedPerson {
 }
 
 /** The person's income for the year; NaN while either amount is unparsable. */
-export function incomeOf(fields: PersonFields): number {
-  const salary = parseIncome(fields.base_salary_pa);
-  const other = parseIncome(fields.additional_income_pa);
-  if (salary === null || other === null) return Number.NaN;
-  return Number(salary) + Number(other);
-}
-
 export function parseHouseholdForm(form: HouseholdForm): ParsedHousehold {
   const problems: HouseholdProblems = {};
   const parsed: ParsedHousehold = {
@@ -158,10 +151,6 @@ export function parseHouseholdForm(form: HouseholdForm): ParsedHousehold {
     if (parsed[person].base_salary_pa === null) problems[`${person}.base_salary_pa`] = BAD_AMOUNT_MESSAGE;
     if (parsed[person].additional_income_pa === null) problems[`${person}.additional_income_pa`] = BAD_AMOUNT_MESSAGE;
   }
-  if (form.split_strategy === 'salary_proportional') {
-    const total = incomeOf(form.primary) + incomeOf(form.secondary);
-    if (Number.isFinite(total) && total <= 0) problems.split_strategy = NO_INCOME_MESSAGE;
-  }
   if (parsed.settlement_day_of_month === null) problems.settlement_day_of_month = SETTLEMENT_DAY_MESSAGE;
   if (parsed.rounding_decimals === null) problems.rounding_decimals = ROUNDING_MESSAGE;
   if (!/^[A-Z]{3}$/.test(parsed.base_currency)) problems.base_currency = CURRENCY_CODE_MESSAGE;
@@ -176,14 +165,8 @@ export interface SplitPreview {
   secondary: number;
 }
 
-/** What the strategy on the form gives from the incomes on the form; null while proportional has nothing to go on. */
 export function splitPreview(form: HouseholdForm): SplitPreview | null {
-  if (form.split_strategy === 'equal_50_50') return { primary: 50, secondary: 50 };
-  const primary = incomeOf(form.primary);
-  const secondary = incomeOf(form.secondary);
-  const total = primary + secondary;
-  if (!Number.isFinite(total) || total <= 0) return null;
-  return { primary: (primary / total) * 100, secondary: (secondary / total) * 100 };
+  return form.split_strategy === 'equal_50_50' ? { primary: 50, secondary: 50 } : null;
 }
 
 /** "Alex 55.6% · Sam 44.4%" (formatPercent, so the figure never wraps away from its sign). */

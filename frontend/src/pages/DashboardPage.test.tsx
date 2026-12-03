@@ -92,8 +92,8 @@ describe('<DashboardPage />', () => {
     const group = await screen.findByRole('group', { name: 'Metric view' });
     expect(within(group).getByRole('button', { name: /Cash flow/ })).toHaveAttribute('aria-pressed', 'true');
 
-    await user.click(within(group).getByRole('button', { name: /My share/ }));
-    expect(within(group).getByRole('button', { name: /My share/ })).toHaveAttribute('aria-pressed', 'true');
+    await user.click(within(group).getByRole('button', { name: /Primary share/ }));
+    expect(within(group).getByRole('button', { name: /Primary share/ })).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByTestId('search')).toHaveTextContent('?period=2026-07&view=micro');
   });
 

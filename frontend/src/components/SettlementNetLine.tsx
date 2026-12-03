@@ -41,6 +41,7 @@ export function SettlementNetLine({ period, periodInfo = null, refreshKey = 0 }:
 
   const data = settlement.data;
   const balance = data.balance;
+  if (!balance) return <div className={cx(cardInset, 'py-4')}>Monthly income is needed to calculate the outstanding balance.</div>;
   const awaiting = awaitingFirstApproval(data, periodInfo);
   // Nothing approved and nothing outstanding: a zero is "no figure yet", not "settled up".
   const noFigure = awaiting && settlementDirection(balance.balance_out) === 'settled';

@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { CONFIG_DEFAULTS_MESSAGE, type HouseholdOut, type HouseholdUpdate } from '../api';
 import { ConfigProvider } from '../config/ConfigProvider';
-import { BLANK_NAME_MESSAGE, CURRENCY_CODE_MESSAGE, NO_INCOME_MESSAGE, SETTLEMENT_DAY_MESSAGE } from '../lib/household';
+import { BLANK_NAME_MESSAGE, CURRENCY_CODE_MESSAGE, SETTLEMENT_DAY_MESSAGE } from '../lib/household';
 import { household } from '../test/fixtures';
 import { fixtureConfig, jsonResponse, mockFetch, renderWithProviders, type RecordedCall } from '../test/utils';
 import { EQUAL_LABEL, HOUSEHOLD_SAVED_MESSAGE, HouseholdPanel, PROPORTIONAL_LABEL } from './HouseholdPanel';
@@ -83,7 +83,7 @@ describe('<HouseholdPanel />', () => {
 
     expect(screen.getByRole('radio', { name: PROPORTIONAL_LABEL })).toBeChecked();
     expect(screen.getByRole('radio', { name: EQUAL_LABEL })).not.toBeChecked();
-    expect(screen.getByText('Alex 55.6% · Sam 44.4%')).toBeInTheDocument();
+    expect(screen.getByText('The Income page shows the proportional split for each month.')).toBeInTheDocument();
 
     expect(screen.getByLabelText('Settle by')).toHaveValue(1);
     expect(screen.getByLabelText('Rounding')).toHaveValue(2);
@@ -114,7 +114,7 @@ describe('<HouseholdPanel />', () => {
     await user.clear(salary);
     await user.type(salary, '90000');
     // The preview follows the form, not the saved figures.
-    expect(screen.getByText('Alex 52.6% · Sam 47.4%')).toBeInTheDocument();
+    expect(screen.getByText('The Income page shows the proportional split for each month.')).toBeInTheDocument();
     const day = screen.getByLabelText('Settle by');
     await user.clear(day);
     await user.type(day, '5');
@@ -129,39 +129,21 @@ describe('<HouseholdPanel />', () => {
     await waitFor(() => expect(configFetches(calls)).toBe(2));
   });
 
-  it('previews 50–50, and refuses a proportional split with no income to go on', async () => {
+  it('previews equal allocation and saves proportional allocation with no annual income', async () => {
     const user = userEvent.setup();
     const { calls } = mockHousehold(household());
-
     const alex = await renderPanel();
     await user.click(screen.getByRole('radio', { name: EQUAL_LABEL }));
     expect(screen.getByText('Alex 50.0% · Sam 50.0%')).toBeInTheDocument();
-    expect(saveButton()).toBeEnabled();
 
     await user.click(screen.getByRole('radio', { name: PROPORTIONAL_LABEL }));
-    expect(screen.getByText('Alex 55.6% · Sam 44.4%')).toBeInTheDocument();
-    expect(saveButton()).toBeDisabled();
-
     await user.clear(within(alex).getByLabelText('Annual salary'));
     await user.clear(within(sam()).getByLabelText('Annual salary'));
-    expect(screen.getByText(NO_INCOME_MESSAGE)).toBeInTheDocument();
-    // Save points at the split the incomes cannot support rather than sending it.
-    await user.click(saveButton());
-    const proportional = screen.getByRole('radio', { name: PROPORTIONAL_LABEL });
-    expect(proportional).toHaveFocus();
-    expect(proportional).toHaveAttribute('aria-invalid', 'true');
-    expect(proportional).toHaveAccessibleDescription(expect.stringContaining(NO_INCOME_MESSAGE));
-    expect(puts(calls)).toHaveLength(0);
-
-    // 50–50 needs no incomes, so the same form saves.
-    await user.click(screen.getByRole('radio', { name: EQUAL_LABEL }));
-    expect(screen.queryByText(NO_INCOME_MESSAGE)).not.toBeInTheDocument();
-    expect(screen.getByText('Alex 50.0% · Sam 50.0%')).toBeInTheDocument();
+    expect(screen.getByText('The Income page shows the proportional split for each month.')).toBeInTheDocument();
     await user.click(saveButton());
     await waitFor(() => expect(puts(calls)).toHaveLength(1));
     expect(puts(calls)[0].body).toEqual({
       users: { primary: { base_salary_pa: '0.00' }, secondary: { base_salary_pa: '0.00' } },
-      split_strategy: 'equal_50_50',
     });
   });
 
@@ -177,10 +159,10 @@ describe('<HouseholdPanel />', () => {
     await user.click(saveButton());
     expect(name).toHaveFocus();
     // The preview falls back to a role while the name is blank.
-    expect(screen.getByText('Primary 55.6% · Sam 44.4%')).toBeInTheDocument();
+    expect(screen.getByText('The Income page shows the proportional split for each month.')).toBeInTheDocument();
     await user.type(name, 'Alexandra');
     expect(within(alex).queryByText(BLANK_NAME_MESSAGE)).not.toBeInTheDocument();
-    expect(screen.getByText('Alexandra 55.6% · Sam 44.4%')).toBeInTheDocument();
+    expect(screen.getByText('The Income page shows the proportional split for each month.')).toBeInTheDocument();
     expect(saveButton()).toBeEnabled();
 
     const day = screen.getByLabelText('Settle by');

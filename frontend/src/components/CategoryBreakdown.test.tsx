@@ -81,7 +81,7 @@ describe('<CategoryBreakdown />', () => {
     expect(screen.getByTestId('refunds-note')).toHaveTextContent('Refunds received this month: £83.00');
   });
 
-  it('says nothing about refunds on the My share view, which has none to report', () => {
+  it('says nothing about refunds on the Primary share view, which has none to report', () => {
     mockFetch(() => undefined);
     const withRefunds = metrics({ macro: { ...metrics().macro, refunds: '83.00' } });
     renderWithProviders(<CategoryBreakdown breakdown={selectViewFigures(withRefunds, 'micro').breakdown} />);

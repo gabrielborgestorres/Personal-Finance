@@ -65,13 +65,13 @@ from sqlalchemy.orm import Session
 from app.config import AccountConfig, AppConfig
 from app.models import LedgerPeriod, StatementUpload, Transaction, TransferBuffer
 from app.schemas import UploadResult
-from app.services import ai_usage, auto_approve, guesser, settlement, transfers
+from app.services import ai_usage, auto_approve, guesser, income, settlement, transfers
 from app.services.embeddings import EmbeddingClient
 from app.services.layouts import DbLayoutStore
 from app.services.llm import LLMClient
 from app.services.parsers.base import ParsedStatement, ParsedTransaction
 from app.services.parsers.registry import parse_statement
-from app.services.periods import PeriodClosedError, get_or_create_period, period_key_for
+from app.services.periods import PeriodClosedError, ensure_open, get_or_create_period, period_key_for
 
 log = logging.getLogger(__name__)
 
@@ -264,7 +264,7 @@ def ingest_statement(
     if closed:
         raise PeriodClosedError(f"period(s) {', '.join(closed)} are closed; reopen them before uploading")
     for key in sorted(period_keys):
-        get_or_create_period(db, key)
+        ensure_open(db, key)
 
     # The upload row goes in first so every line (and mirror leg) can point at it:
     # deleting the upload later removes exactly what it brought in.
@@ -285,6 +285,7 @@ def ingest_statement(
     db.add(upload)
     db.flush()
 
+    allocations = {key: income.resolve(db, config, key) for key in sorted(period_keys)}
     inserted = pending = auto = 0
     waiting: list[Transaction] = []
     state = guesser.UploadState()
@@ -298,7 +299,9 @@ def ingest_statement(
         # did not say so; a transfer's own claim type is always personal.
         internal = cls.is_internal_transfer or cls.category == guesser.INTERNAL_TRANSFER_CATEGORY
         claim_type = "personal" if internal and not cls.is_internal_transfer else cls.claim_type
-        alloc_p, alloc_s = settlement.allocate(line.amount, claim_type, acc.owner, config)
+        alloc_p, alloc_s = settlement.period_shares(
+            line.amount, claim_type, acc.owner, config, allocations[period_key_for(line.date)]
+        )
         txn = Transaction(
             period_key=period_key_for(line.date),
             account_id=acc.id,

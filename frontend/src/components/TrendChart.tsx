@@ -60,7 +60,7 @@ function useTokens(names: string[]): Record<string, string> {
 interface Point {
   period: string;
   label: string;
-  value: number;
+  value: number | null;
   incomplete: boolean;
 }
 
@@ -86,15 +86,14 @@ export function TrendChart({ data, view, refunds = 'net', incomplete }: Props) {
     return {
       period: p.period_key,
       label: periodShortLabel(p.period_key),
-      // A month with no figure plots as nothing spent rather than breaking the axis.
-      value: Number.isFinite(value) ? value : 0,
+      value: Number.isFinite(value) ? value : null,
       incomplete: incomplete?.has(p.period_key) ?? false,
     };
   });
 
   if (points.length === 0) return <EmptyState title="No trend data yet" />;
   const last = points[points.length - 1];
-  const values = points.map((p) => p.value);
+  const values = points.flatMap((point) => point.value === null ? [] : [point.value]);
   const domain = trendYDomain(values);
   const anyIncomplete = points.some((p) => p.incomplete);
   const compact = Math.max(...values.map(Math.abs)) >= 100_000;
@@ -103,7 +102,7 @@ export function TrendChart({ data, view, refunds = 'net', incomplete }: Props) {
   function renderTooltip({ active, payload }: TooltipPayload) {
     if (!active || !payload?.length) return null;
     const item = payload[0].payload;
-    if (!item) return null;
+    if (!item || item.value === null) return null;
     return (
       <div className="rounded-lg border border-hairline bg-surface px-3 py-2 text-xs shadow-pop">
         <p className="text-base font-semibold text-ink">{formatMoney(item.value, symbol)}</p>
@@ -182,7 +181,7 @@ export function TrendChart({ data, view, refunds = 'net', incomplete }: Props) {
         )}
         <span className="flex items-center gap-1.5">
           <span aria-hidden="true" className="inline-block h-2 w-2 rounded-full" style={{ background: accent }} />
-          {last.label}: <span className="font-medium text-ink-2">{wholeMoney(last.value, symbol, compact)}</span>
+          {last.label}: <span className="font-medium text-ink-2">{last.value === null ? 'Unavailable' : wholeMoney(last.value, symbol, compact)}</span>
         </span>
       </p>
       <figcaption className="sr-only">

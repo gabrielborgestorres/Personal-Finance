@@ -51,8 +51,8 @@ export interface UserRef {
 
 export interface SplitConfig {
   strategy: string;
-  primary_ratio: string | number;
-  secondary_ratio: string | number;
+  primary_ratio: string | number | null;
+  secondary_ratio: string | number | null;
   rounding_decimals: number;
   settlement_day_of_month: number;
 }
@@ -388,8 +388,8 @@ export interface ClaimOut {
   description: string | null;
   amount: Money;
   claim_type: ClaimType;
-  primary_owes: Money;
-  secondary_owes: Money;
+  primary_owes: Money | null;
+  secondary_owes: Money | null;
   is_settled: boolean;
   created_at: string;
 }
@@ -411,13 +411,13 @@ export interface SettlementOut {
   period_key: string;
   primary_user_id: string;
   secondary_user_id: string;
-  primary_ratio: string | number;
-  secondary_ratio: string | number;
-  secondary_share_of_primary_paid_shared: Money;
-  primary_share_of_secondary_paid_shared: Money;
-  secondary_personal_on_primary_paid: Money;
-  primary_personal_on_secondary_paid: Money;
-  net_owed_by_secondary: Money;
+  primary_ratio: string | number | null;
+  secondary_ratio: string | number | null;
+  secondary_share_of_primary_paid_shared: Money | null;
+  primary_share_of_secondary_paid_shared: Money | null;
+  secondary_personal_on_primary_paid: Money | null;
+  primary_personal_on_secondary_paid: Money | null;
+  net_owed_by_secondary: Money | null;
   settlement_payments_received: Money;
   pending_review_count: number;
   unsettled_claim_count: number;
@@ -427,7 +427,8 @@ export interface SettlementOut {
   snapshot: SettlementSnapshot | null;
   lines: SettlementLine[];
   /** The running balance: what was carried in, the month, payments, adjustments and what is outstanding. */
-  balance: SettlementBalance;
+  allocation_status?: IncomeAllocation['status'];
+  balance: SettlementBalance | null;
   /** Payments, adjustments and the agreed balance recorded by hand against this month. */
   entries: SettlementEntry[];
   /** Approved Transfers:Settlement transactions in this month; `description` is the cleaned merchant name. */
@@ -545,7 +546,7 @@ export interface PersonSpend {
   /** Gross debits on the accounts billed to them, plus the claims they paid. */
   paid: Money;
   /** Their net share after the split (refunds netted), plus their side of the claims. */
-  bears: Money;
+  bears: Money | null;
 }
 
 export interface MetricsOut {
@@ -564,9 +565,9 @@ export interface MetricsOut {
     by_person?: PersonSpend[];
   };
   micro: {
-    true_net_expense: Money;
-    from_transactions: Money;
-    from_partner_claims: Money;
+    true_net_expense: Money | null;
+    from_transactions: Money | null;
+    from_partner_claims: Money | null;
     by_category: CategoryAmount[];
   };
   liquidity: {
@@ -582,7 +583,7 @@ export interface TrendPoint {
   household_burn: Money;
   /** household_burn less refunds. */
   household_net: Money;
-  true_net_expense: Money;
+  true_net_expense: Money | null;
   net_cash_flow: Money;
 }
 
@@ -1047,8 +1048,8 @@ export interface HouseholdOut {
   /** 1–3 characters, e.g. "£". */
   currency_symbol: string;
   /** Fractions that follow from the strategy and the incomes; they sum to 1. */
-  primary_ratio: number;
-  secondary_ratio: number;
+  primary_ratio: number | null;
+  secondary_ratio: number | null;
   /** False until something is saved: the values shown are config.yaml's. */
   stored: boolean;
 }
@@ -1450,6 +1451,62 @@ const enc = encodeURIComponent;
 // Endpoints
 // ---------------------------------------------------------------------------
 
+export interface IncomeSourceIn {
+  user_id: string;
+  name: string;
+  expected: Money | null;
+  notes: string | null;
+}
+
+export interface IncomeReceiptIn {
+  received_on: string;
+  amount: Money;
+}
+
+export interface IncomeReceipt extends IncomeReceiptIn {
+  id: string;
+}
+
+export interface IncomeSource extends IncomeSourceIn {
+  id: string;
+  actual: Money | null;
+  outstanding: Money | null;
+  receipts: IncomeReceipt[];
+}
+
+export interface IncomeAllocation {
+  strategy: SplitStrategy | null;
+  primary_ratio: Money | null;
+  secondary_ratio: Money | null;
+  status: 'equal' | 'missing' | 'both_zero' | 'confirm_zero' | 'provisional' | 'confirmed' | 'historical';
+}
+
+export interface IncomePerson {
+  user_id: string;
+  expected: Money | null;
+  actual: Money | null;
+  outstanding: Money | null;
+  personal_expenses: Money;
+  shared_expenses: Money | null;
+  attributed_expenses: Money | null;
+  result: Money | null;
+  savings_rate: Money | null;
+}
+
+export interface IncomeSummary {
+  period_key: string;
+  is_closed: boolean;
+  allocation: IncomeAllocation;
+  people: IncomePerson[];
+  expected: Money | null;
+  actual: Money | null;
+  outstanding: Money | null;
+  attributed_expenses: Money;
+  result: Money | null;
+  sources: IncomeSource[];
+  recorded_at: string | null;
+}
+
 export const api = {
   // Auth
   login: (password: string) =>
@@ -1467,6 +1524,19 @@ export const api = {
   deleteAccount: (id: string) => request<void>('DELETE', `/accounts/${enc(id)}`),
 
   // Periods
+  getIncome: (period: string) => request<IncomeSummary>('GET', `/income/${period}`),
+  getIncomeHistory: (start?: string, end?: string) =>
+    request<IncomeSummary[]>('GET', '/income/history', { query: { start, end } }),
+  saveIncomeSource: (period: string, body: IncomeSourceIn, id?: string) =>
+    request<IncomeSource>(id ? 'PUT' : 'POST', `/income/${period}/sources${id ? `/${id}` : ''}`, { body }),
+  deleteIncomeSource: (period: string, id: string) => request<void>('DELETE', `/income/${period}/sources/${id}`),
+  saveIncomeReceipt: (period: string, source: string, body: IncomeReceiptIn, id?: string) =>
+    request<IncomeReceipt>(
+      id ? 'PUT' : 'POST', `/income/${period}/sources/${source}/receipts${id ? `/${id}` : ''}`, { body },
+    ),
+  deleteIncomeReceipt: (period: string, source: string, id: string) =>
+    request<void>('DELETE', `/income/${period}/sources/${source}/receipts/${id}`),
+  confirmIncome: (period: string) => request<IncomeAllocation>('POST', `/income/${period}/confirm`),
   listPeriods: () => request<PeriodOut[]>('GET', '/periods'),
   closePeriod: (periodKey: string, force = false) =>
     request<PeriodOut>('POST', `/periods/${enc(periodKey)}/close`, { query: { force } }),
