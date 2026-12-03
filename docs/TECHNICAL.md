@@ -96,9 +96,8 @@ reference is in section 11; working through `config.example.yaml` from the top:
 
 * **`users`**: the two of you, each with an `id` (fixed once chosen; it is stored on
   every claim), a `display_name`, a `base_salary_pa` and an `additional_income_pa`.
-  The incomes exist only to set the split ratio (the example's 100,000 and 80,000
-  give 0.555556 / 0.444444) and are never shown to the secondary login:
-  `GET /api/config` strips them. Editable later under Settings → Household.
+  The annual fields are retained for compatibility and appear in Household Settings.
+  The proportional strategy uses manual actual income for the expense month.
 * **`settlement`**: `salary_proportional` or `equal_50_50`, the rounding, and the day
   of the following month by which you settle (`settlement_day_of_month`). Also under
   Settings → Household.
@@ -746,7 +745,7 @@ delete or a reset rather than polled).
 #### Approving known merchants (`app/services/auto_approve.py`)
 
 Most of a busy queue is merchants the owner has filed the same way many times. The
-queue header's **Approve known merchants** button (primary only) opens a dialog that
+queue header's **Approve known merchants** button opens a dialog that
 runs `POST /api/transactions/auto-approve` as a dry run for this month or for every
 month with lines waiting, says how many lines can be approved and what stays (new
 merchants, merchants filed different ways, unusual amounts, the other sign), lists the
@@ -812,6 +811,23 @@ A rule with `transfer_to_account` (cash moved to an investment account) also wri
 `auto_approved`, `raw_description` prefixed `MIRROR `, linked to its source. Removing
 or un-flagging the source leg deletes its mirror rather than leaving an orphan.
 
+## Monthly income in this fork
+
+`income_sources` belongs to a ledger month and configured household member.
+`income_receipts` contains dated manual receipts and cascades only when its source
+is removed. The [Income workflow](MONTHLY_INCOME.md) explains how to enter and review them.
+
+`services/income.py` resolves the proportional basis from actual receipts.
+`services/settlement.py` computes per-transaction and per-claim responsibility
+and exposes the same inputs to the existing spend metrics and the income summary.
+An unresolved proportional share is nullable. Closing freezes the allocated
+cents and stores the income summary with the existing settlement snapshot.
+Balance checkpoints still anchor the running debt. An older snapshot keeps its
+recorded debt and may have an unavailable historical income basis.
+
+The fork disables updater access and version checks by default. See the
+[Windows deployment guide](WINDOWS_DEPLOYMENT.md) for the validation and update workflow.
+
 ## 5. Periods
 
 One `ledger_periods` row per calendar month (`YYYY-MM`). Closing a period
@@ -857,7 +873,7 @@ pair always sums to the amount and no penny is created or lost.
 **Payer.** For a transaction the payer is `AppConfig.payer_for_account`: the account's
 `billed_to` if set, else the **primary user for `credit_supplementary` accounts**
 (the supplementary card is billed to the main cardholder), else the owner. For a
-partner claim it is `paid_by` (a secondary session can only claim for themselves).
+partner claim it is `paid_by`, which either authenticated member can select.
 
 **The four sums.** Over approved (`auto_approved` / `manual_approved`),
 non-transfer, non-`Transfers:*` transactions and all the period's claims:
@@ -1051,9 +1067,9 @@ Reports are appended to `audit_reports`; closing a period runs one automatically
   `SECONDARY_PASSWORD`, compared in constant time and exchanged for signed,
   time-limited bearer tokens (`itsdangerous`, `SESSION_TTL_SECONDS`, 30 days). There
   is no user table. Each token carries a short tag of the password it was issued for,
-  so rotating a password logs that role out everywhere. `primary` can do everything;
-  `secondary` can only log and list claims, delete their own unsettled claims, and
-  read the settlement and public config.
+  so rotating a password logs that identity out everywhere. Both identities have
+  equal access to the application. Their IDs remain distinct for payer selection
+  and attribution.
 * **Startup guard.** The backend refuses to start when `SECRET_KEY` is a placeholder
   or shorter than 32 characters, when either password is a placeholder or shorter than
   8 characters, or when the two passwords are the same.
@@ -1119,7 +1135,7 @@ the standard categories and card-payment patterns, no rules and no accounts.
 Validation at load, and again on every save from Settings: distinct user ids, unique
 account ids, owners and `billed_to` must be configured users, `transfer_to_account`
 must name an account, regexes must compile, categories on rules must be in the
-taxonomy, and `salary_proportional` needs a positive combined income.
+taxonomy. A proportional period needs positive combined actual income to finalize its split.
 `GET /api/config` exposes a sanitised subset (no incomes, no rules); the full
 documents are under `/api/settings/*` for the primary login (docs/API.md).
 
