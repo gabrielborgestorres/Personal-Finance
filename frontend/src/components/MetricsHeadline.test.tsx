@@ -22,16 +22,16 @@ describe('<MetricsHeadline /> liquidity view', () => {
     mockFetch(() => undefined);
     renderWithProviders(<MetricsHeadline figures={selectViewFigures(metrics, 'liquidity')} hint="Money in minus out" signed />);
 
-    expect(screen.getByText('-£100.00')).toHaveClass('text-critical-ink');
+    expect(screen.getByText("-£ 100,00")).toHaveClass('text-critical-ink');
 
-    const debits = figureFor('Debits (out)');
-    expect(debits).toHaveTextContent('£617.27');
+    const debits = figureFor('Débitos (fora)');
+    expect(debits).toHaveTextContent("£ 617,27");
     expect(debits).not.toHaveTextContent('+');
     expect(debits.querySelector('.text-good-ink')).toBeNull();
     expect(debits.querySelector('.text-critical-ink')).toBeNull();
 
-    const credits = figureFor('Credits (in)');
-    expect(credits).toHaveTextContent('£517.27');
+    const credits = figureFor('Créditos (em)');
+    expect(credits).toHaveTextContent("£ 517,27");
     expect(credits).not.toHaveTextContent('+');
     expect(credits.querySelector('.text-good-ink')).toBeNull();
   });
@@ -41,17 +41,17 @@ describe('<MetricsHeadline /> liquidity view', () => {
     const signedDebits: MetricsOut = { ...metrics, liquidity: { ...metrics.liquidity, debits: '-617.27' } };
     renderWithProviders(<MetricsHeadline figures={selectViewFigures(signedDebits, 'liquidity')} hint="" signed />);
 
-    expect(figureFor('Debits (out)')).toHaveTextContent('£617.27');
-    expect(figureFor('Debits (out)')).not.toHaveTextContent('-');
+    expect(figureFor('Débitos (fora)')).toHaveTextContent("£ 617,27");
+    expect(figureFor('Débitos (fora)')).not.toHaveTextContent('-');
   });
 
   it('never signs the household view', () => {
     mockFetch(() => undefined);
     renderWithProviders(<MetricsHeadline figures={selectViewFigures(metrics, 'macro')} hint="" />);
     // No refunds in the fixture: net and gross agree, and the hero figure is the one in proportional numerals.
-    expect(screen.getByText('£1,200.00', { selector: '.\\!normal-nums' })).not.toHaveClass('text-good-ink');
-    expect(figureFor('Partner claims')).toHaveTextContent('£300.00');
-    expect(figureFor('Gross spend')).toHaveTextContent('£1,200.00');
+    expect(screen.getByText("£ 1.200,00", { selector: '.\\!normal-nums' })).not.toHaveClass('text-good-ink');
+    expect(figureFor('Despesas avulsas')).toHaveTextContent("£ 300,00");
+    expect(figureFor('Despesa bruta')).toHaveTextContent("£ 1.200,00");
   });
 });
 
@@ -65,7 +65,7 @@ describe('<MetricsHeadline /> household extras', () => {
         change={{ delta: 120, fraction: 0.12, previousLabel: 'February 2026' }}
       />,
     );
-    expect(screen.getByTestId('headline-change')).toHaveTextContent('up £120.00 (12%) on February 2026');
+    expect(screen.getByTestId('headline-change')).toHaveTextContent("up £ 120,00 (12%) on fevereiro de 2026");
   });
 
   it('switches between net and gross, and lists what each person paid and bears', async () => {
@@ -88,15 +88,15 @@ describe('<MetricsHeadline /> household extras', () => {
     }
     renderWithProviders(<Harness />);
 
-    expect(screen.getByText('£1,117.00')).toBeInTheDocument();
-    expect(figureFor('Gross spend')).toHaveTextContent('£1,200.00');
-    await user.click(screen.getByRole('button', { name: 'Gross' }));
-    expect(screen.getByText('£1,200.00', { selector: '.\\!normal-nums' })).toBeInTheDocument();
-    expect(figureFor('Net of refunds')).toHaveTextContent('£1,117.00');
+    expect(screen.getByText("£ 1.117,00")).toBeInTheDocument();
+    expect(figureFor('Despesa bruta')).toHaveTextContent("£ 1.200,00");
+    await user.click(screen.getByRole('button', { name: 'Nojento' }));
+    expect(screen.getByText("£ 1.200,00", { selector: '.\\!normal-nums' })).toBeInTheDocument();
+    expect(figureFor('Com exclusão das restituições')).toHaveTextContent("£ 1.117,00");
 
     const people = screen.getByTestId('per-person');
-    expect(people).toHaveTextContent('Alexpaid £900.00, bears £640.00');
-    expect(people).toHaveTextContent('Sampaid £300.00, bears £560.00');
+    expect(people).toHaveTextContent("Alexpaid £ 900,00, bears £ 640,00");
+    expect(people).toHaveTextContent("Sampaid £ 300,00, bears £ 560,00");
   });
 });
 

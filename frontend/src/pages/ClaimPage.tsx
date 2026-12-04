@@ -42,8 +42,8 @@ export function ClaimPage() {
   return (
     <div className="mx-auto max-w-lg space-y-6">
       <PageHeader
-        title="Log a claim"
-        description={`Something you paid for that should be shared or settled. It counts towards ${periodLabel(period)}.`}
+        title="Registrar despesa"
+        description={`Algo que você pagou para isso deve ser compartilhado ou resolvido. Conta para ${periodLabel(period)}.`}
       />
       <Card>
         <ClaimForm
@@ -56,7 +56,7 @@ export function ClaimPage() {
       <SettlementNetLine period={period} periodInfo={periodInfo} refreshKey={refreshKey} />
       <Card
         flush
-        title="Recent claims"
+        title="Recentes lançamentos"
         description={periodLabel(period)}
         actions={recent.loading && <LoadingState inline />}
       >
@@ -78,7 +78,7 @@ export function ClaimPage() {
               onDelete={remove}
               canDelete={() => !!session && !periodInfo?.is_closed}
               errors={errors}
-              emptyTitle={`No claims logged for ${periodLabel(period)}`}
+              emptyTitle={`Nenhum pedido registrado para ${periodLabel(period)}`}
             />
           </div>
         )}

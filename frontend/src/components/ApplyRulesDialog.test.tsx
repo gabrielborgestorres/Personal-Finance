@@ -52,19 +52,19 @@ describe('<ApplyRulesDialog />', () => {
     const user = userEvent.setup();
     renderWithProviders(<ApplyRulesDialog onClose={() => {}} onApplied={() => {}} />, { config });
 
-    expect(await screen.findByText('2 waiting lines match your rules; 1 would change (2 approved).')).toBeInTheDocument();
+    expect(await screen.findByText("2 linhas pendentes correspondem às suas regras. 2 seriam aprovadas, 1 mudariam de categoria.")).toBeInTheDocument();
     expect(sent(calls[0])).toEqual({ dry_run: true, period: null });
 
-    const toggle = screen.getByRole('button', { name: 'Show the 2 lines' });
+    const toggle = screen.getByRole('button', { name: "Mostrar o 2 lines" });
     expect(toggle).toHaveAttribute('aria-expanded', 'false');
     await user.click(toggle);
-    const items = within(screen.getByRole('list', { name: 'Lines the rules match' })).getAllByRole('listitem');
+    const items = within(screen.getByRole('list', { name: 'Linhas as regras coincidem' })).getAllByRole('listitem');
     expect(items).toHaveLength(2);
-    expect(items[0]).toHaveTextContent('£2.80');
+    expect(items[0]).toHaveTextContent("£ 2,80");
     expect(items[0]).toHaveTextContent('Dining · 50/50');
     expect(items[0]).toHaveTextContent('becomes🚇 Transport › Public · Personal (not shared)');
     expect(items[1]).toHaveTextContent('already filed this way');
-    expect(screen.getByRole('button', { name: 'Apply to 2 lines' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: "Aplicar a 2 linhas" })).toBeEnabled();
   });
 
   it('applies on confirm and hands back the result', async () => {
@@ -73,7 +73,7 @@ describe('<ApplyRulesDialog />', () => {
     const user = userEvent.setup();
     renderWithProviders(<ApplyRulesDialog onClose={() => {}} onApplied={onApplied} />, { config });
 
-    await user.click(await screen.findByRole('button', { name: 'Apply to 2 lines' }));
+    await user.click(await screen.findByRole('button', { name: "Aplicar a 2 linhas" }));
 
     await waitFor(() => expect(onApplied).toHaveBeenCalledWith(preview));
     expect(calls.map(sent)).toEqual([
@@ -90,9 +90,9 @@ describe('<ApplyRulesDialog />', () => {
 
     expect(await screen.findByText(NOTHING_TO_APPLY_MESSAGE)).toBeInTheDocument();
     expect(screen.getByText(/Unsaved edits on the Rules tab are not included/)).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /^Apply/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Aplicar/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Show the/ })).not.toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Done' }));
+    await user.click(screen.getByRole('button', { name: 'Feito' }));
     expect(onClose).toHaveBeenCalled();
   });
 });
@@ -120,22 +120,22 @@ describe('<RulesPanel /> apply to waiting lines', () => {
         <RulesPanel />
       </ReviewBadgeContext.Provider>,
     );
-    await screen.findByLabelText('Pattern for rule 1');
+    await screen.findByLabelText("Padrão para a regra 1");
     expect(screen.getByRole('button', { name: APPLY_BUTTON })).toBeEnabled();
 
-    await user.clear(screen.getByLabelText('Match window'));
-    await user.type(screen.getByLabelText('Match window'), '10');
-    await user.click(screen.getByRole('button', { name: 'Save changes' }));
+    await user.clear(screen.getByLabelText('Corresponder à janela'));
+    await user.type(screen.getByLabelText('Corresponder à janela'), '10');
+    await user.click(screen.getByRole('button', { name: 'Salvar alterações' }));
 
     const status = await screen.findByRole('status');
-    await waitFor(() => expect(status).toHaveTextContent('2 lines already waiting for review match them'));
-    await user.click(within(status).getByRole('button', { name: 'Review and apply' }));
-    await user.click(await screen.findByRole('button', { name: 'Apply to 2 lines' }));
+    await waitFor(() => expect(status).toHaveTextContent("2 linhas aguardando revisão correspondem às novas regras"));
+    await user.click(within(status).getByRole('button', { name: 'Revisão e app' }));
+    await user.click(await screen.findByRole('button', { name: "Aplicar a 2 linhas" }));
 
-    expect(await screen.findByText('Rules applied: 2 waiting lines approved, 1 refiled.')).toBeInTheDocument();
+    expect(await screen.findByText("Regras aplicadas: 2 waiting lines aprovados, 1 refiled.")).toBeInTheDocument();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(applied).toBe(true);
     expect(refresh).toHaveBeenCalledTimes(1);
-    expect(within(screen.getByRole('status')).queryByRole('button', { name: 'Review and apply' })).not.toBeInTheDocument();
+    expect(within(screen.getByRole('status')).queryByRole('button', { name: 'Revisão e app' })).not.toBeInTheDocument();
   });
 });

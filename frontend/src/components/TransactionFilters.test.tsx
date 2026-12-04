@@ -18,18 +18,18 @@ describe('<TransactionFilters />', () => {
       },
     });
 
-    const select = screen.getByRole('combobox', { name: 'Category' });
+    const select = screen.getByRole('combobox', { name: 'Categoria' });
     const groups = within(select).getAllByRole('group');
     expect(groups.map((g) => g.getAttribute('label'))).toEqual(['💡 Bills', 'Transport']);
     expect(within(groups[0]).getAllByRole('option').map((o) => o.textContent)).toEqual(['Water', 'Energy']);
     expect(within(select).getAllByRole('option').map((o) => [o.getAttribute('value'), o.textContent])).toEqual([
-      ['', 'All categories'],
+      ['', 'Todas as categorias'],
       ['Groceries', '🛒 Groceries'],
       ['Bills:Water', 'Water'],
       ['Bills:Energy', 'Energy'],
       ['Dining', 'Dining'],
       ['Transport:Taxi', 'Taxi'],
-      ['Uncategorized', 'Uncategorised'],
+      ['Uncategorized', 'Sem categoria'],
     ]);
 
     // The value sent is still the stored name.
@@ -43,7 +43,7 @@ describe('<TransactionFilters /> unusual only', () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
     renderWithProviders(<TransactionFilters periods={[]} values={values} onChange={onChange} />);
-    const box = screen.getByRole('checkbox', { name: 'Unusual only' });
+    const box = screen.getByRole('checkbox', { name: 'Apenas incomum' });
     expect(box).not.toBeChecked();
     await user.click(box);
     expect(onChange).toHaveBeenCalledWith({ ...values, unusual: true });

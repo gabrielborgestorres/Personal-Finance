@@ -29,13 +29,13 @@ function PendingElsewhere({ period, months }: { period: string; months: PendingM
     <Card>
       <EmptyState
         icon={ListChecks}
-        title={`Nothing waiting in ${monthName(period)}.`}
+        title={`Nada à espera em ${monthName(period)}.`}
         hint={
           <p>
             {months.map((m, i) => (
               <Fragment key={m.period}>
-                {i === 0 ? '' : i === months.length - 1 ? ' and ' : ', '}
-                {i === 0 ? `${plural(m.count, 'line')} ${m.count === 1 ? 'waits' : 'wait'} in ` : `${m.count} in `}
+                {i === 0 ? '' : i === months.length - 1 ? ' e ' : ', '}
+                {i === 0 ? `${plural(m.count, 'linha', 'linhas')} para revisar em` : `${m.count} em `}
                 <Link to={reviewPath(m.period)} className={linkBase}>
                   {monthName(m.period)}
                 </Link>
@@ -47,7 +47,7 @@ function PendingElsewhere({ period, months }: { period: string; months: PendingM
         action={
           <Link to={reviewPath(oldest.period)} className={btnPrimary}>
             <ListChecks className="h-4 w-4" aria-hidden="true" />
-            {`Review ${monthName(oldest.period)}`}
+            {`Revisão ${monthName(oldest.period)}`}
           </Link>
         }
       />
@@ -89,14 +89,14 @@ export function ReviewPage() {
     // min-w-0: the queue's table scrolls inside its card instead of widening the page on a phone.
     <div className="min-w-0 space-y-6">
       <PageHeader
-        title="Review"
+        title="Revisão"
         description={period ? periodLabel(period) : undefined}
         actions={
           period && (
             <>
               {closed && (
                 <Badge tone="neutral" dot>
-                  Closed
+                  Fechado
                 </Badge>
               )}
               <ClosePeriodButton period={periodInfo} periodKey={period} onChanged={periods.reload} />
@@ -106,19 +106,19 @@ export function ReviewPage() {
       />
 
       {periods.error && <ErrorMessage message={periods.error.message} onRetry={periods.reload} />}
-      {!periods.data && !periods.error && <LoadingState label="Loading periods" />}
+      {!periods.data && !periods.error && <LoadingState label="Carregando períodos" />}
       {periods.data && <PeriodSelector periods={periods.data} value={period} onChange={changePeriod} />}
 
       {periods.data && !period && (
         <Card>
           <EmptyState
             icon={Upload}
-            title="No periods yet"
-            hint="Upload a statement and its new lines will wait here for a quick check."
+            title="Nenhum período cadastrado"
+            hint="Carregue uma extrato e as suas novas linhas irão esperar aqui por uma verificação rápida."
             action={
               <Link to="/upload" className={btnPrimary}>
                 <Upload className="h-4 w-4" aria-hidden="true" />
-                Upload a statement
+                Importar extrato
               </Link>
             }
           />

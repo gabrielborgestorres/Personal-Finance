@@ -79,10 +79,10 @@ function initialForm(account: AccountOut | null | undefined, primaryId: string):
 
 function validate(form: Form): FieldErrors {
   const errors: FieldErrors = {};
-  if (!form.institution.trim()) errors.institution = 'Enter the institution as printed on the statement.';
+  if (!form.institution.trim()) errors.institution = 'Informe o nome da instituição conforme aparece no extrato.';
   const last4 = form.identifier_last4.trim();
-  if (!last4) errors.identifier_last4 = 'Enter the digits printed on the statement.';
-  else if (last4.length > LAST4_MAX_LENGTH) errors.identifier_last4 = `Use at most ${LAST4_MAX_LENGTH} characters.`;
+  if (!last4) errors.identifier_last4 = 'Informe os dígitos que aparecem no extrato.';
+  else if (last4.length > LAST4_MAX_LENGTH) errors.identifier_last4 = `Use no máximo ${LAST4_MAX_LENGTH} caracteres.`;
   return errors;
 }
 
@@ -134,7 +134,7 @@ function Field({ id, label, optional = false, help, error, children }: FieldProp
     <div>
       <label htmlFor={id} className={labelBase}>
         {label}
-        {optional && <span className="font-normal text-ink-3"> (optional)</span>}
+        {optional && <span className="font-normal text-ink-3"> (opcional)</span>}
       </label>
       <div className="mt-1.5">{children}</div>
       {error ? (
@@ -213,18 +213,18 @@ export function AccountDialog({ account, onClose, onSaved }: Props) {
 
   const supplementaryHint = form.account_type === 'credit_supplementary' && form.billed_to === '';
   const billedToHelp = supplementaryHint
-    ? `Supplementary cards are billed to ${names.primary} unless you choose otherwise.`
-    : 'Who pays the bill; usually the owner.';
+    ? `Os cartões suplementares são faturados para ${names.primary}, a menos que você escolher o contrário.`
+    : 'Quem paga a fatura, geralmente o titular.';
 
   return (
     <Modal
-      title={account ? `Edit ${accountName(account)}` : 'Add account'}
+      title={account ? `Editar ${accountName(account)}` : 'Adicionar conta'}
       description={
         account ? (
           <>
             <span translate="no" className="break-all font-mono text-xs">
               {account.id}
-            </span> · {plural(account.transaction_count, 'transaction')}
+            </span> · {plural(account.transaction_count, 'transação', 'transações')}
           </>
         ) : undefined
       }
@@ -235,13 +235,13 @@ export function AccountDialog({ account, onClose, onSaved }: Props) {
       <form onSubmit={submit} noValidate className="flex min-h-0 flex-1 flex-col">
         <div className={cx(dialogBody, 'space-y-4')}>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field id={f('label')} label="Label" optional help="A friendlier name shown in the app.">
+            <Field id={f('label')} label="Nome de exibição" optional help="Um nome mais amigável mostrado na app.">
               <input
                 ref={firstFieldRef}
                 id={f('label')}
                 type="text"
                 className={inputBase}
-                placeholder="e.g. HSBC Premier…"
+                placeholder="Por exemplo, o HSBC Premier…"
                 value={form.label}
                 autoComplete="off"
                 disabled={saving}
@@ -251,8 +251,8 @@ export function AccountDialog({ account, onClose, onSaved }: Props) {
             </Field>
             <Field
               id={f('institution')}
-              label="Institution"
-              help="As printed on the statement, e.g. HSBC"
+              label="Instituição"
+              help="Como impresso na extrato, por exemplo, HSBC"
               error={fieldErrors.institution}
             >
               <input
@@ -269,7 +269,7 @@ export function AccountDialog({ account, onClose, onSaved }: Props) {
                 onChange={(e) => update('institution', e.target.value)}
               />
             </Field>
-            <Field id={f('type')} label="Type">
+            <Field id={f('type')} label="Tipo">
               <select
                 id={f('type')}
                 className={selectBase}
@@ -284,7 +284,7 @@ export function AccountDialog({ account, onClose, onSaved }: Props) {
                 ))}
               </select>
             </Field>
-            <Field id={f('owner')} label="Owner" help="Who spends on it.">
+            <Field id={f('owner')} label="Titular" help="Que gasta nisso.">
               <select
                 id={f('owner')}
                 className={selectBase}
@@ -299,8 +299,8 @@ export function AccountDialog({ account, onClose, onSaved }: Props) {
             </Field>
             <Field
               id={f('last4')}
-              label="Last four digits"
-              help="The digits printed on the statement; how uploads are mapped"
+              label="Últimos quatro dígitos"
+              help="Dígitos impressos no extrato usados para identificar a conta."
               error={fieldErrors.identifier_last4}
             >
               <input
@@ -320,7 +320,7 @@ export function AccountDialog({ account, onClose, onSaved }: Props) {
                 onChange={(e) => update('identifier_last4', e.target.value)}
               />
             </Field>
-            <Field id={f('claim')} label="Default claim type" help="The starting claim type for lines nothing else classifies.">
+            <Field id={f('claim')} label="Tipo de rateio padrão" help="Rateio usado quando nenhuma regra classifica a transação.">
               <select
                 id={f('claim')}
                 className={selectBase}
@@ -338,7 +338,7 @@ export function AccountDialog({ account, onClose, onSaved }: Props) {
             </Field>
           </div>
 
-          <Field id={f('billed')} label="Billed to" help={billedToHelp}>
+          <Field id={f('billed')} label="Fatura paga por" help={billedToHelp}>
             <select
               id={f('billed')}
               className={selectBase}
@@ -347,7 +347,7 @@ export function AccountDialog({ account, onClose, onSaved }: Props) {
               aria-describedby={describedBy(f('billed'), undefined, true)}
               onChange={(e) => update('billed_to', e.target.value)}
             >
-              <option value="">Same as owner</option>
+              <option value="">Mesma pessoa que o titular</option>
               <option value={config.users.primary.id}>{names.primary}</option>
               <option value={config.users.secondary.id}>{names.secondary}</option>
             </select>
@@ -368,16 +368,16 @@ export function AccountDialog({ account, onClose, onSaved }: Props) {
                 ) : (
                   <ChevronRight className="h-4 w-4" aria-hidden="true" />
                 )}
-                Set the identifier myself
+                Definir o identificador manualmente
               </button>
               {customId && (
                 <div id={f('advanced')} className="mt-2">
-                  <Field id={f('id')} label="Identifier" optional help="Leave blank to generate one; used in rules">
+                  <Field id={f('id')} label="Identificador" optional help="Deixar em branco para gerar um; usado nas regras">
                     <input
                       id={f('id')}
                       type="text"
                       className={cx(inputBase, 'font-mono')}
-                      placeholder="e.g. acc_checking_hsbc…"
+                      placeholder="Por exemplo, acc_checking_hsbc…"
                       value={form.id}
                       autoComplete="off"
                       spellCheck={false}
@@ -396,11 +396,11 @@ export function AccountDialog({ account, onClose, onSaved }: Props) {
 
         <footer className={dialogFooter}>
           <button type="button" className={btnSecondary} onClick={onClose} disabled={saving}>
-            Cancel
+            Cancelar
           </button>
           <button type="submit" className={btnPrimary} disabled={saving}>
             {saving && <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" />}
-            {saving ? 'Saving…' : editing ? 'Save changes' : 'Add account'}
+            {saving ? 'Salvando…' : editing ? 'Salvar alterações' : 'Adicionar conta'}
           </button>
         </footer>
       </form>

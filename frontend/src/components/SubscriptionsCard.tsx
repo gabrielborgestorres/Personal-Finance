@@ -23,12 +23,12 @@ export const TOP_SUBSCRIPTIONS = 6;
 
 /** "went from £10.99 to £12.99 in September 2026" */
 export function changePhrase(change: NonNullable<SubscriptionOut['change']>, symbol: string): string {
-  return `went from ${formatMoney(change.from, symbol)} to ${formatMoney(change.to, symbol)} in ${periodLabel(change.month)}`;
+  return `passou de ${formatMoney(change.from, symbol)} para ${formatMoney(change.to, symbol)} em ${periodLabel(change.month)}`;
 }
 
 const GROUPS: Array<{ kind: SubscriptionOut['kind']; label: string }> = [
-  { kind: 'bill', label: 'Bills' },
-  { kind: 'subscription', label: 'Subscriptions' },
+  { kind: 'bill', label: 'Contas' },
+  { kind: 'subscription', label: 'Assinaturas' },
 ];
 
 /** The monthly cost of the payments of one kind that have not stopped. */
@@ -50,16 +50,16 @@ export function SubscriptionsCard({ refreshKey = 0 }: Props) {
   return (
     <Card
       icon={Repeat}
-      title="Regular payments"
+      title="Pagamentos regulares"
       description={
-        data ? (running ? `${plural(running, 'regular payment')}, about ${formatMoney(data.total_monthly, symbol)} a month` : 'Regular payments, found from your statements') : undefined
+        data ? (running ? `${plural(running, 'pagamento recorrente', 'pagamentos recorrentes')}, cerca de ${formatMoney(data.total_monthly, symbol)} por mês` : 'Pagamentos regulares, encontrados a partir de suas extratos') : undefined
       }
       actions={subs.loading && <LoadingState inline />}
     >
       {subs.error && <ErrorMessage message={subs.error.message} onRetry={subs.reload} />}
-      {!data && !subs.error && <LoadingState label="Looking for regular payments" rows={3} />}
+      {!data && !subs.error && <LoadingState label="À procura de pagamentos regulares" rows={3} />}
       {data && items.length === 0 && (
-        <p className="text-sm text-ink-2">Nothing regular yet. A merchant charged every month or year for a similar amount shows up here.</p>
+        <p className="text-sm text-ink-2">Um estabelecimento cobrava todos os meses ou anos por uma quantia semelhante aparece aqui.</p>
       )}
       {data &&
         GROUPS.map((group) => {
@@ -69,7 +69,7 @@ export function SubscriptionsCard({ refreshKey = 0 }: Props) {
             <section key={group.kind} className="mt-4 first:mt-0" aria-label={group.label}>
               <p className={cx(eyebrow, 'mb-2 flex justify-between gap-2')}>
                 <span>{group.label}</span>
-                <span className="normal-case">about {formatMoney(monthlyOf(items, group.kind), symbol)} a month</span>
+                <span className="normal-case">sobre {formatMoney(monthlyOf(items, group.kind), symbol)} um mês</span>
               </p>
               <ul className="divide-y divide-hairline" aria-label={group.label}>
                 {shown.map((sub) => (
@@ -80,12 +80,12 @@ export function SubscriptionsCard({ refreshKey = 0 }: Props) {
                         <p className={cx('truncate text-sm font-medium', sub.status === 'stopped' ? 'text-ink-3' : 'text-ink')}>{sub.merchant}</p>
                         {sub.status === 'new' && (
                           <Badge tone="green" dot>
-                            New
+                            Novo
                           </Badge>
                         )}
                         {sub.status === 'stopped' && (
                           <Badge tone="neutral" dot>
-                            Stopped
+                            Parado
                           </Badge>
                         )}
                         {/* The phrase is long for a phone: there it wraps inside a rounded block instead of clipping. */}
@@ -96,13 +96,13 @@ export function SubscriptionsCard({ refreshKey = 0 }: Props) {
                         )}
                       </div>
                       <p className="mt-0.5 text-xs text-ink-3">
-                        {sub.cadence === 'yearly' ? `${formatMoney(sub.amount, symbol)} a year` : 'Monthly'}
-                        {sub.status === 'stopped' ? ` · last seen ${formatDate(sub.last_date)}` : ` · next ${formatDate(sub.next_expected)}`}
+                        {sub.cadence === 'yearly' ? `${formatMoney(sub.amount, symbol)} por ano` : 'Mensal'}
+                        {sub.status === 'stopped' ? `· visto pela última vez ${formatDate(sub.last_date)}` : `· próximo ${formatDate(sub.next_expected)}`}
                       </p>
                     </div>
                     <div className="shrink-0 text-right">
                       <MoneyText value={sub.monthly_cost} className={cx('text-sm font-semibold', sub.status === 'stopped' ? 'text-ink-3' : 'text-ink')} />
-                      <p className="text-xs text-ink-3">a month</p>
+                      <p className="text-xs text-ink-3">um mês</p>
                     </div>
                   </li>
                 ))}
@@ -112,7 +112,7 @@ export function SubscriptionsCard({ refreshKey = 0 }: Props) {
         })}
       {items.length > TOP_SUBSCRIPTIONS && (
         <button type="button" className={cx(btnGhost, btnSmall, '-ml-2.5 mt-3')} onClick={() => setShowAll((v) => !v)}>
-          {showAll ? `Show top ${TOP_SUBSCRIPTIONS}` : `Show all ${items.length}`}
+          {showAll ? `Mostrar o topo ${TOP_SUBSCRIPTIONS}` : `Mostrar todos os ${items.length}`}
         </button>
       )}
     </Card>

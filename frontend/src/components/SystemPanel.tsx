@@ -1,3 +1,4 @@
+import { describeDetail } from '../api';
 import { Cog, DatabaseBackup, Download, HardDriveDownload, LoaderCircle, RefreshCw, RotateCw, Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import {
@@ -28,17 +29,17 @@ interface Props {
   pollIntervalMs?: number;
 }
 
-export const MANUAL_UPDATE_COMMANDS = 'git pull && docker compose up -d --build';
-export const UPDATE_ALREADY_RUNNING_MESSAGE = 'An update is already running.';
-export const ALREADY_UP_TO_DATE_TITLE = 'Already running the latest version';
-export const UPDATER_UNAVAILABLE_MESSAGE = 'The updater is not reachable, so the app cannot update itself.';
+export const MANUAL_UPDATE_COMMANDS = 'git pull & & & docker compõe up -d --build';
+export const UPDATE_ALREADY_RUNNING_MESSAGE = 'Uma atualização já está em execução.';
+export const ALREADY_UP_TO_DATE_TITLE = 'Já executando a versão mais recente';
+export const UPDATER_UNAVAILABLE_MESSAGE = 'O updater não é acessível, então o aplicativo não pode atualizar-se.';
 /** The System tab warns once the newest backup is older than this; the server uses the same limit. */
 export const BACKUP_STALE_HOURS = 36;
 
 const BACKUP_KIND_LABELS: Record<BackupKind, string> = {
   nightly: 'nightly',
   manual: 'manual',
-  'pre-update': 'before an update',
+  'pre-update': 'antes de uma atualização',
 };
 
 function isStale(last: BackupItem | null, now = Date.now()): boolean {
@@ -54,10 +55,10 @@ function UpdateLog({ log }: { log: string | null }) {
   return (
     <pre
       aria-live="polite"
-      aria-label="Update log"
+      aria-label="Atualizar o registro"
       className="max-h-64 overflow-auto whitespace-pre-wrap break-words rounded-xl bg-surface-2 px-4 py-3 font-mono text-xs leading-5 text-ink-2"
     >
-      {log || 'Waiting for output…'}
+      {log || 'À espera da saída…'}
     </pre>
   );
 }
@@ -156,10 +157,10 @@ function VersionAndUpdate({ pollIntervalMs }: Required<Props>) {
       setInfo(next);
       setCheckResult(
         next.update_available === true
-          ? `Update available: ${next.changes_truncated ? `more than ${next.changes.length} commits` : plural(next.changes.length, 'commit')} behind.`
+          ? `Atualização disponível: ${next.changes_truncated ? `mais de ${next.changes.length} commits` : plural(next.changes.length, 'commit')} atrás.`
           : next.update_available === false
-            ? 'Up to date.'
-            : 'Could not tell whether an update is available.',
+            ? 'Atualizado.'
+            : 'Não foi possível dizer se uma atualização está disponível.',
       );
     } catch (err) {
       setActionError(errorMessage(err));
@@ -184,7 +185,7 @@ function VersionAndUpdate({ pollIntervalMs }: Required<Props>) {
           : prev,
       );
     } catch (err) {
-      if (isApiError(err, 409) && err.message.startsWith(BACKUP_BEFORE_UPDATE_FAILED)) {
+      if (isApiError(err, 409) && (describeDetail(err.detail) || err.message).startsWith(BACKUP_BEFORE_UPDATE_FAILED)) {
         setBackupFailed(err.message);
       } else if (isApiError(err, 409)) {
         setActionError(UPDATE_ALREADY_RUNNING_MESSAGE);
@@ -199,11 +200,11 @@ function VersionAndUpdate({ pollIntervalMs }: Required<Props>) {
 
   if (!info) {
     return (
-      <Card icon={Cog} title="Version">
+      <Card icon={Cog} title="Versão">
         {loadError ? (
           <ErrorMessage message={loadError} onRetry={() => setAttempt((a) => a + 1)} />
         ) : (
-          <LoadingState label="Loading system information" rows={2} />
+          <LoadingState label="A carregar as informações do sistema" rows={2} />
         )}
       </Card>
     );
@@ -212,31 +213,31 @@ function VersionAndUpdate({ pollIntervalMs }: Required<Props>) {
   const { updater } = info;
   const status: { tone: BadgeTone; label: string } =
     info.update_available === true
-      ? { tone: 'amber', label: 'Update available' }
+      ? { tone: 'amber', label: 'Atualização disponível' }
       : info.update_available === false
-        ? { tone: 'green', label: 'Up to date' }
-        : { tone: 'neutral', label: 'Unknown' };
-  const latestValue = !info.update_check_enabled ? 'Checks disabled' : info.latest ? info.latest.short : 'Not checked';
+        ? { tone: 'green', label: 'Atualizado' }
+        : { tone: 'neutral', label: 'Desconhecido' };
+  const latestValue = !info.update_check_enabled ? 'Verificações desactivadas' : info.latest ? info.latest.short : 'Não verificado';
   const latestHint =
     info.update_check_enabled && info.latest ? `${formatDateTime(info.latest.date)} · ${info.latest.message}` : undefined;
   /** Nothing to install when the running commit is the latest; unknown (null) still allows it. */
   const upToDate = info.update_available === false;
   const canUpdate = updater.available && updater.state !== 'running' && !upToDate;
-  const updatedTo = info.running.short ?? info.latest?.short ?? 'the latest version';
+  const updatedTo = info.running.short ?? info.latest?.short ?? 'a versão mais recente';
   const { changes } = info;
   /** Every update skipped is listed, not only the latest; with nothing to compare against, the newest commits. */
   const changesHeading =
     info.update_available === true
       ? info.changes_truncated
-        ? `More than ${changes.length} commits behind`
-        : `${plural(changes.length, 'commit')} behind`
-      : 'Recent changes on GitHub';
+        ? `Mais de ${changes.length} commits back`
+        : `${plural(changes.length, 'commit')} atrás`
+      : 'Alterações recentes no GitHub';
 
   return (
     <>
       <Card
         icon={Cog}
-        title="Version"
+        title="Versão"
         description={
           <>
             {info.app.name}
@@ -247,7 +248,7 @@ function VersionAndUpdate({ pollIntervalMs }: Required<Props>) {
               rel="noreferrer"
               translate="no"
               className={linkBase}
-              title="Opens on GitHub in a new tab"
+              title="Abre no GitHub em uma nova aba"
             >
               {info.repository} ({info.branch})
             </a>
@@ -260,7 +261,7 @@ function VersionAndUpdate({ pollIntervalMs }: Required<Props>) {
         }
       >
         <dl className="grid gap-3 sm:grid-cols-2">
-          <StatTile as="dl-item" label="Running" value={
+          <StatTile as="dl-item" label="Em execução" value={
               info.running.commit ? (
                 <a
                   href={commitUrl(info.repository, info.running.commit)}
@@ -268,17 +269,17 @@ function VersionAndUpdate({ pollIntervalMs }: Required<Props>) {
                   rel="noreferrer"
                   translate="no"
                   className={cx(linkBase, 'font-mono')}
-                  title="Opens this commit on GitHub in a new tab"
+                  title="Abre esta persistência no GitHub numa nova página"
                 >
                   {info.running.short}
                 </a>
               ) : (
-                <span className="font-mono">unknown</span>
+                <span className="font-mono">desconhecida</span>
               )
             } />
           <StatTile
             as="dl-item"
-            label="Latest on GitHub"
+            label="Último no GitHub"
             value={<span className={cx(info.latest && info.update_check_enabled && 'font-mono')}>{latestValue}</span>}
             hint={latestHint}
           />
@@ -286,7 +287,7 @@ function VersionAndUpdate({ pollIntervalMs }: Required<Props>) {
         {changes.length > 0 && (
           <section className="mt-4">
             <h3 className={eyebrow}>{changesHeading}</h3>
-            <ol aria-label="Changes" className="mt-2 divide-y divide-hairline overflow-hidden rounded-xl border border-hairline">
+            <ol aria-label="Alterações" className="mt-2 divide-y divide-hairline overflow-hidden rounded-xl border border-hairline">
               {changes.map((change) => (
                 <li key={change.commit} className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 px-3 py-2 text-sm sm:flex-nowrap">
                   <a
@@ -295,7 +296,7 @@ function VersionAndUpdate({ pollIntervalMs }: Required<Props>) {
                     rel="noreferrer"
                     translate="no"
                     className={cx(linkBase, 'font-mono text-xs')}
-                    title="Opens this commit on GitHub in a new tab"
+                    title="Abre esta persistência no GitHub numa nova página"
                   >
                     {change.short}
                   </a>{' '}
@@ -306,7 +307,7 @@ function VersionAndUpdate({ pollIntervalMs }: Required<Props>) {
             </ol>
             {info.changes_truncated && (
               <p className="mt-2 text-xs text-ink-3">
-                Only the newest {changes.length} are listed; the running version is older than all of them.
+                Apenas o mais novo {changes.length} estão listados; a versão em execução é mais antiga do que todas elas.
               </p>
             )}
           </section>
@@ -317,19 +318,19 @@ function VersionAndUpdate({ pollIntervalMs }: Required<Props>) {
             className={btnSecondary}
             onClick={check}
             disabled={checking || !info.update_check_enabled}
-            title={info.update_check_enabled ? undefined : 'Update checks are disabled on the server'}
+            title={info.update_check_enabled ? undefined : 'As verificações de atualização estão desactivadas no servidor'}
           >
             <RefreshCw className={cx('h-4 w-4', checking && 'animate-spin')} aria-hidden="true" />
-            {checking ? 'Checking…' : 'Check again'}
+            {checking ? 'A verificar…' : 'Verifique novamente.'}
           </button>
           <ConfirmButton
-            confirmLabel={`Update ${info.app.name} now? The app will restart.`}
+            confirmLabel={`Atualizar ${info.app.name} agora? O aplicativo irá reiniciar.`}
             onConfirm={() => startUpdate()}
             icon={Download}
             disabled={!canUpdate}
             title={
               !updater.available
-                ? 'Self-update is off: the updater is not reachable'
+                ? 'Auto- atualização está desligada: o updater não é acessível'
                 : updater.state === 'running'
                   ? UPDATE_ALREADY_RUNNING_MESSAGE
                   : upToDate
@@ -337,7 +338,7 @@ function VersionAndUpdate({ pollIntervalMs }: Required<Props>) {
                     : undefined
             }
           >
-            Update now
+            Atualizar agora
           </ConfirmButton>
           <p aria-live="polite" className="sr-only">
             {checkResult}
@@ -349,21 +350,21 @@ function VersionAndUpdate({ pollIntervalMs }: Required<Props>) {
             <ErrorMessage message={backupFailed} onDismiss={() => setBackupFailed(null)} />
             <ConfirmButton
               tone="danger"
-              confirmLabel="Update without a backup? If the update goes wrong, there is no copy of the data from just before it."
+              confirmLabel="Atualizar sem backup? Se a atualização der errado, não há cópia dos dados de pouco antes."
               onConfirm={() => startUpdate(true)}
               icon={Download}
               disabled={!canUpdate}
             >
-              Update without a backup
+              Atualizar sem backup
             </ConfirmButton>
           </div>
         )}
       </Card>
 
-      <Card icon={Download} title="Update">
+      <Card icon={Download} title="Atualizar">
         {!updater.available ? (
           <Notice tone="neutral">
-            <p>Self-update is off because the updater container is not reachable. Update from the server instead:</p>
+            <p>A atualização automática está desligada porque o contentor do atualizador não é acessível. Atualizar a partir do servidor em vez disso:</p>
             <pre className="mt-2 overflow-x-auto rounded-lg bg-surface px-3 py-2 font-mono text-xs text-ink">
               <code>{MANUAL_UPDATE_COMMANDS}</code>
             </pre>
@@ -372,8 +373,8 @@ function VersionAndUpdate({ pollIntervalMs }: Required<Props>) {
           <div className="space-y-3">
             <Notice tone="neutral" role="status" icon={RefreshCw}>
               {restarting
-                ? 'Restarting… the app is coming back up.'
-                : `Updating ${info.app.name}${updater.started_at ? `, started ${formatDateTime(updater.started_at)}` : ''}. The app will restart when it is done.`}
+                ? 'Reiniciando... a app está a voltar.'
+                : `Atualizando ${info.app.name}${updater.started_at ? `, iniciado ${formatDateTime(updater.started_at)}` : ''}. O app reiniciará ao concluir.`}
             </Notice>
             <UpdateLog log={updater.log} />
           </div>
@@ -385,15 +386,15 @@ function VersionAndUpdate({ pollIntervalMs }: Required<Props>) {
               actions={
                 <button type="button" className={btnPrimary} onClick={() => window.location.reload()}>
                   <RotateCw className="h-4 w-4" aria-hidden="true" />
-                  Reload
+                  Reler
                 </button>
               }
             >
-              Updated to {updatedTo}. Reload to use the new version.
+              Atualizado para {updatedTo}. Recarregar para usar a nova versão.
             </Notice>
             {updater.log && (
               <details className="text-sm text-ink-2">
-                <summary className={cx('cursor-pointer rounded font-medium hover:text-ink', focusRing)}>Update log</summary>
+                <summary className={cx('cursor-pointer rounded font-medium hover:text-ink', focusRing)}>Atualizar o registro</summary>
                 <div className="mt-2">
                   <UpdateLog log={updater.log} />
                 </div>
@@ -403,12 +404,11 @@ function VersionAndUpdate({ pollIntervalMs }: Required<Props>) {
         ) : updater.state === 'succeeded' ? (
           <div className="space-y-3">
             <p className="text-sm text-ink-2">
-              The last update finished{updater.finished_at ? ` ${formatDateTime(updater.finished_at)}` : ''} and the app is
-              running {info.running.short ?? 'the current version'}. Nothing is running now.
+              A última atualização terminou{updater.finished_at ? ` ${formatDateTime(updater.finished_at)}` : ''} e o aplicativo está em execução {info.running.short ?? 'a versão atual'}Nada está a correr agora.
             </p>
             {updater.log && (
               <details className="text-sm text-ink-2">
-                <summary className={cx('cursor-pointer rounded font-medium hover:text-ink', focusRing)}>Last update log</summary>
+                <summary className={cx('cursor-pointer rounded font-medium hover:text-ink', focusRing)}>Último registro de atualização</summary>
                 <div className="mt-2">
                   <UpdateLog log={updater.log} />
                 </div>
@@ -417,13 +417,12 @@ function VersionAndUpdate({ pollIntervalMs }: Required<Props>) {
           </div>
         ) : updater.state === 'failed' ? (
           <div className="space-y-3">
-            <ErrorMessage message={`The last update failed${updater.error ? `: ${updater.error}` : '.'}`} />
+            <ErrorMessage message={`A última atualização falhou${updater.error ? `: ${updater.error}` : '.'}`} />
             <UpdateLog log={updater.log} />
           </div>
         ) : (
           <p className="text-sm text-ink-2">
-            Updating backs up the database, pulls the latest commit from GitHub, rebuilds the app and restarts it.
-            Nothing is running now.
+            Atualizando o banco de dados, retira o commit mais recente do GitHub, reconstrói o aplicativo e o reinicia. Nada está sendo executado agora.
           </p>
         )}
       </Card>
@@ -461,7 +460,7 @@ export function BackupsCard({ summary }: { summary: BackupsSummary }) {
     setAnnouncement('');
     try {
       const made = await api.createBackup();
-      setAnnouncement(`Backed up: ${formatBytes(made.bytes)}.`);
+      setAnnouncement(`Apoiado: ${formatBytes(made.bytes)}.`);
       await reload(made);
     } catch (err) {
       setError(errorMessage(err));
@@ -486,7 +485,7 @@ export function BackupsCard({ summary }: { summary: BackupsSummary }) {
     setError(null);
     try {
       await api.deleteBackup(item.name);
-      setAnnouncement(`Deleted the backup from ${formatDateTime(item.created_at)}.`);
+      setAnnouncement(`Apagou o backup de ${formatDateTime(item.created_at)}.`);
       await reload();
     } catch (err) {
       setError(errorMessage(err));
@@ -496,27 +495,26 @@ export function BackupsCard({ summary }: { summary: BackupsSummary }) {
   return (
     <Card
       icon={DatabaseBackup}
-      title="Backups"
-      description="Copies of the database, taken every night and before each update, kept on the server."
+      title="Cópias de segurança"
+      description="Cópias do banco de dados, tiradas todas as noites e antes de cada atualização, mantidas no servidor."
     >
       <div className="space-y-4">
         {stale && (
           <Notice tone="warning" role="status">
             {last
-              ? `The last backup is from ${formatDateTime(last.created_at)}, more than a day and a half ago. Back up now, and check the server logs if this keeps happening.`
-              : 'There is no backup of the database yet. Back up now.'}
+              ? `O último backup é de ${formatDateTime(last.created_at)}, mais de um dia e meio atrás. Volte agora e verifique os registros do servidor se isso continuar acontecendo.`
+              : 'Ainda não há backup da base de dados.'}
           </Notice>
         )}
         {!summary.enabled && (
           <Notice tone="neutral">
-            Nightly backups are turned off on this server (BACKUPS_ENABLED=false). Backups before updates and
-            &ldquo;Back up now&rdquo; still work.
+            As cópias de segurança noturnas estão desligadas neste servidor (BACKUPS_ENABLED=false). As cópias de segurança antes das atualizações e o &amp;ldquo;Back up now&amp;rdquo; ainda funcionam.
           </Notice>
         )}
         <p className="text-sm text-ink">
           {last
-            ? `Last backup ${timeAgo(last.created_at)} (${BACKUP_KIND_LABELS[last.kind]}, ${formatBytes(last.bytes)})`
-            : 'No backups yet'}
+            ? `Última cópia de segurança ${timeAgo(last.created_at)} (${BACKUP_KIND_LABELS[last.kind]}, ${formatBytes(last.bytes)})`
+            : 'Sem backups ainda'}
         </p>
         <div className="flex flex-wrap items-center gap-2">
           <button type="button" className={btnPrimary} onClick={backUpNow} disabled={creating}>
@@ -525,7 +523,7 @@ export function BackupsCard({ summary }: { summary: BackupsSummary }) {
             ) : (
               <DatabaseBackup className="h-4 w-4" aria-hidden="true" />
             )}
-            {creating ? 'Backing up…' : 'Back up now'}
+            {creating ? 'A fazer backup…' : 'Criar cópia de segurança'}
           </button>
           <button
             type="button"
@@ -534,7 +532,7 @@ export function BackupsCard({ summary }: { summary: BackupsSummary }) {
             disabled={!last || downloading !== null}
           >
             <HardDriveDownload className="h-4 w-4" aria-hidden="true" />
-            Download latest
+            Obter o mais recente
           </button>
           <p aria-live="polite" className="sr-only">
             {announcement}
@@ -542,8 +540,8 @@ export function BackupsCard({ summary }: { summary: BackupsSummary }) {
         </div>
         {recent.length > 0 && (
           <section>
-            <h3 className={eyebrow}>Recent backups</h3>
-            <ul aria-label="Recent backups" className="mt-2 divide-y divide-hairline overflow-hidden rounded-xl border border-hairline">
+            <h3 className={eyebrow}>Cópias de segurança recentes</h3>
+            <ul aria-label="Cópias de segurança recentes" className="mt-2 divide-y divide-hairline overflow-hidden rounded-xl border border-hairline">
               {recent.map((item) => {
                 const when = formatDateTime(item.created_at);
                 return (
@@ -557,8 +555,8 @@ export function BackupsCard({ summary }: { summary: BackupsSummary }) {
                         className={btnIcon}
                         onClick={() => download(item)}
                         disabled={downloading !== null}
-                        aria-label={`Download the backup from ${when}`}
-                        title="Download"
+                        aria-label={`Baixe o backup a partir de ${when}`}
+                        title="Baixar"
                       >
                         <Download className="h-4 w-4" aria-hidden="true" />
                       </button>
@@ -566,11 +564,11 @@ export function BackupsCard({ summary }: { summary: BackupsSummary }) {
                         iconOnly
                         tone="danger"
                         icon={Trash2}
-                        ariaLabel={`Delete the backup from ${when}`}
-                        confirmLabel="Delete this backup?"
+                        ariaLabel={`Excluir o backup de ${when}`}
+                        confirmLabel="Apagar esta cópia de segurança?"
                         onConfirm={() => remove(item)}
                       >
-                        Delete
+                        Excluir
                       </ConfirmButton>
                     </span>
                   </li>
@@ -578,8 +576,7 @@ export function BackupsCard({ summary }: { summary: BackupsSummary }) {
               })}
             </ul>
             <p className="mt-2 text-xs text-ink-3">
-              {plural(count, 'backup')} on the server. Older ones are removed automatically: the last 14 days, 8 weeks
-              and 12 months of nightly backups are kept, and the last 10 taken before updates or by hand.
+              {plural(count, 'backup')} no servidor. Os mais velhos são removidos automaticamente: os últimos 14 dias, 8 semanas e 12 meses de backups noturnos são mantidos, e os últimos 10 tomados antes das atualizações ou à mão.
             </p>
           </section>
         )}

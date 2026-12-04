@@ -1,8 +1,8 @@
 import { monthsAgoIso, todayIso } from './dates';
 
-export const FUTURE_DATE_MESSAGE = 'The claim date cannot be in the future.';
-export const MISSING_DATE_MESSAGE = 'Choose a date.';
-export const TOO_OLD_DATE_MESSAGE = 'The claim date cannot be more than 12 months ago.';
+export const FUTURE_DATE_MESSAGE = 'A data do pedido não pode ser no futuro.';
+export const MISSING_DATE_MESSAGE = 'Escolha uma data.';
+export const TOO_OLD_DATE_MESSAGE = 'A data da lançamento não pode ser mais de 12 meses atrás.';
 
 /** How far back a claim may be dated; the backend refuses anything older with 422. */
 export const CLAIM_LOOKBACK_MONTHS = 12;

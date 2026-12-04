@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, Header, HTTPException, status
 from sqlalchemy.orm import Session
 
 from app.auth import require_any_role
@@ -25,13 +25,14 @@ def _validate(period_key: str) -> str:
 @router.post("/{period_key}/run", response_model=AuditReportOut)
 def run_audit(
     period_key: str,
+    accept_language: str = Header(default=""),
     db: Session = Depends(get_db),
     config: AppConfig = Depends(get_effective_config),
     llm: LLMClient = Depends(get_audit_llm),
 ) -> AuditReportOut:
     _validate(period_key)
     get_or_create_period(db, period_key)
-    report = auditor.run_audit(db, config, llm, period_key)
+    report = auditor.run_audit(db, config, llm, period_key, pt_br=accept_language.lower().startswith("pt"))
     db.commit()
     return report
 

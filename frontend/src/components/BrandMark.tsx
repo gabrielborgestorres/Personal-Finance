@@ -33,7 +33,7 @@ export function BrandMark({ className = '', size = 28 }: Props) {
 /** The product name, used wherever the wordmark or the page title needs it. */
 export const PRODUCT_NAME = 'Settl';
 /** Startup-style strapline shown on the login page and in the document metadata. */
-export const PRODUCT_SLOGAN = 'Shared money, settled by AI.';
+export const PRODUCT_SLOGAN = 'Dinheiro partilhado, liquidado pela IA.';
 
 export function Wordmark({ className = '' }: { className?: string }) {
   return (

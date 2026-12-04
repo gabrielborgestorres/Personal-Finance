@@ -19,12 +19,12 @@ interface Props {
 
 /** Why Delete is off for an upload the server marks `deletable: false`. */
 export const NOT_DELETABLE_TITLE =
-  'Uploaded before lines were linked to uploads, and another upload has the same file name, so its lines cannot be told apart. Delete them from the Transactions page instead.';
+  'Enviadas antes de as linhas serem vinculadas aos envios, e outro envio tem o mesmo nome de arquivo, então suas linhas não podem ser separadas. Exclua-as da página Transações em vez disso.';
 
 function confirmQuestion(lines: number): string {
   return lines === 0
-    ? 'Delete this upload? It added no lines.'
-    : `Delete this upload and the ${plural(lines, 'line')} it added?`;
+    ? 'Apaga este envio? Ele não adicionou linhas.'
+    : `Excluir este arquivo e ${plural(lines, 'linha', 'linhas')} que ele adicionou?`;
 }
 
 /** Table of previous uploads, each with a confirmed Delete; designed to sit inside `<Card flush>`. */
@@ -43,15 +43,15 @@ export function UploadHistory({ statements, onDeleted }: Props) {
     } catch (err) {
       // A 404 means it is gone already; refreshing the list is all that is left to do.
       if (!isApiError(err, 404)) {
-        setError(`${s.filename} was not deleted: ${errorMessage(err)}`);
+        setError(`${s.filename} não foi suprimido: ${errorMessage(err)}`);
         return;
       }
     }
     setGone((prev) => new Set(prev).add(s.id));
     setNotice(
       s.transaction_count > 0
-        ? `Deleted ${s.filename} and the ${plural(s.transaction_count, 'line')} it added. You can upload it again.`
-        : `Deleted ${s.filename}. You can upload it again.`,
+        ? `Excluído ${s.filename} e o ${plural(s.transaction_count, 'linha', 'linhas')} adicionado. Você pode enviá-lo novamente.`
+        : `Excluído ${s.filename}. Você pode enviá-lo novamente.`,
     );
     onDeleted?.(s.id);
   }
@@ -72,7 +72,7 @@ export function UploadHistory({ statements, onDeleted }: Props) {
     return (
       <>
         {messages}
-        <EmptyState icon={Upload} title="No statements uploaded yet" hint="Your first import will show up here." />
+        <EmptyState icon={Upload} title="Nenhuma extrato enviada ainda" hint="A sua primeira importação aparecerá aqui." />
       </>
     );
   }
@@ -84,25 +84,25 @@ export function UploadHistory({ statements, onDeleted }: Props) {
           <thead>
             <tr>
               <th scope="col" className={thBase}>
-                File
+                Arquivo
               </th>
               <th scope="col" className={thBase}>
-                Account
+                Conta
               </th>
               <th scope="col" className={thBase}>
-                Period
+                Período
               </th>
               <th scope="col" className={thBase}>
-                Parser
+                Analisador
               </th>
               <th scope="col" className={cx(thBase, 'text-right')}>
-                Rows
+                Linhas
               </th>
               <th scope="col" className={cx(thBase, 'text-right')}>
-                Uploaded
+                Enviado
               </th>
               <th scope="col" className={thBase}>
-                <span className="sr-only">Actions</span>
+                <span className="sr-only">Ações</span>
               </th>
             </tr>
           </thead>
@@ -142,11 +142,11 @@ export function UploadHistory({ statements, onDeleted }: Props) {
                     tone="danger"
                     icon={Trash2}
                     iconOnly
-                    ariaLabel={`Delete upload ${s.filename}`}
+                    ariaLabel={`Apagar o envio ${s.filename}`}
                     disabled={!s.deletable}
-                    title={s.deletable ? 'Delete this upload and its lines' : NOT_DELETABLE_TITLE}
+                    title={s.deletable ? 'Apagar este envio e as suas linhas' : NOT_DELETABLE_TITLE}
                   >
-                    Delete
+                    Excluir
                   </ConfirmButton>
                 </td>
               </tr>

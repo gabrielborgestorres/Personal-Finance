@@ -38,12 +38,12 @@ const FIRST_ORDER: Record<TransactionSort, 'asc' | 'desc'> = { date: 'desc', amo
 
 /** The choices of the phone's "Sort by" menu (the column headings are hidden there). */
 const SORT_CHOICES: Array<{ value: string; label: string }> = [
-  { value: 'date:desc', label: 'Newest first' },
-  { value: 'date:asc', label: 'Oldest first' },
-  { value: 'amount:desc', label: 'Largest amount' },
-  { value: 'amount:asc', label: 'Smallest amount' },
-  { value: 'merchant:asc', label: 'Name, A to Z' },
-  { value: 'merchant:desc', label: 'Name, Z to A' },
+  { value: 'date:desc', label: 'O mais novo primeiro' },
+  { value: 'date:asc', label: 'Primeiro o mais velho' },
+  { value: 'amount:desc', label: 'Montante mais elevado' },
+  { value: 'amount:asc', label: 'Montante mais pequeno' },
+  { value: 'merchant:asc', label: 'Nome, A a Z' },
+  { value: 'merchant:desc', label: 'Nome, Z a A' },
 ];
 
 function readSort(params: URLSearchParams): { by: TransactionSort; order: 'asc' | 'desc' } {
@@ -226,23 +226,23 @@ export function TransactionsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Transactions"
-        description={list.data ? `${plural(list.data.total, 'transaction')} match` : undefined}
+        title="Transações"
+        description={list.data ? `${plural(list.data.total, 'transação', 'transações')} correspondência` : undefined}
       />
       <AskBox />
-      <Card icon={Filter} title="Filters">
+      <Card icon={Filter} title="Filtros">
         <TransactionFilters periods={periods.data ?? []} values={filters} onChange={(v) => writeFilters(v, 0)} />
       </Card>
       <Card
         flush
         icon={Receipt}
-        title="Results"
+        title="Resultados"
         actions={
           <div className="flex items-center gap-2">
             {list.loading && <LoadingState inline />}
             {/* The column headings sort from `sm`; a phone has no headings, so it gets this menu. */}
             <label htmlFor="t-sort" className="sr-only">
-              Sort by
+              Ordenar por
             </label>
             <select
               id="t-sort"
@@ -265,8 +265,7 @@ export function TransactionsPage() {
         {filteredPeriodClosed && (
           <div className="px-5 pt-4 sm:px-6">
             <Notice tone="neutral" role="status" icon={Lock}>
-              {periodLabel(filters.period)} is closed, so its transactions are read-only. Reopen the period from the
-              dashboard to make changes.
+              {periodLabel(filters.period)} está fechado, então suas transações são somente leitura. Reabra o período do painel para fazer alterações.
             </Notice>
           </div>
         )}
@@ -277,7 +276,7 @@ export function TransactionsPage() {
         )}
         {!list.data && !list.error && (
           <div className="px-5 py-5 sm:px-6">
-            <LoadingState label="Loading transactions" rows={6} />
+            <LoadingState label="Carregando transações" rows={6} />
           </div>
         )}
         {list.data && (

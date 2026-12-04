@@ -34,12 +34,12 @@ describe('request error mapping', () => {
 
   it('never surfaces a non-JSON gateway page as the message', async () => {
     mockFetch(() => htmlResponse('<html><body><h1>502 Bad Gateway</h1></body></html>', 502));
-    await expect(api.listPeriods()).rejects.toMatchObject({ status: 502, message: 'The server had a problem (502). Try again in a moment.' });
+    await expect(api.listPeriods()).rejects.toMatchObject({ status: 502, message: 'O servidor encontrou um problema (502). Tente novamente em instantes.' });
   });
 
   it('still uses a FastAPI detail when there is one', async () => {
     mockFetch(() => jsonResponse({ detail: 'period must be YYYY-MM' }, 422));
-    await expect(api.getMetrics('nope')).rejects.toMatchObject({ status: 422, message: 'period must be YYYY-MM' });
+    await expect(api.getMetrics('nope')).rejects.toMatchObject({ status: 422, detail: 'period must be YYYY-MM', message: 'Informe o período no formato AAAA-MM.' });
   });
 });
 
@@ -68,7 +68,7 @@ describe('split endpoints', () => {
     const { calls } = mockFetch(() => jsonResponse({ id: 'abc', is_split: true, parts: [] }));
     const parts = [
       { amount: '-6.00', category: 'Groceries', claim_type: 'shared_proportional' as const },
-      { amount: '-4.00', category: 'Household', claim_type: 'personal' as const },
+      { amount: '-4.00', category: 'Casa', claim_type: 'personal' as const },
     ];
     await api.splitTransaction('abc', parts);
     await api.unsplitTransaction('abc');

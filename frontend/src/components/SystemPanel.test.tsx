@@ -61,9 +61,9 @@ function systemGets(calls: RecordedCall[]): number {
 
 /** Arms "Update now" and confirms it. */
 async function confirmUpdate(user: ReturnType<typeof userEvent.setup>) {
-  await user.click(await screen.findByRole('button', { name: 'Update now' }));
-  const group = screen.getByRole('group', { name: 'Update Settl now? The app will restart.' });
-  await user.click(within(group).getByRole('button', { name: 'Confirm' }));
+  await user.click(await screen.findByRole('button', { name: 'Atualizar agora' }));
+  const group = screen.getByRole('group', { name: "Atualizar Settl agora? O aplicativo irá reiniciar." });
+  await user.click(within(group).getByRole('button', { name: 'Confirmar' }));
 }
 
 describe('<SystemPanel />', () => {
@@ -76,8 +76,8 @@ describe('<SystemPanel />', () => {
     expect(calls[0].headers.Authorization).toBe('Bearer primary-token');
     expect(screen.getAllByText('f9e8d7c').length).toBeGreaterThan(0);
     expect(screen.getByText(/· Add the Settings page$/)).toBeInTheDocument();
-    expect(screen.getByText('Update available')).toBeInTheDocument();
-    const version = screen.getByRole('region', { name: 'Version' });
+    expect(screen.getByText('Atualização disponível')).toBeInTheDocument();
+    const version = screen.getByRole('region', { name: 'Versão' });
     expect(version).toHaveTextContent('Settl 2026.09.25 · example/personal-finance (main)');
     // The repository and every commit hash open on GitHub.
     expect(within(version).getByRole('link', { name: 'example/personal-finance (main)' })).toHaveAttribute(
@@ -89,15 +89,15 @@ describe('<SystemPanel />', () => {
       expect.stringMatching(/^https:\/\/github\.com\/example\/personal-finance\/commit\/f9e8d7c/),
     );
     // Every commit skipped is listed, newest first, so a missed update is not lost behind the latest one.
-    expect(screen.getByText('2 commits behind')).toBeInTheDocument();
-    const rows = within(screen.getByRole('list', { name: 'Changes' })).getAllByRole('listitem');
+    expect(screen.getByText("2 commits atrás")).toBeInTheDocument();
+    const rows = within(screen.getByRole('list', { name: 'Alterações' })).getAllByRole('listitem');
     expect(rows).toHaveLength(2);
-    expect(rows[0]).toHaveTextContent('f9e8d7c Add the Settings page 25 Sep 2026');
-    expect(rows[1]).toHaveTextContent('b2c3d4e Split transactions 23 Sep 2026');
-    expect(screen.queryByText(/Only the newest/)).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Check again' })).toBeEnabled();
-    expect(screen.getByRole('button', { name: 'Update now' })).toBeEnabled();
-    expect(screen.getByRole('region', { name: 'Update' })).toHaveTextContent('Nothing is running now.');
+    expect(rows[0]).toHaveTextContent("f9e8d7c Add the Settings page 25/09/2026");
+    expect(rows[1]).toHaveTextContent("b2c3d4e Split transactions 23/09/2026");
+    expect(screen.queryByText(/Apenas o mais novo/)).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Verifique novamente.' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Atualizar agora' })).toBeEnabled();
+    expect(screen.getByRole('region', { name: 'Atualizar' })).toHaveTextContent('Nada está a correr.');
   });
 
   it('says when the list is cut short because the running version is older than everything fetched', async () => {
@@ -107,7 +107,7 @@ describe('<SystemPanel />', () => {
 
     renderPanel();
 
-    expect(await screen.findByText('More than 2 commits behind')).toBeInTheDocument();
+    expect(await screen.findByText("Mais de 2 commits back")).toBeInTheDocument();
     expect(screen.getByText('Only the newest 2 are listed; the running version is older than all of them.')).toBeInTheDocument();
   });
 
@@ -116,10 +116,10 @@ describe('<SystemPanel />', () => {
 
     renderPanel();
 
-    expect(await screen.findByText('Up to date')).toBeInTheDocument();
+    expect(await screen.findByText('Atualizado')).toBeInTheDocument();
     expect(screen.getAllByText('a1b2c3d')).toHaveLength(2);
-    expect(screen.queryByText('Update available')).not.toBeInTheDocument();
-    expect(screen.queryByRole('list', { name: 'Changes' })).not.toBeInTheDocument();
+    expect(screen.queryByText('Atualização disponível')).not.toBeInTheDocument();
+    expect(screen.queryByRole('list', { name: 'Alterações' })).not.toBeInTheDocument();
   });
 
   it('says Unknown when the server cannot tell, and offers the newest commits as recent changes', async () => {
@@ -133,10 +133,10 @@ describe('<SystemPanel />', () => {
 
     renderPanel();
 
-    expect(await screen.findByText('Unknown')).toBeInTheDocument();
-    expect(screen.getByText('unknown')).toBeInTheDocument();
-    expect(screen.getByText('Recent changes on GitHub')).toBeInTheDocument();
-    expect(within(screen.getByRole('list', { name: 'Changes' })).getAllByRole('listitem')).toHaveLength(2);
+    expect(await screen.findByText('Desconhecido')).toBeInTheDocument();
+    expect(screen.getByText('desconhecida')).toBeInTheDocument();
+    expect(screen.getByText('Alterações recentes no GitHub')).toBeInTheDocument();
+    expect(within(screen.getByRole('list', { name: 'Alterações' })).getAllByRole('listitem')).toHaveLength(2);
     expect(screen.queryByText(/behind/)).not.toBeInTheDocument();
   });
 
@@ -149,9 +149,9 @@ describe('<SystemPanel />', () => {
 
     renderPanel();
 
-    expect(await screen.findByText('Unknown')).toBeInTheDocument();
-    expect(screen.getByText('Not checked')).toBeInTheDocument();
-    expect(screen.queryByRole('list', { name: 'Changes' })).not.toBeInTheDocument();
+    expect(await screen.findByText('Desconhecido')).toBeInTheDocument();
+    expect(screen.getByText('Não verificado')).toBeInTheDocument();
+    expect(screen.queryByRole('list', { name: 'Alterações' })).not.toBeInTheDocument();
   });
 
   it('does not keep asking to reload for an update that finished before the page was opened', async () => {
@@ -160,11 +160,11 @@ describe('<SystemPanel />', () => {
 
     renderPanel();
 
-    expect(await screen.findByText('Up to date')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Reload' })).not.toBeInTheDocument();
+    expect(await screen.findByText('Atualizado')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Reler' })).not.toBeInTheDocument();
     expect(screen.queryByText(/Reload to use the new version/)).not.toBeInTheDocument();
-    expect(screen.getByText(/The last update finished/)).toHaveTextContent('running f9e8d7c');
-    expect(screen.getByText('Last update log')).toBeInTheDocument();
+    expect(screen.getByText(/A última atualização terminou/)).toHaveTextContent('em execução f9e8d7c');
+    expect(screen.getByText('Último registo de atualização')).toBeInTheDocument();
   });
 
   it('announces what Check again found, which the badge alone does not', async () => {
@@ -176,14 +176,14 @@ describe('<SystemPanel />', () => {
     });
 
     const { container } = renderPanel();
-    await screen.findByText('Up to date');
+    await screen.findByText('Atualizado');
     const region = container.querySelector('p[aria-live="polite"].sr-only');
     expect(region).toBeEmptyDOMElement();
 
-    await user.click(screen.getByRole('button', { name: 'Check again' }));
+    await user.click(screen.getByRole('button', { name: 'Verifique novamente.' }));
 
-    await waitFor(() => expect(region).toHaveTextContent('Update available: 2 commits behind.'));
-    expect(screen.getByText('Update available')).toBeInTheDocument();
+    await waitFor(() => expect(region).toHaveTextContent("Atualização disponível: 2 commits atrás."));
+    expect(screen.getByText('Atualização disponível')).toBeInTheDocument();
   });
 
   it('disables Check again and says so when update checks are off on the server', async () => {
@@ -195,11 +195,11 @@ describe('<SystemPanel />', () => {
 
     renderPanel();
 
-    expect(await screen.findByText('Checks disabled')).toBeInTheDocument();
-    const check = screen.getByRole('button', { name: 'Check again' });
+    expect(await screen.findByText('Verificações desactivadas')).toBeInTheDocument();
+    const check = screen.getByRole('button', { name: 'Verifique novamente.' });
     expect(check).toBeDisabled();
-    expect(check).toHaveAttribute('title', 'Update checks are disabled on the server');
-    expect(screen.getByText('Unknown')).toBeInTheDocument();
+    expect(check).toHaveAttribute('title', 'As verificações de atualização estão desactivadas no servidor');
+    expect(screen.getByText('Desconhecido')).toBeInTheDocument();
   });
 
   it('turns self-update off and shows the manual commands when the updater is unreachable', async () => {
@@ -211,14 +211,14 @@ describe('<SystemPanel />', () => {
 
     renderPanel();
 
-    const update = await screen.findByRole('button', { name: 'Update now' });
+    const update = await screen.findByRole('button', { name: 'Atualizar agora' });
     expect(update).toBeDisabled();
-    expect(update).toHaveAttribute('title', 'Self-update is off: the updater is not reachable');
+    expect(update).toHaveAttribute('title', 'Auto- atualização está desligada: o updater não é acessível');
     expect(screen.getByText(MANUAL_UPDATE_COMMANDS)).toBeInTheDocument();
-    expect(screen.getByRole('region', { name: 'Update' })).toHaveTextContent(
-      'Self-update is off because the updater container is not reachable. Update from the server instead:',
+    expect(screen.getByRole('region', { name: 'Atualizar' })).toHaveTextContent(
+      'A atualização automática está desligada porque o contentor do atualizador não é acessível. Atualizar a partir do servidor em vez disso:',
     );
-    expect(screen.getByText('Update available')).toBeInTheDocument();
+    expect(screen.getByText('Atualização disponível')).toBeInTheDocument();
   });
 
   it('asks the server for a fresh look at GitHub on Check again', async () => {
@@ -230,15 +230,15 @@ describe('<SystemPanel />', () => {
     });
 
     renderPanel();
-    expect(await screen.findByText('Up to date')).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Check again' }));
+    expect(await screen.findByText('Atualizado')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Verifique novamente.' }));
 
     await waitFor(() => expect(calls.some((c) => c.method === 'POST')).toBe(true));
     expect(calls.find((c) => c.method === 'POST')?.url).toBe('/api/system/check');
-    expect(await screen.findByText('Update available')).toBeInTheDocument();
+    expect(await screen.findByText('Atualização disponível')).toBeInTheDocument();
     expect(screen.getAllByText('f9e8d7c').length).toBeGreaterThan(0);
-    expect(screen.getByText('2 commits behind')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Check again' })).toBeEnabled();
+    expect(screen.getByText("2 commits atrás")).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Verifique novamente.' })).toBeEnabled();
     expect(systemGets(calls)).toBe(1);
   });
 
@@ -259,38 +259,38 @@ describe('<SystemPanel />', () => {
     });
 
     renderPanel();
-    await user.click(await screen.findByRole('button', { name: 'Update now' }));
+    await user.click(await screen.findByRole('button', { name: 'Atualizar agora' }));
     // Nothing is sent until the inline confirmation.
     expect(calls.some((c) => c.method === 'POST')).toBe(false);
-    const group = screen.getByRole('group', { name: 'Update Settl now? The app will restart.' });
-    await user.click(within(group).getByRole('button', { name: 'Confirm' }));
+    const group = screen.getByRole('group', { name: "Atualizar Settl agora? O aplicativo irá reiniciar." });
+    await user.click(within(group).getByRole('button', { name: 'Confirmar' }));
 
     await waitFor(() => expect(calls.some((c) => c.method === 'POST')).toBe(true));
     expect(calls.find((c) => c.method === 'POST')?.url).toBe('/api/system/update');
 
     // The 202 alone puts the panel into the running state; the polls then bring the log in.
     await waitFor(() =>
-      expect(screen.getByRole('status')).toHaveTextContent(/^Updating Settl, started .+\. The app will restart when it is done\.$/),
+      expect(screen.getByRole('status')).toHaveTextContent(/^Atualizando Settl, iniciado .+\. O app reiniciará ao concluir\.$/),
     );
-    await waitFor(() => expect(screen.getByLabelText('Update log')).toHaveTextContent('Pulling origin/main… done Building app image…'));
-    const update = screen.getByRole('button', { name: 'Update now' });
+    await waitFor(() => expect(screen.getByLabelText('Atualizar o registo')).toHaveTextContent('Pulling origin/main… done Building app image…'));
+    const update = screen.getByRole('button', { name: 'Atualizar agora' });
     expect(update).toBeDisabled();
     expect(update).toHaveAttribute('title', UPDATE_ALREADY_RUNNING_MESSAGE);
-    expect(screen.queryByRole('button', { name: 'Reload' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Reler' })).not.toBeInTheDocument();
     await waitFor(() => expect(systemGets(calls)).toBeGreaterThanOrEqual(3));
 
     finished = true;
 
     expect(await screen.findByText(/Reload to use the new version/)).toBeInTheDocument();
     expect(screen.getByRole('status')).toHaveTextContent('Updated to f9e8d7c. Reload to use the new version.');
-    expect(screen.getByRole('button', { name: 'Reload' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Reler' })).toBeInTheDocument();
     // The log is kept behind a disclosure, and the version card reflects the new build.
-    expect(screen.getByText('Update log')).toBeInTheDocument();
-    expect(screen.getByLabelText('Update log')).toHaveTextContent('Restarting… done');
-    expect(screen.getByText('Up to date')).toBeInTheDocument();
+    expect(screen.getByText('Atualizar o registo')).toBeInTheDocument();
+    expect(screen.getByLabelText('Atualizar o registo')).toHaveTextContent('Restarting… done');
+    expect(screen.getByText('Atualizado')).toBeInTheDocument();
     // Nothing newer to install, so Update now rests until GitHub moves on.
-    expect(screen.getByRole('button', { name: 'Update now' })).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Update now' })).toHaveAttribute('title', ALREADY_UP_TO_DATE_TITLE);
+    expect(screen.getByRole('button', { name: 'Atualizar agora' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Atualizar agora' })).toHaveAttribute('title', ALREADY_UP_TO_DATE_TITLE);
 
     // Polling stops once the update has ended.
     const polls = systemGets(calls);
@@ -314,9 +314,9 @@ describe('<SystemPanel />', () => {
     await confirmUpdate(user);
 
     expect(await screen.findByRole('alert')).toHaveTextContent(UPDATE_ALREADY_RUNNING_MESSAGE);
-    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent(/Updating Settl/));
-    expect(screen.getByLabelText('Update log')).toHaveTextContent('Building app image…');
-    expect(screen.getByRole('button', { name: 'Update now' })).toBeDisabled();
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent(/Atualizando Settl/));
+    expect(screen.getByLabelText('Atualizar o registo')).toHaveTextContent('Building app image…');
+    expect(screen.getByRole('button', { name: 'Atualizar agora' })).toBeDisabled();
   });
 
   it('explains a 503 as the updater being unreachable', async () => {
@@ -331,8 +331,8 @@ describe('<SystemPanel />', () => {
     await confirmUpdate(user);
 
     expect(await screen.findByRole('alert')).toHaveTextContent(UPDATER_UNAVAILABLE_MESSAGE);
-    expect(screen.getByRole('region', { name: 'Update' })).toHaveTextContent('Nothing is running now.');
-    expect(screen.getByRole('button', { name: 'Update now' })).toBeEnabled();
+    expect(screen.getByRole('region', { name: 'Atualizar' })).toHaveTextContent('Nada está a correr.');
+    expect(screen.getByRole('button', { name: 'Atualizar agora' })).toBeEnabled();
     expect(systemGets(calls)).toBe(1);
   });
 
@@ -356,30 +356,30 @@ describe('<SystemPanel />', () => {
     renderPanel();
 
     // An update found running on load is followed without anyone pressing anything.
-    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent(/Updating Settl/));
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent(/Atualizando Settl/));
     await waitFor(() => expect(polls).toBeGreaterThanOrEqual(2));
-    expect(screen.getByRole('button', { name: 'Update now' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Atualizar agora' })).toBeDisabled();
 
     phase = 'restarting';
 
-    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Restarting… the app is coming back up.'));
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Reiniciando... a app está a voltar.'));
     // Not an error: the last log is kept and no complaint is raised.
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
-    expect(screen.getByLabelText('Update log')).toHaveTextContent('Building app image…');
+    expect(screen.getByLabelText('Atualizar o registo')).toHaveTextContent('Building app image…');
     // Both a dropped connection and a 502 page are shrugged off, and it keeps trying.
     const failingSince = polls;
     await waitFor(() => expect(polls).toBeGreaterThanOrEqual(failingSince + 3));
-    expect(screen.getByRole('status')).toHaveTextContent('Restarting… the app is coming back up.');
+    expect(screen.getByRole('status')).toHaveTextContent('Reiniciando... a app está a voltar.');
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
 
     phase = 'back';
 
     expect(await screen.findByText(/Reload to use the new version/)).toBeInTheDocument();
-    expect(screen.queryByText('Restarting… the app is coming back up.')).not.toBeInTheDocument();
+    expect(screen.queryByText('Reiniciando... a app está a voltar.')).not.toBeInTheDocument();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Reload' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Reler' })).toBeInTheDocument();
     // Back up to date, so there is nothing left to install.
-    expect(screen.getByRole('button', { name: 'Update now' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Atualizar agora' })).toBeDisabled();
     expect(systemGets(calls)).toBe(polls);
   });
 });
@@ -388,8 +388,8 @@ describe('<SystemPanel /> Update now', () => {
   it('rests when the running commit is already the latest, and says why', async () => {
     mockFetch(({ url }) => (url === '/api/system' ? jsonResponse(systemInfo({ latest: LATEST, update_available: false })) : undefined));
     renderPanel();
-    const button = await screen.findByRole('button', { name: 'Update now' });
-    expect(screen.getByText('Up to date')).toBeInTheDocument();
+    const button = await screen.findByRole('button', { name: 'Atualizar agora' });
+    expect(screen.getByText('Atualizado')).toBeInTheDocument();
     expect(button).toBeDisabled();
     expect(button).toHaveAttribute('title', ALREADY_UP_TO_DATE_TITLE);
   });
@@ -401,7 +401,7 @@ describe('<SystemPanel /> Update now', () => {
         : undefined,
     );
     renderPanel();
-    expect(await screen.findByRole('button', { name: 'Update now' })).toBeEnabled();
+    expect(await screen.findByRole('button', { name: 'Atualizar agora' })).toBeEnabled();
   });
 });
 
@@ -434,17 +434,17 @@ describe('<SystemPanel /> danger zone', () => {
     mockFetch(({ method, url }) => (method === 'GET' && url === '/api/system' ? jsonResponse(systemInfo()) : undefined));
 
     renderDangerZone();
-    await screen.findByText('Up to date');
+    await screen.findByText('Atualizado');
 
-    const zone = screen.getByRole('region', { name: 'Danger zone' });
-    expect(within(zone).getByRole('button', { name: 'Delete all transactions' })).toHaveAttribute('aria-expanded', 'false');
-    expect(within(zone).getByRole('button', { name: 'Reset Settl to day one' })).toHaveAttribute('aria-expanded', 'false');
+    const zone = screen.getByRole('region', { name: 'Zona de perigo' });
+    expect(within(zone).getByRole('button', { name: 'Apagar todas as transações' })).toHaveAttribute('aria-expanded', 'false');
+    expect(within(zone).getByRole('button', { name: "Reiniciar Settl para o primeiro dia" })).toHaveAttribute('aria-expanded', 'false');
     expect(within(zone).queryByRole('textbox')).not.toBeInTheDocument();
     expect(zone).toHaveTextContent('To remove one statement, use Delete under Previous uploads on the Upload page.');
-    expect(within(zone).getByRole('link', { name: 'Upload page' })).toHaveAttribute('href', '/upload');
+    expect(within(zone).getByRole('link', { name: 'Enviar página' })).toHaveAttribute('href', '/upload');
     // Last on the page.
     const regions = screen.getAllByRole('region').map((r) => r.getAttribute('aria-label'));
-    expect(regions[regions.length - 1]).toBe('Danger zone');
+    expect(regions[regions.length - 1]).toBe('Zona de perigo');
   });
 
   it('is there even when the version information does not load', async () => {
@@ -455,7 +455,7 @@ describe('<SystemPanel /> danger zone', () => {
     renderDangerZone();
 
     expect(await screen.findByRole('alert')).toHaveTextContent('GitHub is down');
-    expect(screen.getByRole('button', { name: 'Delete all transactions' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Apagar todas as transações' })).toBeEnabled();
   });
 
   it('deletes all transactions once the phrase is typed exactly, then shows the counts and reloads the config', async () => {
@@ -469,20 +469,20 @@ describe('<SystemPanel /> danger zone', () => {
     });
 
     const reload = renderDangerZone();
-    await user.click(await screen.findByRole('button', { name: 'Delete all transactions' }));
-    expect(screen.getByRole('button', { name: 'Delete all transactions' })).toHaveAttribute('aria-expanded', 'true');
+    await user.click(await screen.findByRole('button', { name: 'Apagar todas as transações' }));
+    expect(screen.getByRole('button', { name: 'Apagar todas as transações' })).toHaveAttribute('aria-expanded', 'true');
 
-    const form = screen.getByRole('form', { name: 'Confirm: Delete all transactions' });
+    const form = screen.getByRole('form', { name: 'Confirmar: Apagar todas as transações' });
     // It says exactly what goes and what stays.
-    expect(form).toHaveTextContent('Every transaction, split part and transfer leg');
-    expect(form).toHaveTextContent('Every statement upload');
-    expect(form).toHaveTextContent('Periods with no partner claims in them');
-    expect(form).toHaveTextContent('Partner claims, and the periods they are in');
-    expect(form).toHaveTextContent('Merchant memory');
-    expect(form).toHaveTextContent('Settings: household, categories, rules and AI');
+    expect(form).toHaveTextContent('Cada transação, parte dividida e etapa de transferência');
+    expect(form).toHaveTextContent('Todas as extratos de envio');
+    expect(form).toHaveTextContent('Períodos sem lançamentos de parceiros');
+    expect(form).toHaveTextContent('lançamentos de parceiros, e os períodos em que estão');
+    expect(form).toHaveTextContent('Memória de estabelecimentos');
+    expect(form).toHaveTextContent('Configurações: casa, categorias, regras e IA');
 
-    const phrase = within(form).getByLabelText('Type DELETE TRANSACTIONS to confirm');
-    const confirm = within(form).getByRole('button', { name: 'Confirm' });
+    const phrase = within(form).getByLabelText("Digite EXCLUIR TRANSAÇÕES para confirmar");
+    const confirm = within(form).getByRole('button', { name: 'Confirmar' });
     expect(confirm).toBeDisabled();
     await user.type(phrase, 'delete transactions');
     expect(confirm).toBeDisabled();
@@ -495,7 +495,7 @@ describe('<SystemPanel /> danger zone', () => {
 
     await user.click(confirm);
 
-    expect(await screen.findByRole('status')).toHaveTextContent('Deleted 412 transactions, 9 uploads and 3 periods.');
+    expect(await screen.findByRole('status')).toHaveTextContent("Suprimido 412 transactions, 9 uploads and 3 periods.");
     expect(resets(calls)).toHaveLength(1);
     expect(resets(calls)[0].body).toEqual({ scope: 'transactions', confirm: 'DELETE TRANSACTIONS' });
     expect(resets(calls)[0].headers.Authorization).toBe('Bearer primary-token');
@@ -517,12 +517,12 @@ describe('<SystemPanel /> danger zone', () => {
     });
 
     renderDangerZone(reload);
-    await user.click(await screen.findByRole('button', { name: 'Reset Settl to day one' }));
-    const form = screen.getByRole('form', { name: 'Confirm: Reset Settl to day one' });
-    await user.type(within(form).getByLabelText('Type DELETE EVERYTHING to confirm'), 'DELETE EVERYTHING{Enter}');
+    await user.click(await screen.findByRole('button', { name: "Reiniciar Settl para o primeiro dia" }));
+    const form = screen.getByRole('form', { name: 'Confirmar: Reiniciar Settl para o primeiro dia' });
+    await user.type(within(form).getByLabelText("Digite EXCLUIR TUDO para confirmar"), 'DELETE EVERYTHING{Enter}');
 
-    expect(await within(form).findByRole('alert')).toHaveTextContent('Type DELETE EVERYTHING to confirm');
-    expect(within(form).getByRole('button', { name: 'Confirm' })).toBeEnabled();
+    expect(await within(form).findByRole('alert')).toHaveTextContent("Digite EXCLUIR TUDO para confirmar");
+    expect(within(form).getByRole('button', { name: 'Confirmar' })).toBeEnabled();
     expect(reload).not.toHaveBeenCalled();
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
     expect(screen.getByTestId('location')).toHaveTextContent('/settings?tab=system');
@@ -533,15 +533,15 @@ describe('<SystemPanel /> danger zone', () => {
     const { calls } = mockFetch(({ method, url }) => (method === 'GET' && url === '/api/system' ? jsonResponse(systemInfo()) : undefined));
 
     renderDangerZone();
-    await user.click(await screen.findByRole('button', { name: 'Delete all transactions' }));
-    await user.type(screen.getByLabelText('Type DELETE TRANSACTIONS to confirm'), 'DELETE TRANSACTIONS');
-    await user.click(screen.getByRole('button', { name: 'Reset Settl to day one' }));
+    await user.click(await screen.findByRole('button', { name: 'Apagar todas as transações' }));
+    await user.type(screen.getByLabelText("Digite EXCLUIR TRANSAÇÕES para confirmar"), 'DELETE TRANSACTIONS');
+    await user.click(screen.getByRole('button', { name: "Reiniciar Settl para o primeiro dia" }));
 
-    expect(screen.queryByLabelText('Type DELETE TRANSACTIONS to confirm')).not.toBeInTheDocument();
-    const form = screen.getByRole('form', { name: 'Confirm: Reset Settl to day one' });
-    expect(form).toHaveTextContent('Both logins: the passwords live in .env');
-    expect(within(form).getByRole('button', { name: 'Confirm' })).toBeDisabled();
-    await user.click(within(form).getByRole('button', { name: 'Cancel' }));
+    expect(screen.queryByLabelText("Digite EXCLUIR TRANSAÇÕES para confirmar")).not.toBeInTheDocument();
+    const form = screen.getByRole('form', { name: 'Confirmar: Reiniciar Settl para o primeiro dia' });
+    expect(form).toHaveTextContent('Ambos os logins: as senhas estão ao vivo em.env');
+    expect(within(form).getByRole('button', { name: 'Confirmar' })).toBeDisabled();
+    await user.click(within(form).getByRole('button', { name: 'Cancelar' }));
 
     expect(screen.queryByRole('form')).not.toBeInTheDocument();
     expect(resets(calls)).toEqual([]);
@@ -565,23 +565,23 @@ describe('<SystemPanel /> danger zone', () => {
     });
 
     renderWithProviders(<App />, { route: '/settings?tab=system' });
-    await user.click(await screen.findByRole('button', { name: 'Reset Settl to day one' }));
-    await user.type(screen.getByLabelText('Type DELETE EVERYTHING to confirm'), 'DELETE EVERYTHING');
-    await user.click(screen.getByRole('button', { name: 'Confirm' }));
+    await user.click(await screen.findByRole('button', { name: "Reiniciar Settl para o primeiro dia" }));
+    await user.type(screen.getByLabelText("Digite EXCLUIR TUDO para confirmar"), 'DELETE EVERYTHING');
+    await user.click(screen.getByRole('button', { name: 'Confirmar' }));
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'Dashboard' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Painel' })).toBeInTheDocument();
     expect(wiped).toBe(true);
     expect(resets(calls)[0].body).toEqual({ scope: 'everything', confirm: 'DELETE EVERYTHING' });
     expect(screen.getByRole('status')).toHaveTextContent(
-      'Settl is back to day one. Deleted 412 transactions, 9 uploads, 4 partner claims, 6 periods, 30 remembered merchants, 6 accounts and 4 saved settings. The accounts in config.yaml are set up again.',
+      "Settl está de volta ao dia 1. Deleted 412 transactions, 9 uploads, 4 partner claims, 6 periods, 30 remembered merchants, 6 accounts and 4 saved settings. As contas no config.yaml são configuradas novamente.",
     );
     // The config was fetched again after the reset, before leaving Settings.
     const configFetches = calls.filter((c) => c.method === 'GET' && c.url === '/api/config');
     expect(configFetches).toHaveLength(2);
     expect(calls.indexOf(configFetches[1])).toBeGreaterThan(calls.indexOf(resets(calls)[0]));
-    expect(await screen.findByText('Upload a statement to get started.')).toBeInTheDocument();
+    expect(await screen.findByText('Importe um extrato para começar.')).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: 'Dismiss' }));
+    await user.click(screen.getByRole('button', { name: 'Dispensar' }));
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
   });
 
@@ -597,13 +597,13 @@ describe('<SystemPanel /> danger zone', () => {
     });
 
     renderDangerZone(reload);
-    await user.click(await screen.findByRole('button', { name: 'Reset Settl to day one' }));
-    await user.type(screen.getByLabelText('Type DELETE EVERYTHING to confirm'), 'DELETE EVERYTHING');
-    await user.click(screen.getByRole('button', { name: 'Confirm' }));
+    await user.click(await screen.findByRole('button', { name: "Reiniciar Settl para o primeiro dia" }));
+    await user.type(screen.getByLabelText("Digite EXCLUIR TUDO para confirmar"), 'DELETE EVERYTHING');
+    await user.click(screen.getByRole('button', { name: 'Confirmar' }));
 
     expect(await screen.findByRole('status')).toHaveTextContent('Settl is back to day one. Deleted 2 transactions and 6 accounts.');
     expect(screen.getByRole('alert')).toHaveTextContent(
-      'Reset, but the rest of Settl shows the old settings until you reload the page: Could not reach the server.',
+      "Reinicie, mas o resto de Settl mostra as configurações antigas até você recarregar a página: Could not reach the server.",
     );
     expect(screen.getByTestId('location')).toHaveTextContent('/settings?tab=system');
   });
@@ -616,12 +616,12 @@ describe('<BackupsCard />', () => {
 
     renderWithProviders(<BackupsCard summary={backupsSummary({ recent: [backupItem(6), older] })} />);
 
-    const card = screen.getByRole('region', { name: 'Backups' });
-    expect(card).toHaveTextContent('Last backup 6 hours ago (nightly, 2.1 MB)');
-    const rows = within(screen.getByRole('list', { name: 'Recent backups' })).getAllByRole('listitem');
+    const card = screen.getByRole('region', { name: 'Cópias de segurança' });
+    expect(card).toHaveTextContent("Última cópia de segurança 6 hours ago (nightly, 2,1 MB)");
+    const rows = within(screen.getByRole('list', { name: 'Cópias de segurança recentes' })).getAllByRole('listitem');
     expect(rows).toHaveLength(2);
-    expect(rows[1]).toHaveTextContent('before an update');
-    expect(rows[1]).toHaveTextContent('1.9 MB');
+    expect(rows[1]).toHaveTextContent("antes de uma atualização");
+    expect(rows[1]).toHaveTextContent("1,9 MB");
     expect(card).toHaveTextContent('2 backups on the server.');
     expect(screen.queryByText(/more than a day and a half ago/)).not.toBeInTheDocument();
   });
@@ -631,9 +631,9 @@ describe('<BackupsCard />', () => {
 
     renderWithProviders(<BackupsCard summary={backupsSummary({ recent: [] })} />);
 
-    expect(screen.getByRole('status')).toHaveTextContent('There is no backup of the database yet. Back up now.');
-    expect(screen.getByText('No backups yet')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Download latest' })).toBeDisabled();
+    expect(screen.getByRole('status')).toHaveTextContent('Ainda não há backup da base de dados.');
+    expect(screen.getByText('Sem backups ainda')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Obter o mais recente' })).toBeDisabled();
   });
 
   it('warns when the newest backup is stale, and says when nightly backups are off', () => {
@@ -644,7 +644,7 @@ describe('<BackupsCard />', () => {
 
     expect(screen.getByRole('status')).toHaveTextContent('more than a day and a half ago');
     expect(screen.getByText(/Nightly backups are turned off on this server/)).toBeInTheDocument();
-    expect(screen.getByRole('region', { name: 'Backups' })).toHaveTextContent('Last backup 1 day ago (nightly, 2.1 MB)');
+    expect(screen.getByRole('region', { name: 'Cópias de segurança' })).toHaveTextContent("Última cópia de segurança 1 day ago (nightly, 2,1 MB)");
   });
 
   it('backs up now with a spinner, then shows the new backup and clears the warning', async () => {
@@ -662,13 +662,13 @@ describe('<BackupsCard />', () => {
     });
 
     renderWithProviders(<BackupsCard summary={backupsSummary({ recent: [], stale: true })} />);
-    await user.click(screen.getByRole('button', { name: 'Back up now' }));
+    await user.click(screen.getByRole('button', { name: 'Criar cópia de segurança' }));
 
-    expect(await screen.findByRole('button', { name: 'Backing up…' })).toBeDisabled();
+    expect(await screen.findByRole('button', { name: 'A fazer backup…' })).toBeDisabled();
     finish?.();
-    expect(await screen.findByText('Last backup just now (manual, 2.2 MB)')).toBeInTheDocument();
+    expect(await screen.findByText("Última cópia de segurança just now (manual, 2,2 MB)")).toBeInTheDocument();
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Back up now' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Criar cópia de segurança' })).toBeEnabled();
     expect(calls.map((c) => `${c.method} ${c.url}`)).toEqual(['POST /api/system/backups', 'GET /api/system/backups']);
     expect(calls[0].headers.Authorization).toBe('Bearer primary-token');
   });
@@ -682,7 +682,7 @@ describe('<BackupsCard />', () => {
     );
 
     renderWithProviders(<BackupsCard summary={backupsSummary()} />);
-    await user.click(screen.getByRole('button', { name: 'Back up now' }));
+    await user.click(screen.getByRole('button', { name: 'Criar cópia de segurança' }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent('The backup failed: pg_dump failed: could not connect');
   });
@@ -705,7 +705,7 @@ describe('<BackupsCard />', () => {
     );
 
     renderWithProviders(<BackupsCard summary={backupsSummary({ recent: [latest] })} />);
-    await user.click(screen.getByRole('button', { name: 'Download latest' }));
+    await user.click(screen.getByRole('button', { name: 'Obter o mais recente' }));
 
     await waitFor(() => expect(saved).toEqual([{ href: 'blob:settl-backup', download: latest.name }]));
     expect(calls).toHaveLength(1);
@@ -725,15 +725,15 @@ describe('<BackupsCard />', () => {
     });
 
     renderWithProviders(<BackupsCard summary={backupsSummary({ recent: [newest, older] })} />);
-    const rows = within(screen.getByRole('list', { name: 'Recent backups' })).getAllByRole('listitem');
-    await user.click(within(rows[1]).getByRole('button', { name: /^Delete the backup from/ }));
+    const rows = within(screen.getByRole('list', { name: 'Cópias de segurança recentes' })).getAllByRole('listitem');
+    await user.click(within(rows[1]).getByRole('button', { name: /^Excluir the backup from/ }));
 
-    const prompt = within(rows[1]).getByRole('group', { name: 'Delete this backup?' });
+    const prompt = within(rows[1]).getByRole('group', { name: 'Apagar esta cópia de segurança?' });
     expect(calls).toHaveLength(0); // nothing deleted before confirming
-    await user.click(within(prompt).getByRole('button', { name: 'Confirm' }));
+    await user.click(within(prompt).getByRole('button', { name: 'Confirmar' }));
 
     await waitFor(() =>
-      expect(within(screen.getByRole('list', { name: 'Recent backups' })).getAllByRole('listitem')).toHaveLength(1),
+      expect(within(screen.getByRole('list', { name: 'Cópias de segurança recentes' })).getAllByRole('listitem')).toHaveLength(1),
     );
     expect(calls.map((c) => `${c.method} ${c.url}`)).toEqual([
       `DELETE /api/system/backups/${older.name}`,
@@ -746,7 +746,7 @@ describe('<BackupsCard />', () => {
 
     renderPanel();
 
-    expect(await screen.findByRole('region', { name: 'Backups' })).toHaveTextContent('Last backup 6 hours ago (nightly, 2.1 MB)');
+    expect(await screen.findByRole('region', { name: 'Cópias de segurança' })).toHaveTextContent("Última cópia de segurança 6 hours ago (nightly, 2,1 MB)");
   });
 });
 
@@ -769,9 +769,9 @@ describe('<SystemPanel /> update with a pre-update backup', () => {
 
     expect(await screen.findByText(detail)).toBeInTheDocument();
     expect(screen.queryByText(UPDATE_ALREADY_RUNNING_MESSAGE)).not.toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Update without a backup' }));
+    await user.click(screen.getByRole('button', { name: 'Atualizar sem backup' }));
     const group = screen.getByRole('group', { name: /^Update without a backup\?/ });
-    await user.click(within(group).getByRole('button', { name: 'Confirm' }));
+    await user.click(within(group).getByRole('button', { name: 'Confirmar' }));
 
     await waitFor(() => expect(posts).toBe(2));
     const updates = calls.filter((c) => c.method === 'POST').map((c) => c.url);

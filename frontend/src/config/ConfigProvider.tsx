@@ -54,7 +54,7 @@ export function ConfigProvider({ children }: Props) {
   if (state.error) {
     return (
       <div className="mx-auto max-w-md p-6">
-        <ErrorMessage message={`Could not load configuration: ${state.error}`} />
+        <ErrorMessage message={`Não foi possível carregar a configuração: ${state.error}`} />
         <button
           type="button"
           className={`${btnSecondary} mt-4`}
@@ -63,14 +63,14 @@ export function ConfigProvider({ children }: Props) {
             setAttempt((a) => a + 1);
           }}
         >
-          Try again
+          Tenta outra vez.
         </button>
       </div>
     );
   }
 
   if (!state.config) {
-    return <LoadingState label="Loading configuration" fullPage />;
+    return <LoadingState label="Carregando a configuração" fullPage />;
   }
 
   return (

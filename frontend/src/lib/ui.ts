@@ -5,7 +5,7 @@
  */
 
 export const focusRing =
-  'focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-surface';
+  'foco: foco-visível: foco-visível: foco-visível: foco-visível: foco-marca-marca-visível: foco-desativado-2: foco-visível: foco-desativado-superfície';
 
 export const btnBase = `inline-flex items-center justify-center gap-2 rounded-lg border px-3.5 py-2 text-sm font-medium transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50 ${focusRing}`;
 
@@ -22,7 +22,7 @@ export const btnIconSmall = `inline-flex h-6 w-6 shrink-0 items-center justify-c
 /** Controls carry a `border-control` edge (3:1 against the card) so the field is visible without relying on its background. */
 const controlBase = `rounded-lg border border-control bg-surface text-ink transition-colors placeholder:text-ink-3 hover:border-ink-3 disabled:bg-surface-2 disabled:text-ink-3 ${focusRing}`;
 export const inputBase = `block w-full px-3 py-2 text-sm ${controlBase}`;
-export const selectBase = `${inputBase} cursor-pointer pr-8`;
+export const selectBase = `${inputBase} ponteiro do cursor pr- 8`;
 /** Added to a control whose value cannot be sent; pair it with `aria-invalid`. */
 export const inputInvalid = 'border-critical hover:border-critical';
 /** 32px select for inline row editing (matches `btnSmall` buttons and `btnIcon`); set its width explicitly. */

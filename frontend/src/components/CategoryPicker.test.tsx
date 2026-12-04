@@ -35,7 +35,7 @@ function renderPicker({ value = 'Groceries', session = primarySession, allowAdd,
       <>
         <button type="button">Before</button>
         <CategoryPicker
-          label="Category for Ocado"
+          label="Categoria para Ocado"
           merchant={merchant}
           allowAdd={allowAdd}
           value={current}
@@ -57,11 +57,11 @@ function renderPicker({ value = 'Groceries', session = primarySession, allowAdd,
       </ConfigContext.Provider>
     </AuthContext.Provider>,
   );
-  return { onChange, reloadConfig, button: screen.getByRole('button', { name: 'Category for Ocado' }) };
+  return { onChange, reloadConfig, button: screen.getByRole('button', { name: "Categoria para Ocado" }) };
 }
 
-const listbox = () => screen.getByRole('listbox', { name: 'Categories' });
-const search = () => screen.getByRole('combobox', { name: 'Search categories' });
+const listbox = () => screen.getByRole('listbox', { name: 'Categorias' });
+const search = () => screen.getByRole('combobox', { name: 'Categorias de pesquisa' });
 const optionTexts = () =>
   within(listbox())
     .getAllByRole('option')
@@ -73,19 +73,19 @@ describe('<CategoryPicker />', () => {
     mockFetch(() => undefined);
     const { button } = renderPicker({ value: 'Housing:Mortgage' });
 
-    expect(button).toHaveTextContent('🏠 Housing › Mortgage');
-    expect(button).toHaveAttribute('title', '🏠 Housing › Mortgage');
+    expect(button).toHaveTextContent('🏠 Moradia › Financiamento imobiliário');
+    expect(button).toHaveAttribute('title', '🏠 Moradia › Financiamento imobiliário');
     expect(button).toHaveAttribute('aria-expanded', 'false');
     expect(button).toHaveAttribute('aria-haspopup', 'listbox');
     // The name stays the select's label; the value is its description.
-    expect(button).toHaveAccessibleName('Category for Ocado');
-    expect(button).toHaveAccessibleDescription('Housing › Mortgage');
+    expect(button).toHaveAccessibleName("Categoria para Ocado");
+    expect(button).toHaveAccessibleDescription('Moradia › Financiamento imobiliário');
   });
 
   it('shows a bare name with its own emoji, and no emoji where the group has none', () => {
     mockFetch(() => undefined);
     renderPicker({ value: 'Groceries' });
-    expect(screen.getByRole('button', { name: 'Category for Ocado' })).toHaveTextContent('🛒 Groceries');
+    expect(screen.getByRole('button', { name: "Categoria para Ocado" })).toHaveTextContent('🛒 Mercado');
   });
 
   it('opens a search box wired to a grouped listbox, the current value ticked', async () => {
@@ -102,13 +102,13 @@ describe('<CategoryPicker />', () => {
     // The highlight starts on the current value.
     const active = document.getElementById(search().getAttribute('aria-activedescendant') ?? '');
     expect(active).toHaveTextContent('Water');
-    expect(within(listbox()).getByRole('group', { name: 'Housing' })).toBeInTheDocument();
-    const bills = within(listbox()).getByRole('group', { name: 'Bills' });
+    expect(within(listbox()).getByRole('group', { name: 'Moradia' })).toBeInTheDocument();
+    const bills = within(listbox()).getByRole('group', { name: 'Contas' });
     // Under a group header the option is the plain leaf name.
-    expect(within(bills).getByRole('option', { name: 'Water' })).toHaveAttribute('aria-selected', 'true');
-    expect(within(bills).getByRole('option', { name: 'Energy' })).toHaveAttribute('aria-selected', 'false');
+    expect(within(bills).getByRole('option', { name: 'Água' })).toHaveAttribute('aria-selected', 'true');
+    expect(within(bills).getByRole('option', { name: 'Energia' })).toHaveAttribute('aria-selected', 'false');
     // Uncategorised is still offered, last and labelled as ever.
-    expect(optionTexts().slice(-1)).toEqual(['Uncategorised']);
+    expect(optionTexts().slice(-1)).toEqual(['Sem categoria']);
   });
 
   it('filters as you type, tolerant of case and separators, best match first', async () => {
@@ -226,7 +226,7 @@ describe('<CategoryPicker />', () => {
     const { button, onChange } = renderPicker();
 
     await user.click(button);
-    await user.click(within(listbox()).getByRole('option', { name: 'Mortgage' }));
+    await user.click(within(listbox()).getByRole('option', { name: 'Financiamento imobiliário' }));
     expect(onChange).toHaveBeenCalledWith('Housing:Mortgage');
   });
 
@@ -254,24 +254,24 @@ describe('<CategoryPicker />', () => {
     const { button } = renderPicker({ value: 'Dining' });
 
     await user.click(button);
-    const suggested = await within(listbox()).findByRole('group', { name: 'Suggested' });
+    const suggested = await within(listbox()).findByRole('group', { name: 'Sugerido' });
     expect(within(suggested).getAllByRole('option').map((o) => o.textContent)).toEqual(['🛒Groceries', 'Dining']);
-    const frequent = within(listbox()).getByRole('group', { name: 'Most used' });
+    const frequent = within(listbox()).getByRole('group', { name: 'Mais utilizado' });
     expect(within(frequent).getAllByRole('option').map((o) => o.textContent)).toEqual([
       '💡Bills › Water',
       'Transport › Taxi',
       '🏠Housing › Mortgage',
     ]);
-    expect(within(suggested).getByRole('option', { name: 'Dining' })).toHaveAttribute('aria-selected', 'true');
+    expect(within(suggested).getByRole('option', { name: "Restaurantes" })).toHaveAttribute('aria-selected', 'true');
 
     // Typing replaces the shortcuts with the results.
     await user.type(search(), 'wat');
-    expect(within(listbox()).queryByRole('group', { name: 'Suggested' })).not.toBeInTheDocument();
+    expect(within(listbox()).queryByRole('group', { name: 'Sugerido' })).not.toBeInTheDocument();
 
     // Asked once per merchant for the session, however often the menu opens.
     await user.keyboard('{Escape}');
     await user.click(button);
-    await within(listbox()).findByRole('group', { name: 'Suggested' });
+    await within(listbox()).findByRole('group', { name: 'Sugerido' });
     expect(suggestionCalls(calls)).toHaveLength(1);
     expect(calls[0].headers.Authorization).toBe('Bearer primary-token');
   });
@@ -285,8 +285,8 @@ describe('<CategoryPicker />', () => {
     await waitFor(() => expect(suggestionCalls(calls)).toHaveLength(1));
     // Let the failed request settle, then the list is just the categories.
     await act(async () => {});
-    expect(within(listbox()).queryByRole('group', { name: 'Suggested' })).not.toBeInTheDocument();
-    expect(within(listbox()).getByRole('option', { name: 'Mortgage' })).toBeInTheDocument();
+    expect(within(listbox()).queryByRole('group', { name: 'Sugerido' })).not.toBeInTheDocument();
+    expect(within(listbox()).getByRole('option', { name: 'Financiamento imobiliário' })).toBeInTheDocument();
     await user.keyboard('{Escape}');
     await user.click(first.button);
     expect(suggestionCalls(calls)).toHaveLength(1);
@@ -320,7 +320,7 @@ describe('<CategoryPicker />', () => {
 
     await user.click(button);
     await user.type(search(), 'Housing › Rent');
-    const add = within(listbox()).getByRole('option', { name: 'Add “Rent” under Housing' });
+    const add = within(listbox()).getByRole('option', { name: "Adicionar “Rent” em Housing" });
     await user.click(add);
 
     await waitFor(() => expect(onChange).toHaveBeenCalledWith('Housing:Rent'));
@@ -375,7 +375,7 @@ describe('<CategoryPicker />', () => {
     await user.click(noAdd.button);
     await user.type(search(), 'Takeaway');
     expect(within(listbox()).queryByRole('option')).not.toBeInTheDocument();
-    expect(screen.getByText('No categories match.')).toBeInTheDocument();
+    expect(screen.getByText('Nenhuma categoria corresponde.')).toBeInTheDocument();
   });
 
   it('offers category creation to the secondary user', async () => {
@@ -384,7 +384,7 @@ describe('<CategoryPicker />', () => {
     const { button } = renderPicker({ session: secondarySession });
     await user.click(button);
     await user.type(search(), 'Takeaway');
-    expect(within(listbox()).getByRole('option', { name: /Add/ })).toBeInTheDocument();
-    expect(search()).toHaveAttribute('placeholder', 'Search or add…');
+    expect(within(listbox()).getByRole('option', { name: /Adicionar/ })).toBeInTheDocument();
+    expect(search()).toHaveAttribute('placeholder', 'Procurar ou adicionar…');
   });
 });

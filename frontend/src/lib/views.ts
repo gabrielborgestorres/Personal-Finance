@@ -21,27 +21,27 @@ export interface ViewDefinition {
 export const VIEWS: ViewDefinition[] = [
   {
     id: 'macro',
-    label: 'Household',
-    short: 'Household',
-    hint: 'Everything the household spent, across both of you.',
+    label: 'Casa',
+    short: 'Casa',
+    hint: 'Despesas somadas das duas pessoas.',
     trendKey: 'household_burn',
     accentToken: 'accent-macro',
     accent: { bg: 'bg-accent-macro', text: 'text-accent-macro', soft: 'bg-accent-macro/10', ring: 'ring-accent-macro/30' },
   },
   {
     id: 'micro',
-    label: 'Primary share',
-    short: 'Primary share',
-    hint: 'The primary member’s share of expenses after the split.',
+    label: 'Parcela da primeira pessoa',
+    short: 'Parcela da primeira pessoa',
+    hint: 'Despesas atribuídas à primeira pessoa após o rateio.',
     trendKey: 'true_net_expense',
     accentToken: 'accent-micro',
     accent: { bg: 'bg-accent-micro', text: 'text-accent-micro', soft: 'bg-accent-micro/10', ring: 'ring-accent-micro/30' },
   },
   {
     id: 'liquidity',
-    label: 'Cash flow',
-    short: 'Cash flow',
-    hint: 'Money in minus money out across accounts.',
+    label: 'Fluxo de caixa',
+    short: 'Fluxo de caixa',
+    hint: 'Entradas menos saídas de todas as contas.',
     trendKey: 'net_cash_flow',
     accentToken: 'accent-liquidity',
     accent: {
@@ -181,7 +181,7 @@ export function yearChange(data: YearMetricsOut, view: MetricView, refunds: Refu
   return {
     delta,
     fraction: Math.abs(previous) < 0.005 ? null : delta / Math.abs(previous),
-    previousLabel: last === 12 ? String(prior) : last === 1 ? lastMonth : `January to ${lastMonth}`,
+    previousLabel: last === 12 ? String(prior) : last === 1 ? lastMonth : `Janeiro a ${lastMonth}`,
   };
 }
 
@@ -245,11 +245,11 @@ export function selectViewFigures(metrics: MetricsOut, view: MetricView, refunds
   switch (view) {
     case 'micro':
       return {
-        headlineLabel: 'True net expense',
+        headlineLabel: 'Despesas líquidas',
         headline: metrics.micro.true_net_expense,
         subFigures: [
-          { label: 'From transactions', value: metrics.micro.from_transactions },
-          { label: 'From partner claims', value: metrics.micro.from_partner_claims },
+          { label: 'A partir de transações', value: metrics.micro.from_transactions },
+          { label: 'A partir de lançamentos de parceiros', value: metrics.micro.from_partner_claims },
         ],
         breakdown: {
           kind: 'category',
@@ -259,11 +259,11 @@ export function selectViewFigures(metrics: MetricsOut, view: MetricView, refunds
       };
     case 'liquidity':
       return {
-        headlineLabel: 'Net cash flow',
+        headlineLabel: 'Fluxo de caixa líquido',
         headline: metrics.liquidity.net_cash_flow,
         subFigures: [
-          { label: 'Credits (in)', value: magnitude(metrics.liquidity.credits) },
-          { label: 'Debits (out)', value: magnitude(metrics.liquidity.debits) },
+          { label: 'Entradas', value: magnitude(metrics.liquidity.credits) },
+          { label: 'Saídas', value: magnitude(metrics.liquidity.debits) },
         ],
         breakdown: { kind: 'account', rows: metrics.liquidity.by_account },
       };
@@ -274,17 +274,17 @@ export function selectViewFigures(metrics: MetricsOut, view: MetricView, refunds
       const net = fixed(gross - refunded);
       const claimsCount = metrics.macro.partner_claims_count ?? null;
       return {
-        headlineLabel: refunds === 'net' ? 'Household spend, net of refunds' : 'Household spend, gross',
+        headlineLabel: refunds === 'net' ? 'Despesas da casa após reembolsos' : 'Despesas brutas da casa',
         headline: refunds === 'net' ? net : metrics.macro.household_burn,
         subFigures: [
           refunds === 'net'
-            ? { label: 'Gross spend', value: metrics.macro.household_burn, noteMoney: { label: 'Refunds', value: fixed(refunded) } }
-            : { label: 'Net of refunds', value: net, noteMoney: { label: 'Refunds', value: fixed(refunded) } },
-          { label: 'From your accounts', value: metrics.macro.primary_accounts_burn },
+            ? { label: 'Despesa bruta', value: metrics.macro.household_burn, noteMoney: { label: 'Reembolsos', value: fixed(refunded) } }
+            : { label: 'Após reembolsos', value: net, noteMoney: { label: 'Reembolsos', value: fixed(refunded) } },
+          { label: 'De suas contas', value: metrics.macro.primary_accounts_burn },
           {
-            label: 'Partner claims',
+            label: 'Despesas avulsas',
             value: metrics.macro.partner_claims_burn,
-            note: claimsCount === null ? undefined : `${claimsCount} ${claimsCount === 1 ? 'claim' : 'claims'}`,
+            note: claimsCount === null ? undefined : `${claimsCount} ${claimsCount === 1 ? 'lançamento' : 'lançamentos'}`,
           },
         ],
         breakdown: {

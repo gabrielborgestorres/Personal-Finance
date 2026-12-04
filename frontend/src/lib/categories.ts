@@ -46,7 +46,7 @@ export function groupRuns(list: CategoryOut[]): CategoryRun[] {
   return runs;
 }
 
-export const UNUSED_TEXT = 'unused';
+export const UNUSED_TEXT = 'Sem uso';
 
 export function isInUse(usage: CategoryUsage): boolean {
   return usage.transactions > 0 || usage.memory > 0 || usage.rules > 0;
@@ -55,15 +55,15 @@ export function isInUse(usage: CategoryUsage): boolean {
 /** "12 transactions · 3 merchants · 1 rule"; "unused" when nothing references it. */
 export function usageText(usage: CategoryUsage): string {
   const parts: string[] = [];
-  if (usage.transactions > 0) parts.push(plural(usage.transactions, 'transaction'));
-  if (usage.memory > 0) parts.push(plural(usage.memory, 'merchant'));
-  if (usage.rules > 0) parts.push(plural(usage.rules, 'rule'));
+  if (usage.transactions > 0) parts.push(plural(usage.transactions, 'transação', 'transações'));
+  if (usage.memory > 0) parts.push(plural(usage.memory, 'estabelecimento', 'estabelecimentos'));
+  if (usage.rules > 0) parts.push(plural(usage.rules, 'regra', 'regras'));
   return parts.length > 0 ? parts.join(' · ') : UNUSED_TEXT;
 }
 
 /** Why a category cannot be removed, for the disabled button's tooltip. */
 export function inUseTitle(usage: CategoryUsage): string {
-  return `Still in use (${usageText(usage)}); move those to another category first.`;
+  return `Ainda em uso (${usageText(usage)}); mova-os para outra categoria primeiro.`;
 }
 
 /** `UNCATEGORIZED` can be neither renamed nor removed: lines nothing classifies land there. */
@@ -175,21 +175,21 @@ export function newCategoryOptions(options: string[], query: string, results: st
     const group = split[1].trim();
     const leaf = split[2].trim();
     if (!leaf) return [];
-    if (!group) return exists(leaf) ? [] : [{ name: leaf, label: `Add “${leaf}”` }];
+    if (!group) return exists(leaf) ? [] : [{ name: leaf, label: `Adicionar “${leaf}”` }];
     const name = `${canonicalGroup(group)}:${leaf}`;
-    return exists(name) ? [] : [{ name, label: `Add “${leaf}” under ${canonicalGroup(group)}` }];
+    return exists(name) ? [] : [{ name, label: `Adicionar “${leaf}” em ${canonicalGroup(group)}` }];
   }
 
   // A group's own name ("bills") is a search for its members, not a new bare category beside them.
   const isGroup = groups.some((g) => g.toLowerCase() === raw.toLowerCase());
-  const offers: NewCategoryOption[] = exists(raw) || isGroup ? [] : [{ name: raw, label: `Add “${raw}”` }];
+  const offers: NewCategoryOption[] = exists(raw) || isGroup ? [] : [{ name: raw, label: `Adicionar “${raw}”` }];
   const q = normalizeCategoryText(raw);
   const nearby = Array.from(new Set(results.filter(isGrouped).map(categoryGroup)))
     .filter((g) => !normalizeCategoryText(g).startsWith(q))
     .slice(0, 2);
   for (const group of nearby) {
     const name = `${group}:${raw}`;
-    if (!exists(name)) offers.push({ name, label: `Add “${raw}” under ${group}` });
+    if (!exists(name)) offers.push({ name, label: `Adicionar “${raw}” em ${group}` });
   }
   return offers;
 }

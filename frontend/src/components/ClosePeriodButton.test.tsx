@@ -17,20 +17,20 @@ describe('<ClosePeriodButton />', () => {
     const onChanged = vi.fn();
     renderWithProviders(<ClosePeriodButton period={period()} periodKey="2026-03" onChanged={onChanged} />);
 
-    await user.click(screen.getByRole('button', { name: 'Close period' }));
+    await user.click(screen.getByRole('button', { name: 'Fechar mês' }));
     // The question says what closing does, for the month on show.
     expect(
-      screen.getByText("Close March 2026? Its lines lock and the month's summary and settlement are recorded. You can reopen it later."),
+      screen.getByText("Fechar março de 2026? Suas linhas de bloqueio e resumo do mês e acerto são gravadas. Você pode reabri-lo mais tarde."),
     ).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Confirm' }));
+    await user.click(screen.getByRole('button', { name: 'Confirmar' }));
 
     const alert = await screen.findByRole('alert');
     expect(alert).toHaveTextContent('3 transactions are still pending review.');
-    expect(screen.getByRole('button', { name: 'Cancel' })).toHaveFocus();
-    expect(screen.getByRole('button', { name: 'Force close' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Cancelar' })).toHaveFocus();
+    expect(screen.getByRole('button', { name: 'Forçar a fechar' })).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: 'Cancel' }));
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Close period' })).toHaveFocus());
+    await user.click(screen.getByRole('button', { name: 'Cancelar' }));
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Fechar mês' })).toHaveFocus());
     expect(calls.filter((c) => c.method === 'POST')).toHaveLength(1);
     expect(onChanged).not.toHaveBeenCalled();
   });

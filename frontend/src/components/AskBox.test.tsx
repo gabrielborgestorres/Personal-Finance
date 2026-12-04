@@ -39,7 +39,7 @@ describe('<AskBox />', () => {
   it('is not rendered while AI is off', () => {
     mockFetch(() => undefined);
     renderWithProviders(<AskBox />);
-    expect(screen.queryByRole('region', { name: 'Ask' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Perguntar' })).not.toBeInTheDocument();
   });
 
   it('sends the question and shows the answer, the filters as interpreted and the link', async () => {
@@ -47,15 +47,15 @@ describe('<AskBox />', () => {
     const { calls } = mockFetch(({ method, url }) => (method === 'POST' && url === '/api/ask' ? jsonResponse(answer()) : undefined));
     renderWithProviders(<AskBox />, { config: withAi });
 
-    const box = screen.getByRole('region', { name: 'Ask' });
-    expect(within(box).getByRole('button', { name: 'Ask' })).toBeDisabled();
-    await user.type(within(box).getByLabelText('Your question'), 'How much did we spend on travel?');
-    await user.click(within(box).getByRole('button', { name: 'Ask' }));
+    const box = screen.getByRole('region', { name: 'Perguntar' });
+    expect(within(box).getByRole('button', { name: 'Perguntar' })).toBeDisabled();
+    await user.type(within(box).getByLabelText('Sua pergunta'), 'How much did we spend on travel?');
+    await user.click(within(box).getByRole('button', { name: 'Perguntar' }));
 
-    const result = await screen.findByRole('status', { name: 'Answer' });
-    expect(result).toHaveTextContent('£230.00 over 3 transactions.');
+    const result = await screen.findByRole('status', { name: 'Resposta' });
+    expect(result).toHaveTextContent("£ 230,00 over 3 transactions.");
     expect(result).toHaveTextContent('Showing: Travel, Jul 2026 to Aug 2026, money out, approved and pending');
-    expect(within(result).getByRole('link', { name: 'Open in Transactions' })).toHaveAttribute(
+    expect(within(result).getByRole('link', { name: 'Abrir em Transações' })).toHaveAttribute(
       'href',
       '/transactions?category=Travel&include_transfers=false',
     );
@@ -67,7 +67,7 @@ describe('<AskBox />', () => {
     mockFetch(() => undefined);
     renderWithProviders(<AskBox />, { config: withAi });
     await user.click(screen.getByRole('button', { name: ASK_EXAMPLES[0] }));
-    expect(screen.getByLabelText('Your question')).toHaveValue(ASK_EXAMPLES[0]);
+    expect(screen.getByLabelText('Sua pergunta')).toHaveValue(ASK_EXAMPLES[0]);
   });
 
   it('shows grouped totals as a table with readable labels', async () => {
@@ -87,8 +87,8 @@ describe('<AskBox />', () => {
         : undefined,
     );
     renderWithProviders(<AskBox />, { config: withAi });
-    await user.type(screen.getByLabelText('Your question'), 'travel by month');
-    await user.click(screen.getByRole('button', { name: 'Ask' }));
+    await user.type(screen.getByLabelText('Sua pergunta'), 'travel by month');
+    await user.click(screen.getByRole('button', { name: 'Perguntar' }));
     const table = await screen.findByRole('table');
     expect(within(table).getAllByRole('row').map((r) => r.textContent)).toEqual([
       'monthAmountLines',
@@ -104,13 +104,13 @@ describe('<AskBox />', () => {
       method === 'POST' && url === '/api/ask' ? jsonResponse({ detail: 'Settl does not know the weather.' }, status) : undefined,
     );
     renderWithProviders(<AskBox />, { config: withAi });
-    await user.type(screen.getByLabelText('Your question'), 'Is it raining?');
-    await user.click(screen.getByRole('button', { name: 'Ask' }));
+    await user.type(screen.getByLabelText('Sua pergunta'), 'Is it raining?');
+    await user.click(screen.getByRole('button', { name: 'Perguntar' }));
     expect(await screen.findByRole('alert')).toHaveTextContent(`${CANNOT_ANSWER_PREFIX}: Settl does not know the weather.`);
-    expect(screen.queryByRole('status', { name: 'Answer' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('status', { name: 'Resposta' })).not.toBeInTheDocument();
 
     status = 409;
-    await user.click(screen.getByRole('button', { name: 'Ask' }));
+    await user.click(screen.getByRole('button', { name: 'Perguntar' }));
     expect(await screen.findByRole('alert')).toHaveTextContent(AI_OFF_MESSAGE);
   });
 });

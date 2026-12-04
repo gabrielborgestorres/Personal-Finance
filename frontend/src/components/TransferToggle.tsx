@@ -26,8 +26,8 @@ export function TransferToggle({ transaction: tx, merchant, disabled = false, ti
         className={checkboxBase}
         checked={tx.is_internal_transfer}
         disabled={disabled || tx.is_split}
-        aria-label={`Mark ${merchant} as a transfer`}
-        title={tx.is_split ? 'Remove the split before marking this as a transfer' : (title ?? 'Internal transfer')}
+        aria-label={`Marcar ${merchant} como transferência`}
+        title={tx.is_split ? 'Remover a divisão antes de marcar isto como uma transferência' : (title ?? 'Transferência interna')}
         onChange={(e) => onChange(e.target.checked)}
       />
     </label>

@@ -24,23 +24,23 @@ function isNewCategory(row: AuditCategoryComparison): boolean {
 
 export function AuditComparisonTable({ rows }: Props) {
   const emojis = useConfig().category_emojis;
-  if (rows.length === 0) return <EmptyState title="No category comparison available" />;
+  if (rows.length === 0) return <EmptyState title="Nenhuma comparação de categoria disponível" />;
   return (
     <div className="overflow-x-auto">
       <table className={cx(tableBase, 'tabular')}>
         <thead>
           <tr>
             <th scope="col" className={thBase}>
-              Category
+              Categoria
             </th>
             <th scope="col" className={cx(thBase, 'text-right')}>
-              This period
+              Este período
             </th>
             <th scope="col" className={cx(thBase, 'text-right')}>
-              Baseline
+              Referência
             </th>
             <th scope="col" className={cx(thBase, 'text-right')}>
-              Change
+              Alterar
             </th>
           </tr>
         </thead>
@@ -59,8 +59,8 @@ export function AuditComparisonTable({ rows }: Props) {
                 </td>
                 <td className={cx(tdBase, 'text-right')}>
                   {isNew ? (
-                    <Badge tone="neutral" title="No baseline: this category had no spend in the comparison periods">
-                      new
+                    <Badge tone="neutral" title="Nenhuma linha de base: esta categoria não teve despesas nos períodos de comparação">
+                      novo
                     </Badge>
                   ) : (
                     <Badge tone={changeTone(pct)} className="tabular">

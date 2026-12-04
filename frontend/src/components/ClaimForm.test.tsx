@@ -52,26 +52,26 @@ function recentDate(): string {
 describe('<ClaimForm />', () => {
   it("says what each person's item settles, given that the partner paid the claim", () => {
     renderWithProviders(<ClaimForm onCreated={() => {}} />, { session: secondarySession });
-    expect(screen.getByText("Only Alex's, but Sam paid. Alex pays Sam back in full.")).toBeInTheDocument();
-    expect(screen.getByText("Only Sam's, and Sam paid. Nothing to settle.")).toBeInTheDocument();
+    expect(screen.getByText("Despesa de Alex, mas Sam pagou. Alex reembolsa todo o valor a Sam.")).toBeInTheDocument();
+    expect(screen.getByText("Despesa de Sam, paga por Sam. Sem valor a acertar.")).toBeInTheDocument();
   });
 
   it('shows the split options using display names from config, never hard-coded names', () => {
     mockFetch(() => undefined);
     renderWithProviders(<ClaimForm onCreated={() => {}} />, { session: secondarySession });
 
-    expect(screen.getByRole('radio', { name: /Split by income/ })).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: /Proporcional à renda/ })).toBeInTheDocument();
     expect(screen.getByRole('radio', { name: /50\/50/ })).toBeInTheDocument();
-    expect(screen.getByRole('radio', { name: /Alex's personal item/ })).toBeInTheDocument();
-    expect(screen.getByRole('radio', { name: /Sam's personal item/ })).toBeInTheDocument();
-    expect(screen.getByLabelText('Paid by')).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: /Despesa pessoal de Alex/ })).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: /Despesa pessoal de Sam/ })).toBeInTheDocument();
+    expect(screen.getByLabelText('Pagado por')).toBeInTheDocument();
   });
 
   it('preselects Split by income and explains which month supplies the ratio', () => {
     mockFetch(() => undefined);
     renderWithProviders(<ClaimForm onCreated={() => {}} />, { session: secondarySession });
 
-    const byIncome = screen.getByRole('radio', { name: /Split by income/ });
+    const byIncome = screen.getByRole('radio', { name: /Proporcional à renda/ });
     expect(byIncome).toBeChecked();
     expect(byIncome.closest('label')).toHaveTextContent('divided by actual income in the claim’s month');
     expect(screen.queryByText(/salary ratio/)).not.toBeInTheDocument();
@@ -86,14 +86,14 @@ describe('<ClaimForm />', () => {
     renderWithConfig(equalConfig);
 
     expect(screen.getByRole('radio', { name: /^50\/50/ })).toBeChecked();
-    const byIncome = screen.getByRole('radio', { name: /Split by income/ });
+    const byIncome = screen.getByRole('radio', { name: /Proporcional à renda/ });
     expect(byIncome).not.toBeChecked();
     expect(byIncome.closest('label')).toHaveTextContent('currently 50/50, as the household splits equally');
 
-    fireEvent.change(screen.getByLabelText('Date'), { target: { value: recentDate() } });
-    await user.type(screen.getByLabelText(/Amount/), '12.5');
-    await user.type(screen.getByLabelText('Merchant or description'), 'Tesco');
-    await user.click(screen.getByRole('button', { name: 'Log claim' }));
+    fireEvent.change(screen.getByLabelText('Data'), { target: { value: recentDate() } });
+    await user.type(screen.getByLabelText(/Valor/), '12.5');
+    await user.type(screen.getByLabelText('Estabelecimento ou descrição'), 'Tesco');
+    await user.click(screen.getByRole('button', { name: 'Registrar despesa' }));
 
     await waitFor(() => expect(calls.find((c) => c.method === 'POST')?.body).toMatchObject({ claim_type: 'shared_equal' }));
   });
@@ -102,7 +102,7 @@ describe('<ClaimForm />', () => {
     mockFetch(() => undefined);
     renderWithProviders(<ClaimForm onCreated={() => {}} />, { session: secondarySession });
 
-    const date = screen.getByLabelText('Date');
+    const date = screen.getByLabelText('Data');
     expect(date).toHaveAttribute('max', todayIso());
     expect(date).toHaveAttribute('min', earliestClaimDate());
   });
@@ -117,11 +117,11 @@ describe('<ClaimForm />', () => {
 
     renderWithProviders(<ClaimForm onCreated={onCreated} />, { session: secondarySession });
 
-    fireEvent.change(screen.getByLabelText('Date'), { target: { value: recentDate() } });
-    await user.type(screen.getByLabelText(/Amount/), '12.5');
-    await user.type(screen.getByLabelText('Merchant or description'), 'Tesco');
+    fireEvent.change(screen.getByLabelText('Data'), { target: { value: recentDate() } });
+    await user.type(screen.getByLabelText(/Valor/), '12.5');
+    await user.type(screen.getByLabelText('Estabelecimento ou descrição'), 'Tesco');
     await user.click(screen.getByRole('radio', { name: /50\/50/ }));
-    await user.click(screen.getByRole('button', { name: 'Log claim' }));
+    await user.click(screen.getByRole('button', { name: 'Registrar despesa' }));
 
     await waitFor(() => expect(onCreated).toHaveBeenCalledWith(created));
     const post = calls.find((c) => c.method === 'POST');
@@ -134,7 +134,7 @@ describe('<ClaimForm />', () => {
       claim_type: 'shared_equal',
       paid_by: 'user_secondary',
     });
-    expect(await screen.findByRole('status')).toHaveTextContent('Logged £12.50 at Tesco.');
+    expect(await screen.findByRole('status')).toHaveTextContent("Registrado em £ 12,50 a Tesco.");
   });
 
   it('includes notes and paid_by when the primary user logs on the partner’s behalf', async () => {
@@ -146,12 +146,12 @@ describe('<ClaimForm />', () => {
 
     renderWithProviders(<ClaimForm onCreated={() => {}} />);
 
-    fireEvent.change(screen.getByLabelText('Date'), { target: { value: recentDate() } });
-    await user.type(screen.getByLabelText(/Amount/), '£40');
-    await user.type(screen.getByLabelText('Merchant or description'), 'Boots');
-    await user.type(screen.getByLabelText(/Notes/), 'Prescription');
-    await user.click(screen.getByRole('radio', { name: /Sam's personal item/ }));
-    await user.click(screen.getByRole('button', { name: 'Log claim' }));
+    fireEvent.change(screen.getByLabelText('Data'), { target: { value: recentDate() } });
+    await user.type(screen.getByLabelText(/Valor/), '£40');
+    await user.type(screen.getByLabelText('Estabelecimento ou descrição'), 'Boots');
+    await user.type(screen.getByLabelText(/Observações/), 'Prescription');
+    await user.click(screen.getByRole('radio', { name: /Despesa pessoal de Sam/ }));
+    await user.click(screen.getByRole('button', { name: 'Registrar despesa' }));
 
     await waitFor(() => expect(calls.some((c) => c.method === 'POST')).toBe(true));
     expect(calls.find((c) => c.method === 'POST')?.body).toEqual({
@@ -169,15 +169,15 @@ describe('<ClaimForm />', () => {
     const { calls } = mockFetch(() => undefined);
     renderWithProviders(<ClaimForm onCreated={() => {}} />, { session: secondarySession });
 
-    await user.type(screen.getByLabelText('Merchant or description'), 'Tesco');
-    await user.click(screen.getByRole('button', { name: 'Log claim' }));
+    await user.type(screen.getByLabelText('Estabelecimento ou descrição'), 'Tesco');
+    await user.click(screen.getByRole('button', { name: 'Registrar despesa' }));
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('Enter an amount greater than zero.');
+    expect(await screen.findByRole('alert')).toHaveTextContent('Informe um valor maior que zero.');
     expect(calls.filter((c) => c.method === 'POST')).toHaveLength(0);
     // The problem is also beside the field, which takes focus.
-    const amount = screen.getByLabelText(/Amount/);
+    const amount = screen.getByLabelText(/Valor/);
     expect(amount).toHaveAttribute('aria-invalid', 'true');
-    expect(amount).toHaveAccessibleDescription('Enter an amount greater than zero.');
+    expect(amount).toHaveAccessibleDescription('Informe um valor maior que zero.');
     expect(amount).toHaveFocus();
     await user.type(amount, '5');
     expect(amount).not.toHaveAttribute('aria-invalid');
@@ -188,13 +188,13 @@ describe('<ClaimForm />', () => {
     const { calls } = mockFetch(() => undefined);
     renderWithProviders(<ClaimForm onCreated={() => {}} />, { session: secondarySession });
 
-    await user.click(screen.getByRole('button', { name: 'Log claim' }));
+    await user.click(screen.getByRole('button', { name: 'Registrar despesa' }));
 
-    expect(screen.getByLabelText(/Amount/)).toHaveFocus();
-    expect(screen.getByLabelText(/Amount/)).toHaveAttribute('aria-invalid', 'true');
-    const merchant = screen.getByLabelText('Merchant or description');
+    expect(screen.getByLabelText(/Valor/)).toHaveFocus();
+    expect(screen.getByLabelText(/Valor/)).toHaveAttribute('aria-invalid', 'true');
+    const merchant = screen.getByLabelText('Estabelecimento ou descrição');
     expect(merchant).toHaveAttribute('aria-invalid', 'true');
-    expect(merchant).toHaveAccessibleDescription('Enter the merchant or a short description.');
+    expect(merchant).toHaveAccessibleDescription('Digite o estabelecimento ou uma breve descrição.');
     expect(calls.filter((c) => c.method === 'POST')).toHaveLength(0);
   });
 
@@ -206,30 +206,30 @@ describe('<ClaimForm />', () => {
     });
     renderWithProviders(<ClaimForm onCreated={() => {}} />, { session: secondarySession });
 
-    fireEvent.change(screen.getByLabelText('Date'), { target: { value: recentDate() } });
-    await user.type(screen.getByLabelText(/Amount/), '99999999');
-    await user.type(screen.getByLabelText('Merchant or description'), 'Kitchen');
-    await user.click(screen.getByRole('button', { name: 'Log claim' }));
+    fireEvent.change(screen.getByLabelText('Data'), { target: { value: recentDate() } });
+    await user.type(screen.getByLabelText(/Valor/), '99999999');
+    await user.type(screen.getByLabelText('Estabelecimento ou descrição'), 'Kitchen');
+    await user.click(screen.getByRole('button', { name: 'Registrar despesa' }));
 
-    const prompt = await screen.findByRole('group', { name: 'That is £99,999,999.00. Log it?' });
-    expect(prompt).toHaveTextContent('That is £99,999,999.00. Log it?');
+    const prompt = await screen.findByRole('group', { name: "Isso é £ 99.999.999,00." });
+    expect(prompt).toHaveTextContent("Isso é £ 99.999.999,00.");
     expect(calls.filter((c) => c.method === 'POST')).toHaveLength(0);
-    expect(screen.queryByRole('button', { name: 'Log claim' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Registrar despesa' })).not.toBeInTheDocument();
 
     // The question takes focus; Cancel brings the form back untouched, focus on Log claim, still without a request.
-    expect(within(prompt).getByRole('button', { name: 'Confirm' })).toHaveFocus();
-    await user.click(within(prompt).getByRole('button', { name: 'Cancel' }));
-    expect(screen.getByRole('button', { name: 'Log claim' })).toHaveFocus();
-    expect(screen.getByLabelText(/Amount/)).toHaveValue('99999999');
+    expect(within(prompt).getByRole('button', { name: 'Confirmar' })).toHaveFocus();
+    await user.click(within(prompt).getByRole('button', { name: 'Cancelar' }));
+    expect(screen.getByRole('button', { name: 'Registrar despesa' })).toHaveFocus();
+    expect(screen.getByLabelText(/Valor/)).toHaveValue('99999999');
     expect(calls.filter((c) => c.method === 'POST')).toHaveLength(0);
 
-    await user.click(screen.getByRole('button', { name: 'Log claim' }));
-    await user.click(within(await screen.findByRole('group', { name: /Log it\?/ })).getByRole('button', { name: 'Confirm' }));
+    await user.click(screen.getByRole('button', { name: 'Registrar despesa' }));
+    await user.click(within(await screen.findByRole('group', { name: /Log it\?/ })).getByRole('button', { name: 'Confirmar' }));
 
     await waitFor(() => expect(calls.filter((c) => c.method === 'POST')).toHaveLength(1));
     expect(calls.find((c) => c.method === 'POST')?.body).toMatchObject({ amount: '99999999.00', merchant: 'Kitchen' });
-    expect(await screen.findByRole('status')).toHaveTextContent('Logged £99,999,999.00 at Kitchen.');
-    expect(screen.getByRole('button', { name: 'Log claim' })).toBeInTheDocument();
+    expect(await screen.findByRole('status')).toHaveTextContent("Registrado em £ 99.999.999,00 a Kitchen.");
+    expect(screen.getByRole('button', { name: 'Registrar despesa' })).toBeInTheDocument();
   });
 
   it('withdraws the question when the amount is edited, and never asks at £1,000 or below', async () => {
@@ -240,17 +240,17 @@ describe('<ClaimForm />', () => {
     });
     renderWithProviders(<ClaimForm onCreated={() => {}} />, { session: secondarySession });
 
-    fireEvent.change(screen.getByLabelText('Date'), { target: { value: recentDate() } });
-    await user.type(screen.getByLabelText(/Amount/), '1500');
-    await user.type(screen.getByLabelText('Merchant or description'), 'Sofa');
-    await user.click(screen.getByRole('button', { name: 'Log claim' }));
-    await screen.findByRole('group', { name: 'That is £1,500.00. Log it?' });
+    fireEvent.change(screen.getByLabelText('Data'), { target: { value: recentDate() } });
+    await user.type(screen.getByLabelText(/Valor/), '1500');
+    await user.type(screen.getByLabelText('Estabelecimento ou descrição'), 'Sofa');
+    await user.click(screen.getByRole('button', { name: 'Registrar despesa' }));
+    await screen.findByRole('group', { name: "Isso é £ 1.500,00." });
 
-    await user.clear(screen.getByLabelText(/Amount/));
-    await user.type(screen.getByLabelText(/Amount/), '1000');
+    await user.clear(screen.getByLabelText(/Valor/));
+    await user.type(screen.getByLabelText(/Valor/), '1000');
     expect(screen.queryByRole('group', { name: /Log it\?/ })).not.toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: 'Log claim' }));
+    await user.click(screen.getByRole('button', { name: 'Registrar despesa' }));
     await waitFor(() => expect(calls.filter((c) => c.method === 'POST')).toHaveLength(1));
     expect(calls.find((c) => c.method === 'POST')?.body).toMatchObject({ amount: '1000.00' });
   });
@@ -263,16 +263,16 @@ describe('<ClaimForm />', () => {
       session: secondarySession,
     });
 
-    const date = screen.getByLabelText('Date');
+    const date = screen.getByLabelText('Data');
     fireEvent.change(date, { target: { value: '2999-01-01' } });
     // The message appears as soon as the date is chosen, not only after submit.
     expect(screen.getByText(FUTURE_DATE_MESSAGE)).toBeInTheDocument();
     expect(date).toHaveAttribute('aria-invalid', 'true');
     expect(onDateChange).toHaveBeenCalledWith('2999-01-01');
 
-    await user.type(screen.getByLabelText(/Amount/), '5');
-    await user.type(screen.getByLabelText('Merchant or description'), 'Tesco');
-    await user.click(screen.getByRole('button', { name: 'Log claim' }));
+    await user.type(screen.getByLabelText(/Valor/), '5');
+    await user.type(screen.getByLabelText('Estabelecimento ou descrição'), 'Tesco');
+    await user.click(screen.getByRole('button', { name: 'Registrar despesa' }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent(FUTURE_DATE_MESSAGE);
     expect(calls.filter((c) => c.method === 'POST')).toHaveLength(0);
@@ -287,14 +287,14 @@ describe('<ClaimForm />', () => {
     const { calls } = mockFetch(() => undefined);
     renderWithProviders(<ClaimForm onCreated={() => {}} />, { session: secondarySession });
 
-    const date = screen.getByLabelText('Date');
+    const date = screen.getByLabelText('Data');
     fireEvent.change(date, { target: { value: '2020-01-15' } });
     expect(screen.getByText(TOO_OLD_DATE_MESSAGE)).toBeInTheDocument();
     expect(date).toHaveAttribute('aria-invalid', 'true');
 
-    await user.type(screen.getByLabelText(/Amount/), '5');
-    await user.type(screen.getByLabelText('Merchant or description'), 'Tesco');
-    await user.click(screen.getByRole('button', { name: 'Log claim' }));
+    await user.type(screen.getByLabelText(/Valor/), '5');
+    await user.type(screen.getByLabelText('Estabelecimento ou descrição'), 'Tesco');
+    await user.click(screen.getByRole('button', { name: 'Registrar despesa' }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent(TOO_OLD_DATE_MESSAGE);
     expect(calls.filter((c) => c.method === 'POST')).toHaveLength(0);
@@ -309,15 +309,15 @@ describe('<ClaimForm />', () => {
     });
     renderWithProviders(<ClaimForm onCreated={() => {}} />, { session: secondarySession });
 
-    fireEvent.change(screen.getByLabelText('Date'), { target: { value: recentDate() } });
-    await user.type(screen.getByLabelText(/Amount/), '5');
-    await user.type(screen.getByLabelText('Merchant or description'), 'Tesco');
-    await user.click(screen.getByRole('button', { name: 'Log claim' }));
+    fireEvent.change(screen.getByLabelText('Data'), { target: { value: recentDate() } });
+    await user.type(screen.getByLabelText(/Valor/), '5');
+    await user.type(screen.getByLabelText('Estabelecimento ou descrição'), 'Tesco');
+    await user.click(screen.getByRole('button', { name: 'Registrar despesa' }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent(detail);
-    expect(screen.getByLabelText('Date')).toHaveAttribute('aria-invalid', 'true');
-    expect(screen.getByLabelText('Date')).toHaveAccessibleDescription(detail);
-    expect(screen.getByRole('button', { name: 'Log claim' })).toBeEnabled();
+    expect(screen.getByLabelText('Data')).toHaveAttribute('aria-invalid', 'true');
+    expect(screen.getByLabelText('Data')).toHaveAccessibleDescription(detail);
+    expect(screen.getByRole('button', { name: 'Registrar despesa' })).toBeEnabled();
   });
 
   it('turns a 409 from a closed period into a plain sentence', async () => {
@@ -328,11 +328,11 @@ describe('<ClaimForm />', () => {
     });
     renderWithProviders(<ClaimForm onCreated={() => {}} />, { session: secondarySession });
 
-    fireEvent.change(screen.getByLabelText('Date'), { target: { value: recentDate() } });
-    await user.type(screen.getByLabelText(/Amount/), '5');
-    await user.type(screen.getByLabelText('Merchant or description'), 'Tesco');
-    await user.click(screen.getByRole('button', { name: 'Log claim' }));
+    fireEvent.change(screen.getByLabelText('Data'), { target: { value: recentDate() } });
+    await user.type(screen.getByLabelText(/Valor/), '5');
+    await user.type(screen.getByLabelText('Estabelecimento ou descrição'), 'Tesco');
+    await user.click(screen.getByRole('button', { name: 'Registrar despesa' }));
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('This period is closed. It needs reopening from the dashboard before it can change.');
+    expect(await screen.findByRole('alert')).toHaveTextContent('Este mês está fechado. Reabra o período no painel para editar.');
   });
 });

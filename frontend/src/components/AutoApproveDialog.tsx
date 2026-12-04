@@ -65,21 +65,21 @@ export function AutoApproveDialog({ period, defaultScope = 'month', onClose, onA
 
   return (
     <Modal
-      title="Approve known merchants"
-      description="Lines from merchants you have always filed one way. New merchants and anything unusual stay for you."
+      title="Aprovar estabelecimentos conhecidos"
+      description="Linhas de estabelecimentos que você sempre arquivou uma maneira. Novos estabelecimentos e qualquer coisa incomum ficar para você."
       onClose={onClose}
       busy={busy}
     >
       <div className={cx(dialogBody, 'space-y-5')}>
         <fieldset className="space-y-3" disabled={busy}>
-          <legend className="sr-only">Which lines</legend>
+          <legend className="sr-only">Que linhas</legend>
           <RadioOption
             id={`${idBase}-month`}
             name={`${idBase}-scope`}
             value="month"
             checked={scope === 'month'}
-            label="This month"
-            hint={`Lines waiting in ${monthName(period)}`}
+            label="Este mês"
+            hint={`Linhas à espera em ${monthName(period)}`}
             onChange={changeScope}
           />
           <RadioOption
@@ -87,21 +87,21 @@ export function AutoApproveDialog({ period, defaultScope = 'month', onClose, onA
             name={`${idBase}-scope`}
             value="all"
             checked={scope === 'all'}
-            label="All months with lines waiting"
-            hint="Every open month in the queue"
+            label="Todos os meses com filas à espera"
+            hint="A cada mês aberto na fila"
             onChange={changeScope}
           />
         </fieldset>
 
         <div aria-live="polite" aria-busy={preview.loading} className="space-y-3">
-          {preview.loading && <LoadingState inline label="Checking the queue" />}
+          {preview.loading && <LoadingState inline label="Verificando a fila" />}
           {preview.error && <ErrorMessage message={editErrorMessage(preview.error)} onRetry={preview.reload} />}
           {data && !preview.loading && (
             <div className={cx(cardInset, 'space-y-1.5')}>
               <p className="text-sm font-semibold text-ink">{knownMerchantsSentence(count)}</p>
               {stays && (
                 <p className="text-xs text-ink-2">
-                  <span className="font-medium">Stays for you:</span> {stays}
+                  <span className="font-medium">Fica para ti.</span> {stays}
                 </p>
               )}
             </div>
@@ -118,10 +118,10 @@ export function AutoApproveDialog({ period, defaultScope = 'month', onClose, onA
               onClick={() => setExpanded((v) => !v)}
             >
               {expanded ? <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" /> : <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />}
-              {expanded ? 'Hide the lines' : `Show the ${plural(count, 'line')}`}
+              {expanded ? 'Ocultar linhas' : `Mostrar ${plural(count, 'linha', 'linhas')}`}
             </button>
             {expanded && (
-              <ul id={listId} aria-label="Lines to approve" className="mt-2 divide-y divide-hairline rounded-xl border border-hairline">
+              <ul id={listId} aria-label="Linhas a aprovar" className="mt-2 divide-y divide-hairline rounded-xl border border-hairline">
                 {data.items.map((item) => (
                   <li key={item.id} className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 px-3 py-2 text-sm">
                     <span className="min-w-0 flex-1 basis-40 truncate font-medium text-ink" title={item.cleaned_merchant}>
@@ -142,10 +142,10 @@ export function AutoApproveDialog({ period, defaultScope = 'month', onClose, onA
       </div>
       <div className={dialogFooter}>
         <button type="button" className={btnSecondary} onClick={onClose} disabled={busy}>
-          Cancel
+          Cancelar
         </button>
         <button type="button" className={btnPrimary} onClick={confirm} disabled={busy || !data || preview.loading || count === 0}>
-          {busy ? 'Approving…' : count > 0 ? `Approve ${plural(count, 'line')}` : 'Approve'}
+          {busy ? 'Aprovando…' : count > 0 ? `Aprovar ${plural(count, 'linha', 'linhas')}` : 'Aprovar'}
         </button>
       </div>
     </Modal>

@@ -27,25 +27,25 @@ describe('<SettingsPage />', () => {
 
     renderWithProviders(<SettingsPage />, { route: '/settings' });
 
-    expect(screen.getByRole('heading', { level: 1, name: 'Settings' })).toBeInTheDocument();
-    const tabs = screen.getByRole('tablist', { name: 'Settings sections' });
+    expect(screen.getByRole('heading', { level: 1, name: 'Configurações' })).toBeInTheDocument();
+    const tabs = screen.getByRole('tablist', { name: 'Seções de configurações' });
     expect(within(tabs).getAllByRole('tab').map((t) => t.textContent)).toEqual([
-      'Accounts',
-      'Household',
-      'Categories',
-      'Rules',
-      'AI',
-      'System',
+      'Contas',
+      'Casa',
+      'Categorias',
+      'Regras',
+      'IA',
+      'Sistema',
     ]);
-    expect(within(tabs).getByRole('tab', { name: 'Accounts' })).toHaveAttribute('aria-selected', 'true');
-    for (const name of ['Household', 'Categories', 'Rules', 'AI', 'System']) {
+    expect(within(tabs).getByRole('tab', { name: 'Contas' })).toHaveAttribute('aria-selected', 'true');
+    for (const name of ['Casa', 'Categorias', 'Regras', 'IA', 'Sistema']) {
       expect(within(tabs).getByRole('tab', { name })).toHaveAttribute('aria-selected', 'false');
     }
-    expect(screen.getByRole('tabpanel', { name: 'Accounts' })).toBeInTheDocument();
+    expect(screen.getByRole('tabpanel', { name: 'Contas' })).toBeInTheDocument();
 
-    expect(await screen.findByRole('button', { name: 'Edit HSBC Premier' })).toBeInTheDocument();
-    expect(screen.getByRole('region', { name: 'Accounts' })).toBeInTheDocument();
-    expect(screen.queryByRole('region', { name: 'Version' })).not.toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: "Editar HSBC Premier" })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Contas' })).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Versão' })).not.toBeInTheDocument();
     // Only the Accounts tab's data is requested.
     expect(urls(calls)).toEqual(['/api/accounts']);
   });
@@ -55,8 +55,8 @@ describe('<SettingsPage />', () => {
 
     renderWithProviders(<SettingsPage />, { route: '/settings?tab=budgets' });
 
-    expect(screen.getByRole('tab', { name: 'Accounts' })).toHaveAttribute('aria-selected', 'true');
-    expect(await screen.findByRole('button', { name: 'Edit HSBC Premier' })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Contas' })).toHaveAttribute('aria-selected', 'true');
+    expect(await screen.findByRole('button', { name: "Editar HSBC Premier" })).toBeInTheDocument();
     expect(urls(calls)).toEqual(['/api/accounts']);
   });
 
@@ -67,16 +67,16 @@ describe('<SettingsPage />', () => {
 
     renderWithProviders(<SettingsPage />, { route: '/settings?tab=household' });
 
-    expect(screen.getByRole('tab', { name: 'Household' })).toHaveAttribute('aria-selected', 'true');
-    expect(screen.getByRole('tab', { name: 'Accounts' })).toHaveAttribute('aria-selected', 'false');
-    expect(screen.getByRole('tabpanel', { name: 'Household' })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Casa' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('tab', { name: 'Contas' })).toHaveAttribute('aria-selected', 'false');
+    expect(screen.getByRole('tabpanel', { name: 'Casa' })).toBeInTheDocument();
 
     expect(await screen.findByRole('region', { name: 'Alex' })).toBeInTheDocument();
     expect(screen.getByRole('region', { name: 'Sam' })).toBeInTheDocument();
-    expect(screen.getByRole('region', { name: 'How shared costs are split' })).toBeInTheDocument();
-    expect(screen.getByRole('region', { name: 'Settlement' })).toBeInTheDocument();
-    expect(screen.getByRole('region', { name: 'Currency' })).toBeInTheDocument();
-    expect(screen.queryByRole('region', { name: 'Accounts' })).not.toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Como dividir despesas compartilhadas' })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Acerto' })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Moeda' })).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Contas' })).not.toBeInTheDocument();
     expect(urls(calls)).toEqual(['/api/settings/household']);
   });
 
@@ -87,13 +87,13 @@ describe('<SettingsPage />', () => {
 
     renderWithProviders(<SettingsPage />, { route: '/settings?tab=categories' });
 
-    expect(screen.getByRole('tab', { name: 'Categories' })).toHaveAttribute('aria-selected', 'true');
-    expect(screen.getByRole('tabpanel', { name: 'Categories' })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Categorias' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('tabpanel', { name: 'Categorias' })).toBeInTheDocument();
 
-    expect(await screen.findByRole('button', { name: 'Rename Bills:Water' })).toBeInTheDocument();
-    expect(screen.getByRole('region', { name: 'Categories' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Add category' })).toBeInTheDocument();
-    expect(screen.queryByRole('region', { name: 'Accounts' })).not.toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: "Renomear Bills:Water" })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Categorias' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Adicionar categoria' })).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Contas' })).not.toBeInTheDocument();
     expect(urls(calls)).toEqual(['/api/settings/categories']);
   });
 
@@ -102,14 +102,14 @@ describe('<SettingsPage />', () => {
 
     renderWithProviders(<SettingsPage />, { route: '/settings?tab=rules' });
 
-    expect(screen.getByRole('tab', { name: 'Rules' })).toHaveAttribute('aria-selected', 'true');
-    expect(screen.getByRole('tabpanel', { name: 'Rules' })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Regras' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('tabpanel', { name: 'Regras' })).toBeInTheDocument();
 
-    expect(await screen.findByLabelText('Pattern for rule 1')).toHaveValue('(?i)AQUANORTH\\s*WATER');
-    expect(screen.getByRole('region', { name: 'Rules' })).toBeInTheDocument();
-    expect(screen.getByRole('region', { name: 'Card payments' })).toBeInTheDocument();
-    expect(screen.getByLabelText('Statement description')).toBeInTheDocument();
-    expect(screen.queryByRole('region', { name: 'Accounts' })).not.toBeInTheDocument();
+    expect(await screen.findByLabelText("Padrão para a regra 1")).toHaveValue('(?i)AQUANORTH\\s*WATER');
+    expect(screen.getByRole('region', { name: 'Regras' })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Pagamentos de cartões' })).toBeInTheDocument();
+    expect(screen.getByLabelText('Descrição da extrato')).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Contas' })).not.toBeInTheDocument();
     // The suggestions block asks once too; it is a bonus and stays quiet when nothing comes back.
     expect(urls(calls)).toEqual(['/api/settings/rules', '/api/settings/rules/suggestions']);
   });
@@ -119,14 +119,14 @@ describe('<SettingsPage />', () => {
 
     renderWithProviders(<SettingsPage />, { route: '/settings?tab=system' });
 
-    expect(screen.getByRole('tab', { name: 'System' })).toHaveAttribute('aria-selected', 'true');
-    expect(screen.getByRole('tab', { name: 'Accounts' })).toHaveAttribute('aria-selected', 'false');
-    expect(screen.getByRole('tabpanel', { name: 'System' })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Sistema' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('tab', { name: 'Contas' })).toHaveAttribute('aria-selected', 'false');
+    expect(screen.getByRole('tabpanel', { name: 'Sistema' })).toBeInTheDocument();
 
-    expect(await screen.findByText('Up to date')).toBeInTheDocument();
-    expect(screen.getByRole('region', { name: 'Version' })).toBeInTheDocument();
-    expect(screen.getByRole('region', { name: 'Update' })).toBeInTheDocument();
-    expect(screen.queryByRole('region', { name: 'Accounts' })).not.toBeInTheDocument();
+    expect(await screen.findByText('Atualizado')).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Versão' })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Atualizar' })).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Contas' })).not.toBeInTheDocument();
     expect(urls(calls)).toEqual(['/api/system']);
   });
 
@@ -135,17 +135,17 @@ describe('<SettingsPage />', () => {
 
     renderWithProviders(<SettingsPage />, { route: '/settings?tab=ai' });
 
-    expect(screen.getByRole('tab', { name: 'AI' })).toHaveAttribute('aria-selected', 'true');
-    expect(screen.getByRole('tab', { name: 'Accounts' })).toHaveAttribute('aria-selected', 'false');
-    expect(screen.getByRole('tabpanel', { name: 'AI' })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'IA' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('tab', { name: 'Contas' })).toHaveAttribute('aria-selected', 'false');
+    expect(screen.getByRole('tabpanel', { name: 'IA' })).toBeInTheDocument();
 
-    expect(await screen.findByRole('switch', { name: 'Use AI' })).toBeChecked();
-    expect(screen.getByRole('region', { name: 'AI' })).toBeInTheDocument();
+    expect(await screen.findByRole('switch', { name: 'Usar IA' })).toBeChecked();
+    expect(screen.getByRole('region', { name: 'IA' })).toBeInTheDocument();
     expect(screen.getByRole('region', { name: 'Proxy' })).toBeInTheDocument();
-    expect(screen.getByRole('region', { name: 'Which model does what' })).toBeInTheDocument();
-    expect(screen.getByRole('region', { name: 'Fine-tuning' })).toBeInTheDocument();
-    expect(screen.queryByRole('region', { name: 'Accounts' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('region', { name: 'Version' })).not.toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Que modelo faz o quê?' })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Ajuste fino' })).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Contas' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Versão' })).not.toBeInTheDocument();
     expect(urls(calls)).toEqual(['/api/ai']);
   });
 
@@ -168,52 +168,52 @@ describe('<SettingsPage />', () => {
       </>,
       { route: '/settings' },
     );
-    await screen.findByRole('button', { name: 'Edit HSBC Premier' });
+    await screen.findByRole('button', { name: "Editar HSBC Premier" });
     expect(screen.getByTestId('location')).toHaveTextContent('/settings');
 
-    await user.click(screen.getByRole('tab', { name: 'System' }));
+    await user.click(screen.getByRole('tab', { name: 'Sistema' }));
     expect(screen.getByTestId('location')).toHaveTextContent('/settings?tab=system');
-    expect(screen.getByRole('tab', { name: 'System' })).toHaveAttribute('aria-selected', 'true');
-    expect(await screen.findByText('Up to date')).toBeInTheDocument();
-    expect(screen.getByRole('region', { name: 'Version' })).toBeInTheDocument();
-    expect(screen.queryByRole('region', { name: 'Accounts' })).not.toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Sistema' })).toHaveAttribute('aria-selected', 'true');
+    expect(await screen.findByText('Atualizado')).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Versão' })).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Contas' })).not.toBeInTheDocument();
 
-    await user.click(screen.getByRole('tab', { name: 'Accounts' }));
+    await user.click(screen.getByRole('tab', { name: 'Contas' }));
     expect(screen.getByTestId('location')).toHaveTextContent('/settings?tab=accounts');
-    expect(await screen.findByRole('button', { name: 'Edit HSBC Premier' })).toBeInTheDocument();
-    expect(screen.getByRole('region', { name: 'Accounts' })).toBeInTheDocument();
-    expect(screen.queryByRole('region', { name: 'Version' })).not.toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: "Editar HSBC Premier" })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Contas' })).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Versão' })).not.toBeInTheDocument();
 
     // The arrow keys move between tabs too, and select as they go, through the new tabs in order.
     await user.keyboard('{ArrowRight}');
     expect(screen.getByTestId('location')).toHaveTextContent('/settings?tab=household');
-    expect(screen.getByRole('tab', { name: 'Household' })).toHaveFocus();
-    expect(screen.getByRole('tab', { name: 'Household' })).toHaveAttribute('aria-selected', 'true');
-    expect(await screen.findByRole('region', { name: 'How shared costs are split' })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Casa' })).toHaveFocus();
+    expect(screen.getByRole('tab', { name: 'Casa' })).toHaveAttribute('aria-selected', 'true');
+    expect(await screen.findByRole('region', { name: 'Como dividir despesas compartilhadas' })).toBeInTheDocument();
 
     await user.keyboard('{ArrowRight}');
     expect(screen.getByTestId('location')).toHaveTextContent('/settings?tab=categories');
-    expect(screen.getByRole('tab', { name: 'Categories' })).toHaveFocus();
-    expect(await screen.findByRole('button', { name: 'Rename Bills:Water' })).toBeInTheDocument();
-    expect(screen.queryByRole('region', { name: 'How shared costs are split' })).not.toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Categorias' })).toHaveFocus();
+    expect(await screen.findByRole('button', { name: "Renomear Bills:Water" })).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Como dividir despesas compartilhadas' })).not.toBeInTheDocument();
 
     await user.keyboard('{ArrowRight}');
     expect(screen.getByTestId('location')).toHaveTextContent('/settings?tab=rules');
-    expect(screen.getByRole('tab', { name: 'Rules' })).toHaveFocus();
-    expect(await screen.findByRole('region', { name: 'Card payments' })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Regras' })).toHaveFocus();
+    expect(await screen.findByRole('region', { name: 'Pagamentos de cartões' })).toBeInTheDocument();
 
     await user.keyboard('{ArrowRight}');
     expect(screen.getByTestId('location')).toHaveTextContent('/settings?tab=ai');
-    expect(screen.getByRole('tab', { name: 'AI' })).toHaveFocus();
-    expect(screen.getByRole('tab', { name: 'AI' })).toHaveAttribute('aria-selected', 'true');
-    expect(await screen.findByRole('switch', { name: 'Use AI' })).toBeInTheDocument();
-    expect(screen.queryByRole('region', { name: 'Card payments' })).not.toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'IA' })).toHaveFocus();
+    expect(screen.getByRole('tab', { name: 'IA' })).toHaveAttribute('aria-selected', 'true');
+    expect(await screen.findByRole('switch', { name: 'Usar IA' })).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Pagamentos de cartões' })).not.toBeInTheDocument();
 
     await user.keyboard('{ArrowRight}');
     expect(screen.getByTestId('location')).toHaveTextContent('/settings?tab=system');
-    expect(screen.getByRole('tab', { name: 'System' })).toHaveFocus();
-    expect(screen.getByRole('tab', { name: 'System' })).toHaveAttribute('aria-selected', 'true');
-    expect(screen.queryByRole('region', { name: 'AI' })).not.toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Sistema' })).toHaveFocus();
+    expect(screen.getByRole('tab', { name: 'Sistema' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.queryByRole('region', { name: 'IA' })).not.toBeInTheDocument();
 
     // Home goes back to the start; ArrowLeft from there wraps to the end.
     await user.keyboard('{Home}');
@@ -247,27 +247,27 @@ describe('<SettingsPage />', () => {
 
     // Nothing edited: no question either way.
     expect(unload()).toBe(false);
-    await user.click(screen.getByRole('tab', { name: 'Rules' }));
+    await user.click(screen.getByRole('tab', { name: 'Regras' }));
     expect(confirm).not.toHaveBeenCalled();
     expect(screen.getByTestId('location')).toHaveTextContent('/settings?tab=rules');
-    await user.click(screen.getByRole('tab', { name: 'Household' }));
-    const name = within(await screen.findByRole('region', { name: 'Alex' })).getByLabelText('Name');
+    await user.click(screen.getByRole('tab', { name: 'Casa' }));
+    const name = within(await screen.findByRole('region', { name: 'Alex' })).getByLabelText('Nome');
     expect(alex).not.toBeInTheDocument();
 
     await user.type(name, 'andra');
     expect(unload()).toBe(true);
 
     // Cancelling keeps the tab and the edit.
-    await user.click(screen.getByRole('tab', { name: 'Rules' }));
+    await user.click(screen.getByRole('tab', { name: 'Regras' }));
     expect(confirm).toHaveBeenCalledWith(LEAVE_UNSAVED_PROMPT);
     expect(screen.getByTestId('location')).toHaveTextContent('/settings?tab=household');
     expect(name).toHaveValue('Alexandra');
 
     // Confirming leaves, and with the form gone there is nothing left to warn about.
     confirm.mockReturnValue(true);
-    await user.click(screen.getByRole('tab', { name: 'Rules' }));
+    await user.click(screen.getByRole('tab', { name: 'Regras' }));
     expect(screen.getByTestId('location')).toHaveTextContent('/settings?tab=rules');
-    expect(await screen.findByLabelText('Pattern for rule 1')).toBeInTheDocument();
+    expect(await screen.findByLabelText("Padrão para a regra 1")).toBeInTheDocument();
     expect(unload()).toBe(false);
     confirm.mockRestore();
   });
@@ -281,13 +281,13 @@ describe('<SettingsPage />', () => {
 
     renderWithProviders(<App />, { route: '/settings' });
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'Settings' })).toBeInTheDocument();
-    const nav = screen.getByRole('navigation', { name: 'Main' });
-    const link = within(nav).getByRole('link', { name: 'Settings' });
+    expect(await screen.findByRole('heading', { level: 1, name: 'Configurações' })).toBeInTheDocument();
+    const nav = screen.getByRole('navigation', { name: 'Principal' });
+    const link = within(nav).getByRole('link', { name: 'Configurações' });
     expect(link).toHaveAttribute('href', '/settings');
     expect(link).toHaveAttribute('aria-current', 'page');
-    expect(within(nav).getByRole('link', { name: 'Dashboard' })).not.toHaveAttribute('aria-current');
-    expect(await screen.findByText('No accounts yet')).toBeInTheDocument();
+    expect(within(nav).getByRole('link', { name: 'Painel' })).not.toHaveAttribute('aria-current');
+    expect(await screen.findByText('Nenhuma conta cadastrada')).toBeInTheDocument();
   });
 
   it('is offered to both members', () => {
@@ -295,6 +295,6 @@ describe('<SettingsPage />', () => {
 
     renderWithProviders(<NavLinks role="secondary" />);
 
-    expect(screen.getByRole('link', { name: 'Settings' })).toHaveAttribute('href', '/settings');
+    expect(screen.getByRole('link', { name: 'Configurações' })).toHaveAttribute('href', '/settings');
   });
 });

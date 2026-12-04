@@ -54,7 +54,7 @@ function GroupRow({ group, max, total, accentClass }: GroupRowProps) {
   const emoji = categoryEmoji(group.rows[0].category || UNCATEGORIZED, config.category_emojis);
   const expandable = group.rows.length > 1;
   const share = total > 0 ? Math.round((group.amount / total) * 100) : 0;
-  const name = group.group === UNCATEGORIZED ? categoryLabel(UNCATEGORIZED) : group.group;
+  const name = categoryLabel(group.group);
   const subMax = Math.max(...group.rows.map((r) => Math.abs(toNumber(r.amount))), 0.01);
   return (
     <li>
@@ -127,16 +127,16 @@ export function CategoryBreakdown({ breakdown, accentClass = 'bg-brand' }: Props
   if (breakdown.kind === 'account') {
     // Only accounts that moved: an idle current account is noise on a cash-flow list.
     const rows = breakdown.rows.filter((row) => Math.abs(toNumber(row.credits)) >= 0.005 || Math.abs(toNumber(row.debits)) >= 0.005);
-    if (rows.length === 0) return <EmptyState title="No account activity this period" />;
+    if (rows.length === 0) return <EmptyState title="Nenhuma atividade da conta neste período" />;
     return (
       // Name and net on one line, in and out underneath: nothing to clip, however narrow the card.
-      <ul className="divide-y divide-hairline" aria-label="By account">
+      <ul className="divide-y divide-hairline" aria-label="Por conta">
         {rows.map((row) => (
           <li key={row.account_id} className="flex items-start justify-between gap-4 py-3 first:pt-0 last:pb-0">
             <div className="min-w-0">
               <p className="truncate text-sm font-medium text-ink">{accountLabel(config.accounts, row.account_id)}</p>
               <p className="mt-0.5 text-xs tabular text-ink-3">
-                In <MoneyText value={row.credits} className="text-ink-2" /> · Out <MoneyText value={row.debits} className="text-ink-2" />
+                Entradas <MoneyText value={row.credits} className="text-ink-2" /> · Saídas <MoneyText value={row.debits} className="text-ink-2" />
               </p>
             </div>
             <MoneyText value={row.net} tone signed className="shrink-0 text-sm font-semibold" />
@@ -160,7 +160,7 @@ export function CategoryBreakdown({ breakdown, accentClass = 'bg-brand' }: Props
   return (
     <>
       {groups.length === 0 && !claims ? (
-        <EmptyState title="No categorised spend this period" />
+        <EmptyState title="Não categorizado passar este período" />
       ) : (
         <ul className="space-y-3">
           {visible.map((group) => (
@@ -171,7 +171,7 @@ export function CategoryBreakdown({ breakdown, accentClass = 'bg-brand' }: Props
               <div className="flex items-center justify-between gap-3 text-sm">
                 <span className="flex min-w-0 items-center gap-1.5 text-ink">
                   <HandCoins className="h-4 w-4 shrink-0 text-ink-3" aria-hidden="true" />
-                  <span className="truncate">Partner claims</span>
+                  <span className="truncate">Despesas avulsas</span>
                   {claims.count !== null && <span className="shrink-0 text-xs text-ink-3">{claims.count}</span>}
                 </span>
                 <span className="flex shrink-0 items-baseline gap-2">
@@ -198,18 +198,18 @@ export function CategoryBreakdown({ breakdown, accentClass = 'bg-brand' }: Props
       {hidden > 0 && (
         <button type="button" className={cx(btnGhost, btnSmall, '-ml-2.5 mt-3')} onClick={() => setShowAll(true)}>
           <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
-          Show all {groups.length}
+          Mostrar tudo {groups.length}
         </button>
       )}
       {showAll && groups.length > TOP_GROUPS && (
         <button type="button" className={cx(btnGhost, btnSmall, '-ml-2.5 mt-3')} onClick={() => setShowAll(false)}>
           <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
-          Show top {TOP_GROUPS}
+          Mostrar topo {TOP_GROUPS}
         </button>
       )}
       {hasRefunds && (
         <p className="mt-4 text-xs text-ink-3" data-testid="refunds-note">
-          Refunds received this month: <MoneyText value={refunds} />
+          Reembolsos recebidos este mês: <MoneyText value={refunds} />
         </p>
       )}
     </>

@@ -18,7 +18,7 @@ function periodFetches(calls: RecordedCall[]): number {
 }
 
 function mainNav(): HTMLElement {
-  return screen.getByRole('navigation', { name: 'Main' });
+  return screen.getByRole('navigation', { name: 'Principal' });
 }
 
 describe('<NavLinks />', () => {
@@ -27,51 +27,51 @@ describe('<NavLinks />', () => {
     renderWithProviders(<NavLinks role="primary" />);
 
     expect(screen.getAllByRole('link').map((l) => l.textContent)).toEqual([
-      'Dashboard',
-      'Income',
-      'Transactions',
-      'Review',
-      'Upload statement',
-      'Transfers',
-      'Claims',
-      'Log a claim',
-      'Merchant memory',
-      'Settings',
+      'Painel',
+      'Renda',
+      'Transações',
+      'Revisão',
+      'Importar extrato',
+      'Transferências',
+      'Despesas avulsas',
+      'Registrar despesa',
+      'Memória de estabelecimentos',
+      'Configurações',
     ]);
-    expect(screen.getByRole('link', { name: 'Review' })).toHaveAttribute('href', '/review');
+    expect(screen.getByRole('link', { name: 'Revisão' })).toHaveAttribute('href', '/review');
 
     // Each group is a list named by its label.
-    const money = screen.getByRole('list', { name: 'Money' });
-    const partner = screen.getByRole('list', { name: 'Partner' });
-    const setup = screen.getByRole('list', { name: 'Setup' });
-    expect(within(setup).getAllByRole('link').map((l) => l.textContent)).toEqual(['Merchant memory', 'Settings']);
+    const money = screen.getByRole('list', { name: 'Finanças' });
+    const partner = screen.getByRole('list', { name: 'Duas pessoas' });
+    const setup = screen.getByRole('list', { name: 'Configuração' });
+    expect(within(setup).getAllByRole('link').map((l) => l.textContent)).toEqual(['Memória de estabelecimentos', 'Configurações']);
 
     // Children sit in a list nested inside their parent's item.
-    const transactions = screen.getByRole('link', { name: 'Transactions' }).closest('li') as HTMLElement;
+    const transactions = screen.getByRole('link', { name: 'Transações' }).closest('li') as HTMLElement;
     expect(money).toContainElement(transactions);
     const nested = within(transactions).getByRole('list');
-    expect(within(nested).getAllByRole('link').map((l) => l.textContent)).toEqual(['Review', 'Upload statement', 'Transfers']);
-    const claims = within(partner).getByRole('link', { name: 'Claims' }).closest('li') as HTMLElement;
-    expect(within(within(claims).getByRole('list')).getByRole('link', { name: 'Log a claim' })).toHaveAttribute('href', '/claim');
+    expect(within(nested).getAllByRole('link').map((l) => l.textContent)).toEqual(['Revisão', 'Importar extrato', 'Transferências']);
+    const claims = within(partner).getByRole('link', { name: 'Despesas avulsas' }).closest('li') as HTMLElement;
+    expect(within(within(claims).getByRole('list')).getByRole('link', { name: 'Registrar despesa' })).toHaveAttribute('href', '/claim');
   });
 
   it('marks the open child as the page and its parent as the current section', () => {
     mockFetch(() => undefined);
     renderWithProviders(<NavLinks role="primary" reviewCount={3} />, { route: '/upload' });
 
-    expect(screen.getByRole('link', { name: 'Upload statement' })).toHaveAttribute('aria-current', 'page');
-    expect(screen.getByRole('link', { name: 'Transactions' })).toHaveAttribute('aria-current', 'true');
-    expect(screen.getByRole('link', { name: /^Review/ })).not.toHaveAttribute('aria-current');
-    expect(screen.getByRole('link', { name: 'Claims' })).not.toHaveAttribute('aria-current');
+    expect(screen.getByRole('link', { name: 'Importar extrato' })).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('link', { name: 'Transações' })).toHaveAttribute('aria-current', 'true');
+    expect(screen.getByRole('link', { name: /^Revisão/ })).not.toHaveAttribute('aria-current');
+    expect(screen.getByRole('link', { name: 'Despesas avulsas' })).not.toHaveAttribute('aria-current');
   });
 
   it('marks a parent page itself as the page, not as a section', () => {
     mockFetch(() => undefined);
     renderWithProviders(<NavLinks role="primary" />, { route: '/claims' });
 
-    expect(screen.getByRole('link', { name: 'Claims' })).toHaveAttribute('aria-current', 'page');
-    expect(screen.getByRole('link', { name: 'Log a claim' })).not.toHaveAttribute('aria-current');
-    expect(screen.getByRole('link', { name: 'Dashboard' })).not.toHaveAttribute('aria-current');
+    expect(screen.getByRole('link', { name: 'Despesas avulsas' })).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('link', { name: 'Registrar despesa' })).not.toHaveAttribute('aria-current');
+    expect(screen.getByRole('link', { name: 'Painel' })).not.toHaveAttribute('aria-current');
   });
 
   it('closes the menu it sits in when a link is followed', async () => {
@@ -80,7 +80,7 @@ describe('<NavLinks />', () => {
     let navigated = 0;
     renderWithProviders(<NavLinks role="primary" onNavigate={() => (navigated += 1)} />);
 
-    await user.click(screen.getByRole('link', { name: 'Transfers' }));
+    await user.click(screen.getByRole('link', { name: 'Transferências' }));
     expect(navigated).toBe(1);
   });
 
@@ -88,16 +88,16 @@ describe('<NavLinks />', () => {
     mockFetch(() => undefined);
     renderWithProviders(<NavLinks role="secondary" reviewCount={4} />, { route: '/claim' });
 
-    expect(screen.getByRole('link', { name: 'Log a claim' })).toHaveAttribute('aria-current', 'page');
-    expect(screen.getByRole('link', { name: 'Income' })).toHaveAttribute('href', '/income');
-    expect(screen.getByRole('link', { name: 'Settings' })).toHaveAttribute('href', '/settings');
+    expect(screen.getByRole('link', { name: 'Registrar despesa' })).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('link', { name: 'Renda' })).toHaveAttribute('href', '/income');
+    expect(screen.getByRole('link', { name: 'Configurações' })).toHaveAttribute('href', '/settings');
   });
 
   it('shows the count of lines waiting, names their months, and opens Review on the period given', () => {
     mockFetch(() => undefined);
     renderWithProviders(<NavLinks role="primary" reviewPeriod="2026-07" reviewCount={12} reviewMonths={['2026-08', '2026-07']} />);
 
-    const link = screen.getByRole('link', { name: 'Review (12 lines to review)' });
+    const link = screen.getByRole('link', { name: "Revisão (12 linhas para revisar)" });
     expect(link).toHaveAttribute('href', '/review?period=2026-07');
     const badge = within(link).getByTitle(/^12 lines waiting for review in July( 2026)? and August( 2026)?$/);
     expect(badge).toHaveTextContent('12');
@@ -107,14 +107,14 @@ describe('<NavLinks />', () => {
     mockFetch(() => undefined);
     renderWithProviders(<NavLinks role="primary" reviewCount={1} reviewMonths={['2026-07']} />);
 
-    expect(screen.getByRole('link', { name: 'Review (1 line to review)' })).toHaveAttribute('href', '/review');
+    expect(screen.getByRole('link', { name: "Revisão (1 linha para revisar)" })).toHaveAttribute('href', '/review');
   });
 
   it('offers the review badge to the secondary member', () => {
     mockFetch(() => undefined);
     renderWithProviders(<NavLinks role="secondary" reviewPeriod="2026-07" reviewCount={12} />);
 
-    expect(screen.getByRole('link', { name: /Review/ })).toHaveAttribute('href', '/review?period=2026-07');
+    expect(screen.getByRole('link', { name: /Revisão/ })).toHaveAttribute('href', '/review?period=2026-07');
   });
 });
 
@@ -131,8 +131,8 @@ describe('the Review badge in the app shell', () => {
 
     // Five lines in August and two in July; a period filter on the Transactions page is not
     // "the period being looked at", so the link lets the Review page choose (the oldest waiting).
-    const link = await within(await screen.findByRole('navigation', { name: 'Main' })).findByRole('link', {
-      name: 'Review (7 lines to review)',
+    const link = await within(await screen.findByRole('navigation', { name: 'Principal' })).findByRole('link', {
+      name: "Revisão (7 linhas para revisar)",
     });
     expect(link).toHaveAttribute('href', '/review');
     // The shell asks once, and the Transactions page once for its own filters.
@@ -165,16 +165,16 @@ describe('the Review badge in the app shell', () => {
 
     renderWithProviders(<App />, { route: '/review?period=2026-07' });
 
-    const link = await within(await screen.findByRole('navigation', { name: 'Main' })).findByRole('link', {
-      name: 'Review (7 lines to review)',
+    const link = await within(await screen.findByRole('navigation', { name: 'Principal' })).findByRole('link', {
+      name: "Revisão (7 linhas para revisar)",
     });
     expect(link).toHaveAttribute('href', '/review?period=2026-07');
     expect(link).toHaveAttribute('aria-current', 'page');
 
-    await user.click(await screen.findByRole('button', { name: 'Approve Ocado' }));
+    await user.click(await screen.findByRole('button', { name: "Aprovar Ocado" }));
 
     // The page counts again after the approval and hands the result to the badge.
-    expect(await within(mainNav()).findByRole('link', { name: 'Review (6 lines to review)' })).toBeInTheDocument();
+    expect(await within(mainNav()).findByRole('link', { name: "Revisão (6 linhas para revisar)" })).toBeInTheDocument();
     // The shell once, the page once, and the page again after the approval: nothing more.
     expect(periodFetches(calls)).toBe(3);
     await new Promise((resolve) => setTimeout(resolve, 30));
@@ -193,8 +193,8 @@ describe('the Review badge in the app shell', () => {
 
     renderWithProviders(<App />, { route: '/review?period=2026-07' });
 
-    expect(await screen.findByText('Nothing to review. All caught up.')).toBeInTheDocument();
-    expect(within(mainNav()).getByRole('link', { name: 'Review' })).toBeInTheDocument();
+    expect(await screen.findByText('Não há nada para rever.')).toBeInTheDocument();
+    expect(within(mainNav()).getByRole('link', { name: 'Revisão' })).toBeInTheDocument();
   });
 
   it('loads the review badge for the secondary member', async () => {
@@ -206,8 +206,8 @@ describe('the Review badge in the app shell', () => {
 
     renderWithProviders(<App />, { route: '/claim', session: secondarySession });
 
-    expect(await within(await screen.findByRole('navigation', { name: 'Main' })).findByRole('link', { name: 'Log a claim' })).toBeInTheDocument();
-    expect(await screen.findByRole('link', { name: 'Review (7 lines to review)' })).toBeInTheDocument();
+    expect(await within(await screen.findByRole('navigation', { name: 'Principal' })).findByRole('link', { name: 'Registrar despesa' })).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: "Revisão (7 linhas para revisar)" })).toBeInTheDocument();
     expect(periodFetches(calls)).toBe(2);
   });
 });

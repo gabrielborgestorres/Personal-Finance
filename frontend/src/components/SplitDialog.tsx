@@ -162,16 +162,16 @@ export function SplitDialog({ transaction: tx, defaults, onClose, onSaved }: Pro
 
   const status: { tone: string; icon: LucideIcon; text: string } =
     remainder === 0
-      ? { tone: 'text-good-ink', icon: CircleCheck, text: `${formatMoney(0, symbol)} left to allocate` }
+      ? { tone: 'text-good-ink', icon: CircleCheck, text: `${formatMoney(0, symbol)} esquerda para alocar` }
       : remainder > 0
-        ? { tone: 'text-warning-ink', icon: TriangleAlert, text: `${formatMoney(remainder / 100, symbol)} still to allocate` }
-        : { tone: 'text-critical-ink', icon: CircleAlert, text: `${formatMoney(-remainder / 100, symbol)} over the total` };
+        ? { tone: 'text-warning-ink', icon: TriangleAlert, text: `${formatMoney(remainder / 100, symbol)} ainda a atribuir` }
+        : { tone: 'text-critical-ink', icon: CircleAlert, text: `${formatMoney(-remainder / 100, symbol)} sobre o total` };
   const StatusIcon = status.icon;
 
   return (
     <Modal
       size="lg"
-      title={`Split ${merchant}`}
+      title={`Dividir ${merchant}`}
       description={
         <>
           {formatDate(tx.transaction_date)} · Total <MoneyText value={tx.amount} tone className="font-semibold" />
@@ -188,9 +188,9 @@ export function SplitDialog({ transaction: tx, defaults, onClose, onSaved }: Pro
             aria-hidden="true"
           >
             <span />
-            <span className={eyebrow}>Amount</span>
-            <span className={eyebrow}>Category</span>
-            <span className={eyebrow}>Claim type</span>
+            <span className={eyebrow}>Valor</span>
+            <span className={eyebrow}>Categoria</span>
+            <span className={eyebrow}>Tipo de rateio</span>
             <span />
           </div>
           <ul className="space-y-2">
@@ -205,12 +205,12 @@ export function SplitDialog({ transaction: tx, defaults, onClose, onSaved }: Pro
                   key={row.key}
                   className="grid grid-cols-[minmax(0,1fr)_auto] gap-2 rounded-xl border border-hairline p-3 sm:grid-cols-[3.5rem_8.5rem_minmax(0,1fr)_minmax(0,1fr)_2rem] sm:items-start sm:border-0 sm:p-0"
                 >
-                  <span className="self-center text-xs font-medium text-ink-2 sm:pt-2.5 sm:self-start tabular">Part {n}</span>
+                  <span className="self-center text-xs font-medium text-ink-2 sm:pt-2.5 sm:self-start tabular">Parte {n}</span>
                   <button
                     type="button"
                     className={cx(btnIcon, 'justify-self-end sm:order-last')}
-                    aria-label={`Remove part ${n}`}
-                    title="Remove part"
+                    aria-label={`Remover parte ${n}`}
+                    title="Remover parte"
                     disabled={rows.length <= MIN_PARTS || saving}
                     onClick={() => removeRow(row.key)}
                   >
@@ -233,7 +233,7 @@ export function SplitDialog({ transaction: tx, defaults, onClose, onSaved }: Pro
                         className={cx(inputBase, 'pl-7 tabular', invalid && inputInvalid)}
                         placeholder="0.00"
                         value={row.amount}
-                        aria-label={`Amount for part ${n}`}
+                        aria-label={`Montante da parte ${n}`}
                         aria-invalid={invalid ? true : undefined}
                         aria-describedby={invalid ? errorId : undefined}
                         disabled={saving}
@@ -242,25 +242,25 @@ export function SplitDialog({ transaction: tx, defaults, onClose, onSaved }: Pro
                     </div>
                     {invalid && (
                       <p id={errorId} className="mt-1 text-xs text-critical-ink">
-                        Enter an amount above 0, like 12.50
+                        Digite um valor acima de 0, como 12.50
                       </p>
                     )}
                     {canFill && (
                       <button
                         type="button"
                         className={cx(btnGhost, btnSmall, 'mt-1 -ml-1.5 h-7 px-1.5')}
-                        aria-label={`Use remainder for part ${n}`}
+                        aria-label={`Utilização restante para a parte ${n}`}
                         disabled={saving}
                         onClick={() => fillRemainder(row.key, rowPence)}
                       >
-                        Use remainder
+                        Usar o restante
                       </button>
                     )}
                   </div>
                   <div className="col-span-2 min-w-0 sm:col-span-1">
                     <CategoryPicker
                       size="base"
-                      label={`Category for part ${n}`}
+                      label={`Categoria para a parte ${n}`}
                       merchant={merchant}
                       className="w-full"
                       value={row.category}
@@ -272,7 +272,7 @@ export function SplitDialog({ transaction: tx, defaults, onClose, onSaved }: Pro
                     <ClaimTypeControl
                       size="base"
                       labels="always"
-                      label={`Claim type for part ${n}`}
+                      label={`Tipo de pedido para a parte ${n}`}
                       context={claimContext}
                       className="w-full"
                       value={row.claim_type}
@@ -295,10 +295,10 @@ export function SplitDialog({ transaction: tx, defaults, onClose, onSaved }: Pro
               className={cx(btnSecondary, btnSmall)}
               onClick={addRow}
               disabled={rows.length >= MAX_PARTS || saving}
-              title={rows.length >= MAX_PARTS ? `A split can have at most ${MAX_PARTS} parts` : undefined}
+              title={rows.length >= MAX_PARTS ? `Uma divisão pode ter no máximo ${MAX_PARTS} peças` : undefined}
             >
               <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-              Add part
+              Adicionar parte
             </button>
           </div>
 
@@ -307,10 +307,10 @@ export function SplitDialog({ transaction: tx, defaults, onClose, onSaved }: Pro
 
         <footer className={dialogFooter}>
           <button type="button" className={btnSecondary} onClick={onClose} disabled={saving}>
-            Cancel
+            Cancelar
           </button>
           <button type="submit" className={btnPrimary} disabled={!canSave}>
-            {saving ? 'Saving…' : 'Save split'}
+            {saving ? 'Salvando…' : 'Salvar a divisão'}
           </button>
         </footer>
       </form>

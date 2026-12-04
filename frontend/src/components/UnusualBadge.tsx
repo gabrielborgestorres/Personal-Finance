@@ -3,15 +3,15 @@ import type { UnusualOut } from '../api';
 import { useNames } from '../config/ConfigContext';
 import { categoryLabel, claimTypeLabel } from '../lib/format';
 
-/** The tooltip: "Filed this way 1 of 14 times on this card; usually Dining, Personal (not shared)." */
+/** The tooltip: "Filed this way 1 of 14 times on this card; usually Dining, Personal (sem rateio)." */
 export function unusualTitle(unusual: UnusualOut, names: { primary: string; secondary: string }): string {
-  return `Filed this way ${unusual.times} of ${unusual.total} times on this card; usually ${categoryLabel(unusual.usual_category)}, ${claimTypeLabel(unusual.usual_claim_type, names)}.`;
+  return `Arquivado desta forma ${unusual.times} de ${unusual.total} vezes neste cartão; geralmente ${categoryLabel(unusual.usual_category)}, ${claimTypeLabel(unusual.usual_claim_type, names)}.`;
 }
 
 /** Short label for the badge: "Usually Dining · Personal". */
 export function unusualLabel(unusual: UnusualOut, names: { primary: string; secondary: string }): string {
-  const claim = claimTypeLabel(unusual.usual_claim_type, names).replace(' (not shared)', '');
-  return `Usually ${categoryLabel(unusual.usual_category)} · ${claim}`;
+  const claim = claimTypeLabel(unusual.usual_claim_type, names).replace(' (sem rateio)', '');
+  return `Normalmente ${categoryLabel(unusual.usual_category)} · ${claim}`;
 }
 
 /**

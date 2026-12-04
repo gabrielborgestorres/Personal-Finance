@@ -1,3 +1,5 @@
+import { serverMessage } from './lib/serverMessages';
+
 /**
  * Single typed fetch wrapper for the REST contract in docs/API.md.
  *
@@ -966,6 +968,7 @@ export interface AskOut {
   link: string | null;
   value: Money | null;
   count: number;
+  pending_review_count?: number;
   rows: AskRow[];
 }
 
@@ -1265,18 +1268,19 @@ export class ApiError extends Error {
 }
 
 /** Turns a FastAPI-style `detail` (string | object | array) into a sentence. */
-export function describeDetail(detail: unknown): string {
+export function describeDetail(detail: unknown, translate: (message: string) => string = (message) => message): string {
   if (detail == null) return '';
-  if (typeof detail === 'string') return detail;
+  if (typeof detail === 'string') return translate(detail);
   if (Array.isArray(detail)) {
     return detail
       .map((item) => {
-        if (typeof item === 'string') return item;
+        if (typeof item === 'string') return translate(item);
         if (item && typeof item === 'object' && 'msg' in item) {
           const loc = Array.isArray((item as { loc?: unknown[] }).loc)
             ? (item as { loc: unknown[] }).loc.filter((l) => l !== 'body').join('.')
             : '';
-          return loc ? `${loc}: ${String((item as { msg: unknown }).msg)}` : String((item as { msg: unknown }).msg);
+          const message = translate(String((item as { msg: unknown }).msg));
+          return loc ? `${loc}: ${message}` : message;
         }
         return JSON.stringify(item);
       })
@@ -1285,7 +1289,7 @@ export function describeDetail(detail: unknown): string {
   if (typeof detail === 'object') {
     const obj = detail as Record<string, unknown>;
     for (const key of ['message', 'msg', 'error', 'detail']) {
-      if (typeof obj[key] === 'string') return obj[key] as string;
+      if (typeof obj[key] === 'string') return translate(obj[key] as string);
     }
     return JSON.stringify(detail);
   }
@@ -1295,14 +1299,14 @@ export function describeDetail(detail: unknown): string {
 export function errorMessage(err: unknown): string {
   if (err instanceof ApiError) return err.message;
   if (err instanceof Error) return err.message;
-  return 'Something went wrong. Try again, and reload the page if it keeps happening.';
+  return 'Algo deu errado. Tente novamente. Se o problema persistir, recarregue a página.';
 }
 
 export function isApiError(err: unknown, status?: number): err is ApiError {
   return err instanceof ApiError && (status === undefined || err.status === status);
 }
 
-export const PERIOD_CLOSED_MESSAGE = 'This period is closed. It needs reopening from the dashboard before it can change.';
+export const PERIOD_CLOSED_MESSAGE = 'Este mês está fechado. Reabra o período no painel para editar.';
 
 /**
  * Like `errorMessage`, for edits to transactions and claims: the backend
@@ -1314,10 +1318,10 @@ export function editErrorMessage(err: unknown): string {
   return errorMessage(err);
 }
 
-export const FILE_TOO_LARGE_MESSAGE = 'This file is over the 25\u00a0MB limit. Choose a smaller file and try again.';
+export const FILE_TOO_LARGE_MESSAGE = 'O arquivo ultrapassa o limite de 25 MB. Escolha um arquivo menor e tente novamente.';
 
 /** Shown by the settings tabs whose document has `stored: false`. */
-export const CONFIG_DEFAULTS_MESSAGE = 'Nothing saved yet: these are the defaults from config.yaml.';
+export const CONFIG_DEFAULTS_MESSAGE = 'As configurações padrão vêm do arquivo config.yaml.';
 
 // ---------------------------------------------------------------------------
 // Core request
@@ -1349,7 +1353,7 @@ function buildUrl(path: string, query?: Query): string {
 }
 
 async function request<T>(method: string, path: string, options: RequestOptions = {}): Promise<T> {
-  const headers: Record<string, string> = { Accept: 'application/json' };
+  const headers: Record<string, string> = { Accept: 'application/json', 'Accept-Language': 'pt-BR' };
   const session = readSession();
   if (session?.token) headers.Authorization = `Bearer ${session.token}`;
 
@@ -1365,13 +1369,13 @@ async function request<T>(method: string, path: string, options: RequestOptions 
   try {
     response = await fetch(buildUrl(path, options.query), { method, headers, body });
   } catch {
-    throw new ApiError(0, null, 'Could not reach the server. Check your connection and try again.');
+    throw new ApiError(0, null, 'Não foi possível acessar o servidor. Verifique a conexão e tente novamente.');
   }
 
   if (response.status === 401 && !options.allow401) {
     writeSession(null);
     unauthorizedHandler?.();
-    throw new ApiError(401, null, 'Your session has expired. Please sign in again.');
+    throw new ApiError(401, null, 'Sua sessão expirou. Entre novamente.');
   }
 
   if (response.status === 204) return undefined as T;
@@ -1399,10 +1403,10 @@ async function request<T>(method: string, path: string, options: RequestOptions 
         ? (data as { detail: unknown }).detail
         : data;
     const message =
-      describeDetail(detail) ||
+      describeDetail(detail, serverMessage) ||
       (response.status >= 500
-        ? `The server had a problem (${response.status}). Try again in a moment.`
-        : `The request could not be completed (${response.status}). Reload the page and try again.`);
+        ? `O servidor encontrou um problema (${response.status}). Tente novamente em instantes.`
+        : `Não foi possível concluir a solicitação (${response.status}). Recarregue a página e tente novamente.`);
     throw new ApiError(response.status, detail, message);
   }
 
@@ -1418,12 +1422,12 @@ async function requestBlob(path: string): Promise<Blob> {
   try {
     response = await fetch(buildUrl(path), { method: 'GET', headers });
   } catch {
-    throw new ApiError(0, null, 'Could not reach the server. Check your connection and try again.');
+    throw new ApiError(0, null, 'Não foi possível acessar o servidor. Verifique a conexão e tente novamente.');
   }
   if (response.status === 401) {
     writeSession(null);
     unauthorizedHandler?.();
-    throw new ApiError(401, null, 'Your session has expired. Please sign in again.');
+    throw new ApiError(401, null, 'Sua sessão expirou. Entre novamente.');
   }
   if (!response.ok) {
     let detail: unknown;
@@ -1435,7 +1439,7 @@ async function requestBlob(path: string): Promise<Blob> {
     throw new ApiError(
       response.status,
       detail,
-      describeDetail(detail) || `The download could not be completed (${response.status}). Try again.`,
+      describeDetail(detail, serverMessage) || `Não foi possível concluir o download (${response.status}). Tente novamente.`,
     );
   }
   return response.blob();
@@ -1530,6 +1534,8 @@ export const api = {
   saveIncomeSource: (period: string, body: IncomeSourceIn, id?: string) =>
     request<IncomeSource>(id ? 'PUT' : 'POST', `/income/${period}/sources${id ? `/${id}` : ''}`, { body }),
   deleteIncomeSource: (period: string, id: string) => request<void>('DELETE', `/income/${period}/sources/${id}`),
+  confirmExpectedIncome: (period: string, source: string, body: IncomeReceiptIn) =>
+    request<IncomeReceipt>('POST', `/income/${period}/sources/${source}/confirm`, { body }),
   saveIncomeReceipt: (period: string, source: string, body: IncomeReceiptIn, id?: string) =>
     request<IncomeReceipt>(
       id ? 'PUT' : 'POST', `/income/${period}/sources/${source}/receipts${id ? `/${id}` : ''}`, { body },

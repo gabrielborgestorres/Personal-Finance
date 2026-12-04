@@ -1,4 +1,4 @@
-import { isApiError, type HouseholdOut, type HouseholdUpdate, type HouseholdUser, type HouseholdUserUpdate, type Money, type SplitStrategy } from '../api';
+import { describeDetail, isApiError, type HouseholdOut, type HouseholdUpdate, type HouseholdUser, type HouseholdUserUpdate, type Money, type SplitStrategy } from '../api';
 import { formatPercent } from './format';
 import { normaliseAmountInput } from './money';
 
@@ -40,13 +40,13 @@ export const SETTLEMENT_DAY_MAX = 28;
 export const ROUNDING_MIN = 0;
 export const ROUNDING_MAX = 6;
 
-export const BLANK_NAME_MESSAGE = 'Enter a name.';
-export const BAD_AMOUNT_MESSAGE = 'Enter an amount of 0 or more.';
+export const BLANK_NAME_MESSAGE = 'Digite um nome.';
+export const BAD_AMOUNT_MESSAGE = 'Digite uma valor de 0 ou mais.';
 
-export const SETTLEMENT_DAY_MESSAGE = `Enter a day between ${SETTLEMENT_DAY_MIN} and ${SETTLEMENT_DAY_MAX}.`;
-export const ROUNDING_MESSAGE = `Enter a whole number between ${ROUNDING_MIN} and ${ROUNDING_MAX}.`;
-export const CURRENCY_CODE_MESSAGE = 'Use the three-letter code, e.g. GBP.';
-export const CURRENCY_SYMBOL_MESSAGE = 'Use 1 to 3 characters, e.g. £.';
+export const SETTLEMENT_DAY_MESSAGE = `Digite um dia entre ${SETTLEMENT_DAY_MIN} e ${SETTLEMENT_DAY_MAX}.`;
+export const ROUNDING_MESSAGE = `Informe um número inteiro entre ${ROUNDING_MIN} e ${ROUNDING_MAX}.`;
+export const CURRENCY_CODE_MESSAGE = 'Use o código de três letras, por exemplo, GBP.';
+export const CURRENCY_SYMBOL_MESSAGE = 'Use de 1 a 3 caracteres, por exemplo, £.';
 
 /** "100000.00" reads as "100000" in an input; a fractional amount keeps its pence. */
 export function amountForInput(value: Money): string {
@@ -286,5 +286,5 @@ export function fieldForError(err: unknown, sent: HouseholdUpdate = {}): Househo
     }
     return null;
   }
-  return fieldFromMessage(err.message, sent);
+  return fieldFromMessage(describeDetail(err.detail) || err.message, sent);
 }

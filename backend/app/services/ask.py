@@ -91,6 +91,7 @@ class AskResult:
     link: str | None
     value: Decimal | None = None
     count: int = 0
+    pending_review_count: int = 0
     rows: list[dict[str, Any]] = field(default_factory=list)
     """Grouped totals (``{label, amount, count}``) or listed lines (``{date, merchant, amount, category}``)."""
 
@@ -434,6 +435,7 @@ def _settlement(db: Session, config: AppConfig, spec: QuerySpec) -> AskResult:
         query=spec,
         link=f"/?period={period}",
         value=net,
+        pending_review_count=summary.pending_review_count,
     )
 
 

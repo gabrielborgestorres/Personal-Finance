@@ -146,7 +146,7 @@ export function SettlementBanner({ period, periodInfo = null, refreshKey = 0, on
     setNotice(null);
     try {
       await api.deleteSettlementEntry(entry.id);
-      changed(entry.kind === 'payment' ? 'Payment removed.' : 'Adjustment removed.');
+      changed(entry.kind === 'payment' ? 'Pagamento removido.' : 'Ajuste removido.');
     } catch (err) {
       setActionError(errorMessage(err));
     }
@@ -155,22 +155,22 @@ export function SettlementBanner({ period, periodInfo = null, refreshKey = 0, on
   const components = data
     ? [
         {
-          label: `${names.secondary}’s share of shared items ${names.primary} paid`,
+          label: `${names.secondary} parte das rubricas partilhadas ${names.primary} pagas`,
           value: data.secondary_share_of_primary_paid_shared,
           sign: '+',
         },
         {
-          label: `${names.primary}’s share of shared items ${names.secondary} paid`,
+          label: `${names.primary} parte das rubricas partilhadas ${names.secondary} pagas`,
           value: data.primary_share_of_secondary_paid_shared,
           sign: '−',
         },
         {
-          label: `${names.secondary}’s personal items on ${names.primary}’s cards`,
+          label: `${names.secondary} itens pessoais em cartões de ${names.primary}`,
           value: data.secondary_personal_on_primary_paid,
           sign: '+',
         },
         {
-          label: `${names.primary}’s personal items on ${names.secondary}’s cards`,
+          label: `${names.primary} itens pessoais em cartões de ${names.secondary}`,
           value: data.primary_personal_on_secondary_paid,
           sign: '−',
         },
@@ -194,15 +194,16 @@ export function SettlementBanner({ period, periodInfo = null, refreshKey = 0, on
     const effect = entryEffect(entry, ids);
     const what =
       entry.kind === 'payment'
-        ? `${userName(entry.paid_by)} paid ${userName(entry.paid_by === ids.primary ? ids.secondary : ids.primary)}`
-        : 'Adjustment';
+        ? `${userName(entry.paid_by)} pagou a ${userName(entry.paid_by === ids.primary ? ids.secondary : ids.primary)}`
+        : 'Ajuste';
+    const kind = entry.kind === 'payment' ? 'pagamento' : 'ajuste';
     const amountText = formatMoney(Math.abs(toNumber(entry.amount)), symbol);
     return (
       <li key={entry.id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-2">
         <div className="min-w-0 flex-1 basis-48">
           <p className="flex flex-wrap items-center gap-2 text-sm text-ink">
             <span className="whitespace-nowrap text-xs text-ink-3">{formatDate(entry.entry_date)}</span>
-            <span className={chipSoft}>Recorded by hand</span>
+            <span className={chipSoft}>Salvo à mão</span>
             <span>{what}</span>
           </p>
           {entry.note && <p className="mt-0.5 text-xs text-ink-3">{entry.note}</p>}
@@ -214,11 +215,11 @@ export function SettlementBanner({ period, periodInfo = null, refreshKey = 0, on
               iconOnly
               icon={Trash2}
               tone="danger"
-              ariaLabel={`Delete the ${entry.kind} of ${amountText} on ${formatDate(entry.entry_date)}`}
-              confirmLabel={`Delete this ${entry.kind}?`}
+              ariaLabel={`Excluir o ${kind} de ${amountText} em ${formatDate(entry.entry_date)}`}
+              confirmLabel={`Excluir este ${kind}?`}
               onConfirm={() => removeEntry(entry)}
             >
-              Delete
+              Excluir
             </ConfirmButton>
           )}
         </span>
@@ -232,12 +233,12 @@ export function SettlementBanner({ period, periodInfo = null, refreshKey = 0, on
   const progress = periodInfo && periodInfo.transaction_count > 0 ? reviewProgress(periodInfo) : null;
 
   const headlineLabel = history
-    ? `At the end of ${month}, before the balance was set`
-    : `Outstanding at end of ${month}`;
+    ? `No final de ${month}, antes de o saldo ser fixado`
+    : `No final de ${month}`;
 
   return (
     <section
-      aria-label="Settlement"
+      aria-label="Acerto"
       className={cx(cardBase, 'overflow-hidden p-0 transition-opacity sm:p-0', settlement.loading && data && 'opacity-90')}
     >
       <div
@@ -249,19 +250,19 @@ export function SettlementBanner({ period, periodInfo = null, refreshKey = 0, on
         {/* On a phone the actions sit under the figure, full width; from `sm` they sit to the right of it. */}
         <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between sm:gap-4" data-testid="settlement-top">
           <div className="min-w-0 flex-1">
-            <h2 className={eyebrow}>Settlement · {month}</h2>
+            <h2 className={eyebrow}>Acerto · {month}</h2>
             {settlement.error && (
               <ErrorMessage className="mt-3" message={settlement.error.message} onRetry={settlement.reload} />
             )}
             {!data && !settlement.error && (
               <div className="mt-4 flex min-h-[5rem] items-center">
-                <LoadingState inline label="Calculating settlement" />
+                <LoadingState inline label="Cálculo da acerto" />
               </div>
             )}
             {data && !balance && (
               <p className="mt-3 text-sm text-ink-2">
-                Enter or confirm actual income for the months with an incomplete proportional split.{' '}
-                <Link to={`/income?period=${period}`} className={linkBase}>Open Income</Link>
+                Introduzir ou confirmar recebimentos reais para os meses com uma divisão proporcional incompleta.{' '}
+                <Link to={`/income?period=${period}`} className={linkBase}>Abrir Renda</Link>
               </p>
             )}
             {data && balance && (
@@ -280,7 +281,7 @@ export function SettlementBanner({ period, periodInfo = null, refreshKey = 0, on
                     className="min-w-0 flex-1 text-balance text-xl font-semibold leading-tight tracking-tight text-ink sm:text-4xl"
                     data-testid="settlement-headline"
                   >
-                    {noFigure ? 'Nothing approved yet' : balanceHeadline(balance.balance_out, names, symbol)}
+                    {noFigure ? 'Nada aprovado ainda' : balanceHeadline(balance.balance_out, names, symbol)}
                   </p>
                 </div>
                 {!noFigure && (
@@ -291,11 +292,11 @@ export function SettlementBanner({ period, periodInfo = null, refreshKey = 0, on
                 {awaiting && (
                   <p className="mt-3 text-sm text-ink-2" data-testid="settlement-awaiting">
                     {noFigure
-                      ? 'There is no figure until something is approved. '
-                      : `Nothing from ${month} is approved yet. `}
-                    {plural(data.pending_review_count, 'line is', 'lines are')} waiting for review.{' '}
+                      ? 'Não há valor até que algo seja aprovado. '
+                      : `Nada de ${month} ainda está aprovado.`}
+                    {plural(data.pending_review_count, 'linha é', 'linhas são')} à espera de revisão.{' '}
                     <Link to={reviewPath(period)} className={linkBase}>
-                      Review the queue
+                      Rever a fila
                     </Link>
                   </p>
                 )}
@@ -304,33 +305,33 @@ export function SettlementBanner({ period, periodInfo = null, refreshKey = 0, on
                   {checkpoint && (
                     <li className={cx(chip, 'whitespace-nowrap')}>
                       <Landmark className="h-3.5 w-3.5 text-ink-3" aria-hidden="true" />
-                      Balance set on {formatDate(checkpoint.entry_date)}
+                      Saldo estabelecido em {formatDate(checkpoint.entry_date)}
                     </li>
                   )}
                   {data.settlement_due_date && (
                     <li className={cx(chip, 'whitespace-nowrap')}>
                       <Calendar className="h-3.5 w-3.5 text-ink-3" aria-hidden="true" />
-                      Settle by {formatDate(data.settlement_due_date)}
+                      Resolver com {formatDate(data.settlement_due_date)}
                     </li>
                   )}
                   {data.primary_ratio != null && data.secondary_ratio != null && <li className={chipFluid}>
                     <Scale className="h-3.5 w-3.5 shrink-0 text-ink-3" aria-hidden="true" />
                     <span>
                       <span className="whitespace-nowrap">
-                        Split {formatPercent(ratioToPercent(data.primary_ratio))} {names.primary} /
+                        Dividir {formatPercent(ratioToPercent(data.primary_ratio))} {names.primary} /
                       </span>{' '}
                       <span className="whitespace-nowrap">
                         {formatPercent(ratioToPercent(data.secondary_ratio))} {names.secondary}
                       </span>
                     </span>
                   </li>}
-                  {data.allocation_status === 'provisional' && <li className={chip}>Provisional split</li>}
+                  {data.allocation_status === 'provisional' && <li className={chip}>Separação provisória</li>}
                   <li className={cx(chip, 'whitespace-nowrap')} data-testid="settlement-claims">
                     <Receipt className="h-3.5 w-3.5 text-ink-3" aria-hidden="true" />
                     {claimCount === 0
-                      ? 'No partner claims'
-                      : `${plural(claimCount, 'partner claim')} · ${formatMoney(claimsTotal, symbol)}${
-                          data.unsettled_claim_count > 0 ? `, ${data.unsettled_claim_count} unsettled` : ''
+                      ? 'Nenhum pedido de parceiro'
+                      : `${plural(claimCount, 'lançamento do parceiro', 'lançamentos do parceiro')} · ${formatMoney(claimsTotal, symbol)}${
+                          data.unsettled_claim_count > 0 ? `, ${data.unsettled_claim_count} por liquidar` : ''
                         }`}
                   </li>
                   {progress && (
@@ -338,10 +339,10 @@ export function SettlementBanner({ period, periodInfo = null, refreshKey = 0, on
                       <ListChecks className="h-3.5 w-3.5 text-ink-3" aria-hidden="true" />
                       {progress.pending > 0 ? (
                         <Link to={reviewPath(period)} className={cx('rounded', linkBase, 'font-medium')}>
-                          {progress.percent}% approved · {progress.pending} to review
+                          {progress.percent}% aprovado · {progress.pending} reanalisar
                         </Link>
                       ) : (
-                        `${progress.percent}% approved`
+                        `${progress.percent}% aprovados`
                       )}
                       {(periodInfo?.unusual_count ?? 0) > 0 && (
                         <>
@@ -349,9 +350,9 @@ export function SettlementBanner({ period, periodInfo = null, refreshKey = 0, on
                           <Link
                             to={`/transactions?period=${encodeURIComponent(period)}&unusual=true`}
                             className={cx('rounded', linkBase, 'font-medium')}
-                            title="Filed unlike that merchant usually is on the same card"
+                            title="Arquivado ao contrário daquele estabelecimento geralmente está no mesmo cartão"
                           >
-                            {plural(periodInfo?.unusual_count ?? 0, 'line looks', 'lines look')} unusual
+                            {plural(periodInfo?.unusual_count ?? 0, 'linha fora do padrão', 'linhas fora do padrão')}
                           </Link>
                         </>
                       )}
@@ -372,7 +373,7 @@ export function SettlementBanner({ period, periodInfo = null, refreshKey = 0, on
                     onClick={() => setDialog({ kind: 'payment' })}
                   >
                     <HandCoins className="h-4 w-4" aria-hidden="true" />
-                    Record a payment
+                    Registrar pagamento
                   </button>
                   <button
                     type="button"
@@ -380,7 +381,7 @@ export function SettlementBanner({ period, periodInfo = null, refreshKey = 0, on
                     onClick={() => setDialog({ kind: 'balance', initialAmount: null })}
                   >
                     <Landmark className="h-4 w-4" aria-hidden="true" />
-                    Set the balance
+                    Definir saldo
                   </button>
                 </>
               )}
@@ -393,15 +394,14 @@ export function SettlementBanner({ period, periodInfo = null, refreshKey = 0, on
         <div className="space-y-4 px-5 py-5 sm:px-6">
           {data.pending_review_count > 0 && !noFigure && (
             <Notice tone="warning" role="status">
-              {plural(data.pending_review_count, 'transaction is', 'transactions are')} still pending review, so this
-              figure may change.
+              {plural(data.pending_review_count, 'transação', 'transações')} para revisar. O valor ainda pode mudar.
             </Notice>
           )}
           {history && (
             <Notice tone="neutral">
               {balance?.later_checkpoint_period
-                ? `The balance was set in ${periodLabel(balance.later_checkpoint_period)}, so ${month} is history, not carried forward.`
-                : `Before the balance was set in a later month: ${month} is history, not carried forward.`}
+                ? `O saldo foi estabelecido em ${periodLabel(balance.later_checkpoint_period)}, então ${month} é história, não levada adiante.`
+                : `Antes que o saldo fosse estabelecido em um mês posterior: ${month} é história, não levado adiante.`}
             </Notice>
           )}
           {drift && checkpoint && (
@@ -414,7 +414,7 @@ export function SettlementBanner({ period, periodInfo = null, refreshKey = 0, on
                     className={cx(btnSecondary, btnSmall)}
                     onClick={() => setDialog({ kind: 'balance', initialAmount: suggestedCheckpointAmount(checkpoint) })}
                   >
-                    Set it again
+                    Defina de novo.
                   </button>
                 )
               }
@@ -457,29 +457,29 @@ export function SettlementBanner({ period, periodInfo = null, refreshKey = 0, on
               ) : (
                 <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
               )}
-              {showWorking ? 'Hide the working' : 'Show the working'}
+              {showWorking ? 'Esconder o trabalho' : 'Mostrar o trabalho'}
             </button>
           )}
           {!noFigure && showWorking && (
             <div id="settlement-working" className="animate-rise">
-              <h3 className={eyebrow}>The working</h3>
+              <h3 className={eyebrow}>O trabalho</h3>
               <ol className="mt-3 divide-y divide-hairline" data-testid="settlement-working">
                 <WorkingRow
-                  label="Carried in"
+                  label="Transportado para dentro"
                   sub={
                     checkpoint
-                      ? 'Not used: the balance set for this month replaces it'
+                      ? 'Não utilizado: o saldo definido para este mês substitui-o'
                       : balance.anchored_on
-                        ? `From the balance set on ${formatDate(balance.anchored_on.entry_date)}`
+                        ? `Do saldo fixado em ${formatDate(balance.anchored_on.entry_date)}`
                         : balance.from_period && balance.from_period !== period
-                          ? `From ${periodLabel(balance.from_period)}`
-                          : 'Nothing earlier on record'
+                          ? `De ${periodLabel(balance.from_period)}`
+                          : 'Nada gravado anteriormente.'
                   }
                   figure={owedByPhrase(balance.carried_in, names, symbol)}
                 />
                 <WorkingRow
-                  label="This month"
-                  sub={`What ${month}’s approved lines and claims add to what ${names.secondary} owes`}
+                  label="Este mês"
+                  sub={`O que as linhas e lançamentos aprovadas de ${month} acrescentam ao que ${names.secondary} deve`}
                   figure={<MoneyText value={balance.net} signed />}
                 >
                   <dl className="grid gap-3 sm:grid-cols-2">
@@ -519,7 +519,7 @@ export function SettlementBanner({ period, periodInfo = null, refreshKey = 0, on
                     ) : (
                       <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
                     )}
-                    {expanded ? 'Hide' : 'Show'} {plural(data.lines.length, 'line')}
+                    {expanded ? 'Ocultar' : 'Mostrar'} {plural(data.lines.length, 'linha', 'linhas')}
                   </button>
                   {expanded && (
                     <div id="settlement-lines" className="mt-2 animate-rise">
@@ -528,13 +528,13 @@ export function SettlementBanner({ period, periodInfo = null, refreshKey = 0, on
                   )}
                 </WorkingRow>
                 <WorkingRow
-                  label="Payments"
+                  label="Pagamentos"
                   sub={
                     ledgerPayments.length + manualPayments.length === 0
-                      ? `No payments in ${month}`
+                      ? `Sem pagamentos em ${month}`
                       : checkpoint
-                        ? 'Listed for reference: the balance set for this month already takes them into account'
-                        : 'Settlement transfers in the ledger and payments recorded by hand'
+                        ? 'Lista de referência: o saldo fixado para este mês já os tem em conta'
+                        : 'Transferências de acerto no livro contabilístico e pagamentos registrados à mão'
                   }
                   figure={<MoneyText value={-paid} signed />}
                   testId="settlement-payments"
@@ -561,11 +561,11 @@ export function SettlementBanner({ period, periodInfo = null, refreshKey = 0, on
                 </WorkingRow>
                 {(adjustments.length > 0 || settlementDirection(balance.adjustments) !== 'settled') && (
                   <WorkingRow
-                    label="Adjustments"
+                    label="Ajustes"
                     sub={
                       checkpoint
-                        ? 'Listed for reference: the balance set for this month replaces them'
-                        : 'Corrections agreed between you'
+                        ? 'Listado para referência: o saldo definido para este mês substitui-os'
+                        : 'Correções acordadas entre vocês'
                     }
                     figure={<MoneyText value={balance.adjustments} signed />}
                     testId="settlement-adjustments"
@@ -578,20 +578,19 @@ export function SettlementBanner({ period, periodInfo = null, refreshKey = 0, on
                   </WorkingRow>
                 )}
                 <WorkingRow
-                  label="Outstanding"
+                  label="Notável"
                   strong
                   sub={
                     checkpoint
-                      ? `Balance set on ${formatDate(checkpoint.entry_date)}: ${owedByPhrase(checkpoint.amount, names, symbol)}${checkpoint.note ? ` (${checkpoint.note})` : ''}. It replaces the sum above.`
-                      : 'Carried in, plus this month, less payments, plus adjustments'
+                      ? `Saldo definido em ${formatDate(checkpoint.entry_date)}. ${owedByPhrase(checkpoint.amount, names, symbol)}${checkpoint.note ? ` (${checkpoint.note})` : ''}.`
+                      : 'Transportado, mais este mês, menos pagamentos, mais ajustes'
                   }
                   figure={owedByPhrase(balance.balance_out, names, symbol)}
                   testId="settlement-outstanding"
                 />
               </ol>
               <p className="mt-3 text-xs text-ink-3">
-                Signed figures are the change to what {names.secondary} owes {names.primary}: positive adds to it,
-                negative takes it off.
+                Números assinados são a mudança para o que {names.secondary} deve {names.primary}: positivo adiciona a ele, negativo tira-lo.
               </p>
             </div>
           )}
@@ -603,12 +602,12 @@ export function SettlementBanner({ period, periodInfo = null, refreshKey = 0, on
             >
               <Lock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>
-                Recorded at close: {balanceHeadline(recordedAtClose, names, symbol)}
+                Salvo no encerramento: {balanceHeadline(recordedAtClose, names, symbol)}
                 {data.snapshot.snapshot_at ? ` (${formatDate(data.snapshot.snapshot_at)})` : ''}
               </span>
               {snapshotDrifted && (
                 <span className="text-warning-ink" role="note">
-                  · The live figure differs from what was recorded when the period was closed.
+                  · A figura viva difere do que foi registrado quando o período foi fechado.
                 </span>
               )}
             </p>
@@ -625,7 +624,7 @@ export function SettlementBanner({ period, periodInfo = null, refreshKey = 0, on
           onSaved={(entry) => {
             setDialog(null);
             changed(
-              `Payment recorded: ${userName(entry.paid_by)} paid ${formatMoney(Math.abs(toNumber(entry.amount)), symbol)} on ${formatDate(entry.entry_date)}.`,
+              `Pagamento registrado: ${userName(entry.paid_by)} pago ${formatMoney(Math.abs(toNumber(entry.amount)), symbol)} em ${formatDate(entry.entry_date)}.`,
             );
           }}
         />

@@ -38,7 +38,7 @@ describe('<CategoryBreakdown />', () => {
 
     const items = screen.getAllByRole('listitem').map((li) => li.textContent);
     expect(items).toEqual(['🛒Groceries82%£650.00', '💡Bills216%£130.00', 'Uncategorised1%£10.00']);
-    const bills = screen.getByRole('button', { name: /Bills/ });
+    const bills = screen.getByRole('button', { name: /Contas/ });
     expect(bills).toHaveAttribute('aria-expanded', 'false');
     await user.click(bills);
     const sub = within(bills.closest('li') as HTMLElement).getAllByRole('listitem').map((li) => li.textContent);
@@ -78,7 +78,7 @@ describe('<CategoryBreakdown />', () => {
     const withRefunds = metrics({ macro: { ...metrics().macro, refunds: '83.00' } });
     renderWithProviders(<CategoryBreakdown breakdown={selectViewFigures(withRefunds, 'macro').breakdown} />);
 
-    expect(screen.getByTestId('refunds-note')).toHaveTextContent('Refunds received this month: £83.00');
+    expect(screen.getByTestId('refunds-note')).toHaveTextContent("Refunds received this month: £ 83,00");
   });
 
   it('says nothing about refunds on the Primary share view, which has none to report', () => {
@@ -100,12 +100,12 @@ describe('<CategoryBreakdown />', () => {
     };
     renderWithProviders(<CategoryBreakdown breakdown={breakdown} />);
 
-    const list = screen.getByRole('list', { name: 'By account' });
+    const list = screen.getByRole('list', { name: 'Por conta' });
     const items = within(list).getAllByRole('listitem');
     expect(items).toHaveLength(1);
     expect(items[0]).toHaveTextContent('HSBC Premier ··4471');
-    expect(items[0]).toHaveTextContent('In £517.27 · Out £617.27');
-    expect(within(items[0]).getByText('-£100.00')).toHaveClass('text-critical-ink');
+    expect(items[0]).toHaveTextContent("In £ 517,27 · Out £ 617,27");
+    expect(within(items[0]).getByText("-£ 100,00")).toHaveClass('text-critical-ink');
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
   });
 });

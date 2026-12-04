@@ -139,9 +139,27 @@ def remove_source(key: str, source_id: UUID, db: Session = Depends(get_db)) -> R
 def add_receipt(
     key: str, source_id: UUID, body: IncomeReceiptIn, db: Session = Depends(get_db)
 ) -> IncomeReceipt:
+    return _record_receipt(key, source_id, body, db)
+
+
+@router.post(
+    "/{key}/sources/{source_id}/confirm", response_model=IncomeReceiptOut, status_code=status.HTTP_201_CREATED
+)
+def confirm_source(
+    key: str, source_id: UUID, body: IncomeReceiptIn, db: Session = Depends(get_db)
+) -> IncomeReceipt:
+    return _record_receipt(key, source_id, body, db, first=True)
+
+
+def _record_receipt(
+    key: str, source_id: UUID, body: IncomeReceiptIn, db: Session, *, first: bool = False
+) -> IncomeReceipt:
+    # The month lock serializes receipt writes from both members and period closing.
     period = _open_month(db, key)
     source = _source(db, key, source_id)
     _validate_receipt(key, body)
+    if first and source.receipts:
+        raise HTTPException(409, "Este recebimento já foi confirmado. Atualize a lista para editar o valor recebido.")
     receipt = IncomeReceipt(source_id=source.id, **body.model_dump())
     db.add(receipt)
     period.income_confirmed = False

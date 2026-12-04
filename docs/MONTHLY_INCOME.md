@@ -1,39 +1,45 @@
-# Monthly income
+# Renda mensal
 
-Open **Income**, choose a month and household member, and add a source such as
-salary or freelance work. An expected amount is optional. Choose **Add receipt**
-on the source to record an actual payment and its date. A source can have several
-receipts. Record a zero receipt when a household member received zero. An empty
-actual amount means that nothing has been entered yet.
+Abra **Renda**, escolha o mês e clique em **Adicionar renda prevista**. Informe
+a pessoa, a descrição e o valor esperado. Cada lançamento aparece separadamente
+na lista.
 
-Income is tracked independently of bank statements. A source's pending amount is
-its expected amount less its receipts, floored at zero. A payment belongs to its
-receipt month. The record at close shows the forecast and any shortfall at that
-time. The next month starts with its own sources and receipts.
+- **Confirmar** registra o valor previsto como recebido. No mês atual, usa a
+  data de hoje. Se o mês for anterior e estiver aberto, informe a data do
+  recebimento.
+- **Editar valor e confirmar** permite informar quanto entrou e quando. O valor
+  previsto continua visível para comparação.
+- **Excluir** remove a previsão selecionada depois de uma confirmação.
 
-In **Settings → Household**, choose **50/50** or **In proportion to income**.
-The proportional share is each member's monthly actual income divided by the
-combined monthly actual income. The primary share is rounded and the secondary
-share receives the remainder. Explicit equal shares and personal expenses retain
-their original rules. A zero/positive pair requires confirmation for a 0/100 split.
-If the income basis is missing or both actual totals are zero, the Income page
-shows what is needed. An equal settlement can close without an income basis.
+Depois do primeiro recebimento, você pode corrigir o valor ou registrar outras
+parcelas no mesmo lançamento. Para indicar que uma pessoa teve renda zero,
+registre um recebimento de zero. Um valor recebido em branco indica que ainda
+não há registro.
 
-Use **Confirm actual income** before closing a proportional settlement. An open
-month's split can change with its receipts. A receipt change can invalidate its
-confirmation. Closing records the month and its allocation. Reopening allows
-corrections and keeps the prior snapshot until the next close. A later month's
-income cannot change an earlier closed month's result.
+A renda manual é independente dos extratos bancários. O valor que falta receber
+é a previsão menos os recebimentos daquele lançamento, com mínimo zero. A data
+de recebimento precisa pertencer ao mês registrado. O fechamento guarda a previsão
+e a diferença pendente. Cada mês tem seus próprios lançamentos.
 
-The dashboard shows actual income minus attributed expenses for each member and
-the household. Debt and settlement payments remain in the settlement view. A
-settlement payment affects debt without posting another expense or another
-income receipt. Both household members can view and manage the whole app.
+Em **Configurações → Casa**, escolha **50/50** ou o rateio proporcional à renda.
+No proporcional, a parcela de cada pessoa é sua renda mensal recebida dividida
+pelo total recebido pelas duas pessoas. A primeira parcela é arredondada e a
+segunda recebe a diferença. As despesas marcadas explicitamente como pessoais
+ou divididas igualmente seguem as suas regras originais.
 
-Existing closed settlement snapshots keep their recorded debt. Historical income
-and ratios may be unavailable for months closed before the migration. The
-transaction-only reset retains manual income and forecasts. A full reset clears
-them along with the rest of the database.
+Use **Validar rateio do mês** antes de fechar um mês com despesas
+proporcionais. O rateio de 0/100 também requer validação. Alterar recebimentos
+pode exigir uma nova validação. O fechamento guarda o resultado e o rateio do
+mês. Reabrir permite corrigir os lançamentos e mantém o registro anterior até
+o próximo fechamento.
 
-See the [API contract](API.md#monthly-income) for the endpoints and the
-[Windows deployment guide](WINDOWS_DEPLOYMENT.md) for validation and rollback.
+O painel apresenta a renda recebida menos as despesas atribuídas a cada pessoa
+e à casa. Pagamentos de acerto reduzem o saldo a acertar. Ambas as pessoas podem
+ver e gerenciar todos os lançamentos.
+
+Fechamentos feitos antes da implementação preservam os valores gravados para o
+acerto. A limpeza só de transações preserva a renda manual. A limpeza completa
+remove também as previsões e os recebimentos.
+
+Consulte o [contrato da API](API.md#monthly-income) e o
+[guia de implantação no Windows](WINDOWS_DEPLOYMENT.md).

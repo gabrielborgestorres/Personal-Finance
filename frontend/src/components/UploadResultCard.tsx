@@ -1,3 +1,4 @@
+import { serverMessage } from '../lib/serverMessages';
 import { ArrowRight, CircleCheck } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import type { UploadResult } from '../api';
@@ -17,11 +18,11 @@ interface Props {
 export function UploadResultCard({ result }: Props) {
   const config = useConfig();
   const stats = [
-    { label: 'Inserted', value: result.inserted },
-    { label: 'Skipped duplicates', value: result.skipped_duplicates },
-    { label: 'Pending review', value: result.pending_review },
-    { label: 'Auto-approved', value: result.auto_approved },
-    { label: 'Transfers matched', value: result.transfers_matched },
+    { label: 'Inserído', value: result.inserted },
+    { label: 'Duplicações ignoradas', value: result.skipped_duplicates },
+    { label: 'Aguardando revisão', value: result.pending_review },
+    { label: 'Aprovada automaticamente', value: result.auto_approved },
+    { label: 'Transferências correspondentes', value: result.transfers_matched },
   ];
   const known = result.auto_approved_known ?? 0;
   return (
@@ -29,12 +30,12 @@ export function UploadResultCard({ result }: Props) {
       <div className="flex items-start gap-3">
         <CircleCheck className="mt-0.5 h-5 w-5 shrink-0 text-good-ink" aria-hidden="true" />
         <div className="min-w-0">
-          <p className="text-base font-semibold text-ink">Statement imported</p>
+          <p className="text-base font-semibold text-ink">Declaração importada</p>
           <p className="mt-0.5 text-sm text-ink-2">
-            Into {accountLabel(config.accounts, result.account_id)} for{' '}
+            Em {accountLabel(config.accounts, result.account_id)} em vez de{' '}
             {periodRangeLabel(result.period_from, result.period_to, result.period_key)}{' '}
             <span className="text-ink-3">
-              · parser <span translate="no">{result.parser}</span>
+              · analisador <span translate="no">{result.parser}</span>
             </span>
           </p>
         </div>
@@ -47,16 +48,16 @@ export function UploadResultCard({ result }: Props) {
       {known > 0 && <p className="mt-3 text-sm text-ink-2">{knownMerchantsSentence(known, true)}.</p>}
       {result.warnings.length > 0 && (
         <Notice tone="warning" className="mt-3">
-          <ul className="list-inside list-disc space-y-0.5" aria-label="Warnings">
+          <ul className="list-inside list-disc space-y-0.5" aria-label="Avisos">
             {result.warnings.map((w, i) => (
-              <li key={i}>{w}</li>
+              <li key={i}>{serverMessage(w)}</li>
             ))}
           </ul>
         </Notice>
       )}
       {result.pending_review > 0 && (
         <Link to={reviewPath(result.period_key)} className={cx(btnSecondary, btnSmall, 'mt-4')}>
-          Review the {result.pending_review} pending
+          Reexame da {result.pending_review} pendente
           <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
         </Link>
       )}

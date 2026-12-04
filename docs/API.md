@@ -211,6 +211,7 @@ and works independently of the statement ledger.
 | GET | `/api/income/history?start=YYYY-MM&end=YYYY-MM` | Month summaries newest first for the inclusive optional range, with source detail omitted. |
 | POST | `/api/income/{month}/sources` | `{user_id, name, expected?, notes?}` → **201** with source and ID. |
 | PUT, DELETE | `/api/income/{month}/sources/{id}` | Replace source fields or delete the source and its receipts. Delete returns **204**. |
+| POST | `/api/income/{month}/sources/{id}/confirm` | `{received_on, amount}` → **201** with the first receipt. The forecast is preserved. Returns **409** if a receipt already exists. |
 | POST | `/api/income/{month}/sources/{id}/receipts` | `{received_on, amount}` → **201** with receipt and ID. |
 | PUT, DELETE | `/api/income/{month}/sources/{id}/receipts/{receipt_id}` | Replace receipt fields or delete the receipt. Delete returns **204**. |
 | POST | `/api/income/{month}/confirm` | Confirm the current actual-income basis and return its allocation. |

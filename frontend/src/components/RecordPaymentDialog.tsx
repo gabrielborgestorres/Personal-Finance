@@ -67,9 +67,9 @@ export function RecordPaymentDialog({ period, balanceOut, ledgerPayments, onClos
     const next: Problems = {};
     const problem = amountProblem(amount);
     if (problem) next.amount = problem;
-    if (!date) next.date = 'Choose a date.';
+    if (!date) next.date = 'Escolha uma data.';
     else if (date < range.min || date > range.max)
-      next.date = `Choose a date between ${formatDate(range.min)} and ${formatDate(range.max)}.`;
+      next.date = `Escolha uma data entre ${formatDate(range.min)} e ${formatDate(range.max)}.`;
     return next;
   }
 
@@ -100,20 +100,20 @@ export function RecordPaymentDialog({ period, balanceOut, ledgerPayments, onClos
 
   const dateHelp =
     date && date.slice(0, 7) !== period
-      ? `Counts towards ${periodLabel(date.slice(0, 7))}, the month of the date.`
-      : `Between ${formatDate(range.min)} and ${formatDate(range.max)}.`;
+      ? `Conta para ${periodLabel(date.slice(0, 7))}, o mês da data.`
+      : `Entre ${formatDate(range.min)} e ${formatDate(range.max)}.`;
 
   return (
     <Modal
-      title="Record a payment"
-      description="Money paid outside the ledger, in either direction. It comes off the outstanding balance and settles the month’s claims."
+      title="Registrar pagamento"
+      description="O dinheiro pago fora do livro de contabilidade, em qualquer direção. Sai do saldo pendente e resolve as lançamentos do mês."
       onClose={onClose}
       busy={saving}
     >
       <form onSubmit={submit} noValidate className="flex min-h-0 flex-1 flex-col">
         <div className={cx(dialogBody, 'space-y-5')}>
           <fieldset className="space-y-3">
-            <legend className="text-sm font-medium text-ink-2">Who paid</legend>
+            <legend className="text-sm font-medium text-ink-2">Quem pagou</legend>
             {(['secondary', 'primary'] as const).map((who) => (
               <RadioOption<Payer>
                 key={who}
@@ -122,11 +122,11 @@ export function RecordPaymentDialog({ period, balanceOut, ledgerPayments, onClos
                 value={who}
                 checked={payer === who}
                 disabled={saving}
-                label={`${names[who]} paid ${names[who === 'primary' ? 'secondary' : 'primary']}`}
+                label={`${names[who]} pagos ${names[who === 'primary' ? 'secondary' : 'primary']}`}
                 hint={
                   who === 'secondary'
-                    ? `Reduces what ${names.secondary} owes, or adds to what ${names.primary} owes.`
-                    : `Reduces what ${names.primary} owes, or adds to what ${names.secondary} owes.`
+                    ? `Reduz o que ${names.secondary} deve, ou acrescenta ao que ${names.primary} deve.`
+                    : `Reduz o que ${names.primary} deve, ou acrescenta ao que ${names.secondary} deve.`
                 }
                 onChange={setPayer}
               />
@@ -135,9 +135,9 @@ export function RecordPaymentDialog({ period, balanceOut, ledgerPayments, onClos
 
           <Field
             id={f('amount')}
-            label="Amount"
+            label="Valor"
             problem={problems.amount}
-            help={`Paid by ${names[payer]} to ${names[receiver]}.`}
+            help={`Pago por ${names[payer]} a ${names[receiver]}.`}
             aside={
               fullAmount !== null && fullAmount > 0 ? (
                 <button
@@ -149,7 +149,7 @@ export function RecordPaymentDialog({ period, balanceOut, ledgerPayments, onClos
                     setProblems((prev) => ({ ...prev, amount: undefined }));
                   }}
                 >
-                  The full {formatMoney(fullAmount, symbol)}
+                  A totalidade {formatMoney(fullAmount, symbol)}
                 </button>
               ) : undefined
             }
@@ -172,7 +172,7 @@ export function RecordPaymentDialog({ period, balanceOut, ledgerPayments, onClos
             />
           </Field>
 
-          <Field id={f('date')} label="Date" problem={problems.date} help={dateHelp}>
+          <Field id={f('date')} label="Data" problem={problems.date} help={dateHelp}>
             <input
               ref={dateRef}
               id={f('date')}
@@ -191,7 +191,7 @@ export function RecordPaymentDialog({ period, balanceOut, ledgerPayments, onClos
             />
           </Field>
 
-          <Field id={f('note')} label="Note (optional)">
+          <Field id={f('note')} label="Nota (opcional)">
             <input
               id={f('note')}
               type="text"
@@ -206,9 +206,8 @@ export function RecordPaymentDialog({ period, balanceOut, ledgerPayments, onClos
           <div aria-live="polite">
             {duplicate && (
               <Notice tone="warning" role="note">
-                The ledger already has an approved settlement payment of {formatMoney(Math.abs(toNumber(duplicate.effect)), symbol)} on{' '}
-                {formatDate(duplicate.date)} ({accountLabel(config.accounts, duplicate.account_id)}). If this is the same payment,
-                recording it here would count it twice.
+                O livro de registros já tem um pagamento de acerto aprovado de {formatMoney(Math.abs(toNumber(duplicate.effect)), symbol)} on{' '}
+                {formatDate(duplicate.date)} ({accountLabel(config.accounts, duplicate.account_id)}). Se este é o mesmo pagamento, gravá-lo aqui contaria duas vezes.
               </Notice>
             )}
           </div>
@@ -216,11 +215,11 @@ export function RecordPaymentDialog({ period, balanceOut, ledgerPayments, onClos
         </div>
         <div className={dialogFooter}>
           <button type="button" className={btnSecondary} disabled={saving} onClick={onClose}>
-            Cancel
+            Cancelar
           </button>
           <button type="submit" className={btnPrimary} disabled={saving}>
             {saving && <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" />}
-            Record payment
+            Pagamento de registro
           </button>
         </div>
       </form>

@@ -353,6 +353,45 @@ def deterministic_summary(
     return f"{head}; {len(anomalies)} recurring {noun} deviated: {details}."
 
 
+def _summary_pt_br(
+    config: AppConfig,
+    period_key: str,
+    comparison: list[CategoryComparisonOut],
+    anomalies: list[AnomalyOut],
+) -> str:
+    months = (
+        "janeiro", "fevereiro", "março", "abril", "maio", "junho",
+        "julho", "agosto", "setembro", "outubro", "novembro", "dezembro",
+    )
+    year, month = period_key.split("-")
+    label = f"{months[int(month) - 1]} de {year}"
+    if not comparison and not anomalies:
+        return f"Não há despesas aprovadas para auditar em {label}."
+
+    def money(value: Decimal) -> str:
+        number = f"{_q2(value):,.2f}".translate(str.maketrans(",.", ".,"))
+        return f"{config.app.currency_symbol} {number}"
+
+    total = sum((row.current for row in comparison), ZERO)
+    baseline = sum((row.baseline_average for row in comparison), ZERO)
+    summary = f"As despesas de {label} somaram {money(total)}."
+    if baseline > 0:
+        periods = baseline_periods(comparison)
+        reference = "o mês anterior com dados" if periods == 1 else f"a média de {periods} meses anteriores com dados"
+        change = (total - baseline) / baseline * 100
+        summary += f" Variação de {change:+.1f}% em relação a {reference}.".replace(".", ",", 1)
+    else:
+        summary += " Não há despesas anteriores para comparar."
+
+    if not anomalies:
+        return f"{summary} As contas recorrentes ficaram dentro do padrão."
+    details = ", ".join(
+        f"{row.merchant} ({money(row.current_amount or ZERO)} ante {money(row.baseline_amount or ZERO)})"
+        for row in anomalies
+    )
+    return f"{summary} Contas recorrentes fora do padrão: {details}."
+
+
 def _llm_payload(
     config: AppConfig,
     period_key: str,
@@ -402,6 +441,8 @@ def _llm_summary(
     period_key: str,
     comparison: list[CategoryComparisonOut],
     anomalies: list[AnomalyOut],
+    *,
+    pt_br: bool = False,
 ) -> str | None:
     """Ask the LLM for the narrative; ``None`` when unavailable, failing or off-contract.
 
@@ -410,9 +451,12 @@ def _llm_summary(
     """
     if not llm.available:
         return None
+    prompt = system_prompt(config)
+    if pt_br:
+        prompt += " Write the summary in Brazilian Portuguese, with Brazilian amount formatting."
     try:
         result = llm.complete_json(
-            system=system_prompt(config),
+            system=prompt,
             user=_llm_payload(config, period_key, comparison, anomalies),
             max_tokens=LLM_MAX_TOKENS,
         )
@@ -451,7 +495,9 @@ def _to_out(row: AuditReport) -> AuditReportOut:
     )
 
 
-def run_audit(db: Session, config: AppConfig, llm: LLMClient, period_key: str) -> AuditReportOut:
+def run_audit(
+    db: Session, config: AppConfig, llm: LLMClient, period_key: str, *, pt_br: bool = False
+) -> AuditReportOut:
     """Run both steps, persist an ``AuditReport`` row and return it.
 
     The ledger period is created if missing (the report references it). The audit is
@@ -462,9 +508,10 @@ def run_audit(db: Session, config: AppConfig, llm: LLMClient, period_key: str) -
     get_or_create_period(db, period_key)
     anomalies = statistical_anomalies(db, config, period_key)
     comparison = category_comparison(db, config, period_key)
-    summary = _llm_summary(llm, config, period_key, comparison, anomalies)
+    summary = _llm_summary(llm, config, period_key, comparison, anomalies, pt_br=pt_br)
     if summary is None:
-        summary = deterministic_summary(config, period_key, comparison, anomalies)
+        summarize = _summary_pt_br if pt_br else deterministic_summary
+        summary = summarize(config, period_key, comparison, anomalies)
 
     ai_usage.flush(db)
     row = AuditReport(

@@ -34,7 +34,7 @@ export function TableScroller({ children, className = '' }: Props) {
       {overflowing && (
         <p className={cx('mt-2 flex items-center gap-1.5 text-xs text-ink-3 sm:hidden')} data-testid="scroll-hint">
           <MoveHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
-          Swipe sideways to see the whole table
+          Deslize de lado para ver toda a mesa
         </p>
       )}
     </div>

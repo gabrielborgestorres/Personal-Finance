@@ -19,7 +19,7 @@ interface Props {
 }
 
 const FOCUSABLE =
-  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+  'a[ href], botão:not([ desactivada]), input:not([ desactivada]), select:not([ desactivada]), textarea:not([ desactivada]), [tabindex]:not([tabindex="-1"])';
 
 /**
  * Accessible modal shell: portal, backdrop, labelled `role="dialog"`, focus
@@ -105,7 +105,7 @@ export function Modal({ title, description, onClose, busy = false, initialFocusR
               </p>
             )}
           </div>
-          <button type="button" className={btnIcon} aria-label="Close" title="Close" disabled={busy} onClick={onClose}>
+          <button type="button" className={btnIcon} aria-label="Fechar" title="Fechar" disabled={busy} onClick={onClose}>
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </header>

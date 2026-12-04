@@ -29,9 +29,9 @@ describe('<AuditCard /> with <RunAuditButton />', () => {
 
     renderWithProviders(<Harness />);
 
-    expect(await screen.findByRole('button', { name: 'Run audit' })).toBeEnabled();
+    expect(await screen.findByRole('button', { name: 'Executar auditoria' })).toBeEnabled();
     await waitFor(() => expect(calls.some((c) => c.url === '/api/audit/2026-03')).toBe(true));
-    expect(screen.queryByRole('region', { name: 'Audit' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Auditoria' })).not.toBeInTheDocument();
     expect(screen.queryByText('No audit yet')).not.toBeInTheDocument();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     expect(consoleError).not.toHaveBeenCalled();
@@ -47,13 +47,13 @@ describe('<AuditCard /> with <RunAuditButton />', () => {
     });
 
     renderWithProviders(<Harness />);
-    await user.click(await screen.findByRole('button', { name: 'Run audit' }));
+    await user.click(await screen.findByRole('button', { name: 'Executar auditoria' }));
 
     await waitFor(() => expect(calls.some((c) => c.method === 'POST')).toBe(true));
     expect(await screen.findByText(auditReport().summary_sentence)).toBeInTheDocument();
-    expect(screen.getByRole('region', { name: 'Audit' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Run audit again' })).toBeInTheDocument();
-    expect(screen.getByText('Last run 1 Apr 2026, 08:00')).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Auditoria' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Executar auditoria novamente' })).toBeInTheDocument();
+    expect(screen.getByText("Última execução 01/04/2026, 08:00")).toBeInTheDocument();
     // Screen readers hear that the run finished, with its headline.
     expect(screen.getByRole('status')).toHaveTextContent(`Audit complete. ${auditReport().summary_sentence}`);
   });
@@ -67,8 +67,8 @@ describe('<AuditCard /> with <RunAuditButton />', () => {
     renderWithProviders(<Harness />);
 
     expect(await screen.findByText(auditReport().summary_sentence)).toBeInTheDocument();
-    expect(screen.getByText('Groceries')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Run audit again' })).toBeInTheDocument();
+    expect(screen.getByText("Mercado")).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Executar auditoria novamente' })).toBeInTheDocument();
   });
 
   it('still reports a real failure as an error, in the card, not as "no audit yet"', async () => {
@@ -80,7 +80,7 @@ describe('<AuditCard /> with <RunAuditButton />', () => {
     renderWithProviders(<Harness />);
 
     expect(await screen.findByRole('alert')).toHaveTextContent('database unavailable');
-    expect(screen.getByRole('region', { name: 'Audit' })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Auditoria' })).toBeInTheDocument();
     expect(screen.queryByText('No audit yet')).not.toBeInTheDocument();
   });
 
@@ -93,9 +93,9 @@ describe('<AuditCard /> with <RunAuditButton />', () => {
     });
 
     renderWithProviders(<Harness />);
-    await user.click(await screen.findByRole('button', { name: 'Run audit' }));
+    await user.click(await screen.findByRole('button', { name: 'Executar auditoria' }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent('no lines');
-    expect(screen.queryByRole('region', { name: 'Audit' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Auditoria' })).not.toBeInTheDocument();
   });
 });

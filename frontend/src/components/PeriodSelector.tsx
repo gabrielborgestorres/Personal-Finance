@@ -14,9 +14,9 @@ export function PeriodSelector({ periods, value, onChange }: Props) {
   const known = periods.some((p) => p.period_key === value);
 
   return (
-    <div className="relative w-fit" role="group" aria-label="Period">
+    <div className="relative w-fit" role="group" aria-label="Período">
       <label htmlFor="period-select" className="sr-only">
-        Period
+        Período
       </label>
       <Calendar
         className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-3"
@@ -28,13 +28,13 @@ export function PeriodSelector({ periods, value, onChange }: Props) {
         value={value ?? ''}
         onChange={(e) => onChange(e.target.value)}
       >
-        {!known && value && <option value={value}>{periodLabel(value)} (not on record)</option>}
-        {periods.length === 0 && !value && <option value="">No periods yet</option>}
+        {!known && value && <option value={value}>{periodLabel(value)} (sem registro)</option>}
+        {periods.length === 0 && !value && <option value="">Nenhum período cadastrado</option>}
         {periods.map((p) => (
           <option key={p.period_key} value={p.period_key}>
             {periodLabel(p.period_key)}
-            {p.is_closed ? ' · closed' : ''}
-            {p.pending_review_count > 0 ? ` · ${p.pending_review_count} to review` : ''}
+            {p.is_closed ? ' · fechado' : ''}
+            {p.pending_review_count > 0 ? `· ${p.pending_review_count} para revisão` : ''}
           </option>
         ))}
       </select>

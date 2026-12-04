@@ -78,7 +78,7 @@ export function ApprovalRow({
   const merchant = tx.cleaned_merchant || tx.raw_description;
   const hasRawLine = Boolean(tx.raw_description) && tx.raw_description !== merchant;
   const locked = busy || disabled;
-  const closedTitle = disabled ? 'This period is closed' : undefined;
+  const closedTitle = disabled ? 'Este período está encerrado.' : undefined;
   const noteEdit = useInlineEdit({ value: tx.note ?? '', onSave: (note) => onPatch({ note }), blocked: busy });
 
   return (
@@ -86,13 +86,13 @@ export function ApprovalRow({
       <tr className={cx(trHover, selected && 'bg-brand-soft/30 hover:bg-brand-soft/40', busy && 'opacity-60')}>
         <td className="w-10 px-3 py-3 align-middle">
           {/* The label turns the cell's padding into a 40px hit area for the 16px box. */}
-          <label className={cx('-m-3 inline-flex p-3 align-middle', locked ? 'cursor-not-allowed' : 'cursor-pointer')}>
+          <label className={cx('-m-3 em linha-flex p-3 alinhamento-meio', locked ? 'cursor-not-allowed' : 'cursor-pointer')}>
             <input
               type="checkbox"
               className={checkboxBase}
               checked={selected}
               onChange={onToggle}
-              aria-label={`Select ${merchant}`}
+              aria-label={`Selecionar ${merchant}`}
               disabled={locked}
             />
           </label>
@@ -136,7 +136,7 @@ export function ApprovalRow({
         <td className="px-2 py-3 align-middle">
           <div className="flex flex-col gap-1.5 2xl:flex-row 2xl:items-center 2xl:gap-2">
             <CategoryPicker
-              label={`Category for ${merchant}`}
+              label={`Categoria para ${merchant}`}
               merchant={merchant}
               className="w-44 2xl:w-auto 2xl:min-w-[11rem] 2xl:max-w-[16rem]"
               value={category}
@@ -144,7 +144,7 @@ export function ApprovalRow({
               disabled={locked}
             />
             <ClaimTypeControl
-              label={`Claim type for ${merchant}`}
+              label={`Tipo de pedido para ${merchant}`}
               context={claimContextForAccount(config.accounts.find((a) => a.id === tx.account_id), config.users)}
               className="w-44 2xl:w-auto"
               value={claimType}
@@ -167,8 +167,8 @@ export function ApprovalRow({
               className={btnIcon}
               onClick={onSplit}
               disabled={locked || tx.is_internal_transfer}
-              aria-label={`Split ${merchant}`}
-              title={closedTitle ?? (tx.is_internal_transfer ? 'A transfer cannot be split' : 'Split into parts')}
+              aria-label={`Dividir ${merchant}`}
+              title={closedTitle ?? (tx.is_internal_transfer ? 'Uma transferência não pode ser dividida' : 'Dividir em partes')}
             >
               <Scissors className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -177,12 +177,12 @@ export function ApprovalRow({
               className={cx(btnPrimary, btnSmall)}
               onClick={approve}
               disabled={locked}
-              aria-label={`Approve ${merchant}`}
+              aria-label={`Aprovar ${merchant}`}
               title={closedTitle}
             >
               <Check className="h-3.5 w-3.5" aria-hidden="true" />
               {/* The label is the button's name either way; the word only shows where the row has room. */}
-              <span className="hidden 2xl:inline">Approve</span>
+              <span className="hidden 2xl:inline">Aprovar</span>
             </button>
           </span>
         </td>

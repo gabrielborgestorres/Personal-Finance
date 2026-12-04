@@ -10,17 +10,17 @@ export function setupSteps(householdSaved: boolean, activeAccounts: number, uplo
   return [
     {
       id: 'household',
-      label: 'Name the two of you and set incomes',
+      label: 'Diga o nome de vocês dois e configure recebimentos',
       to: '/settings?tab=household',
       done: householdSaved,
     },
     {
       id: 'accounts',
-      label: 'Add the accounts your statements come from',
+      label: 'Adicione as contas de onde seus extratos vêm',
       to: '/settings?tab=accounts',
       done: activeAccounts > 0,
     },
-    { id: 'upload', label: 'Upload your first statement', to: '/upload', done: uploads > 0 },
+    { id: 'upload', label: 'Enviar a sua primeira extrato', to: '/upload', done: uploads > 0 },
   ];
 }
 

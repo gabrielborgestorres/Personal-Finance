@@ -52,7 +52,7 @@ async function renderPanel() {
       <CategoriesPanel />
     </ConfigProvider>,
   );
-  return screen.findByRole('button', { name: 'Rename Bills:Water' });
+  return screen.findByRole('button', { name: "Renomear Bills:Water" });
 }
 
 /** The list item holding a category, found by a control that names it. */
@@ -73,36 +73,36 @@ describe('<CategoriesPanel />', () => {
     const load = calls.find((c) => c.url === URL);
     expect(load?.headers.Authorization).toBe('Bearer primary-token');
     // Bare names need no heading; Uncategorized reads the British way.
-    expect(groupHeadings()).toEqual(['Bills', 'Transport']);
+    expect(groupHeadings()).toEqual(['Contas', 'Transport']);
     expect(within(rowFor('Bills:Water')).getByText('Water')).toBeInTheDocument();
     expect(within(rowFor('Bills:Water')).getByText('12 transactions · 3 merchants · 1 rule')).toBeInTheDocument();
     expect(within(rowFor('Bills:Energy')).getByText('1 rule')).toBeInTheDocument();
-    expect(within(rowFor('Groceries')).getByText('40 transactions · 6 merchants')).toBeInTheDocument();
-    expect(within(rowFor('Dining')).getByText('unused')).toBeInTheDocument();
+    expect(within(rowFor("Mercado")).getByText('40 transactions · 6 merchants')).toBeInTheDocument();
+    expect(within(rowFor("Restaurantes")).getByText('unused')).toBeInTheDocument();
     expect(within(rowFor('Transport:Taxi')).getByText('Taxi')).toBeInTheDocument();
     // Its controls use the British spelling too.
-    const uncategorised = rowFor('Uncategorised');
-    expect(within(uncategorised).getByText('Uncategorised')).toBeInTheDocument();
-    expect(within(uncategorised).getByText('Always kept')).toBeInTheDocument();
-    expect(within(uncategorised).queryByRole('button', { name: /Rename/ })).not.toBeInTheDocument();
-    expect(within(uncategorised).queryByRole('button', { name: /Remove/ })).not.toBeInTheDocument();
+    const uncategorised = rowFor('Sem categoria');
+    expect(within(uncategorised).getByText('Sem categoria')).toBeInTheDocument();
+    expect(within(uncategorised).getByText('Sempre guardado')).toBeInTheDocument();
+    expect(within(uncategorised).queryByRole('button', { name: /Renomear/ })).not.toBeInTheDocument();
+    expect(within(uncategorised).queryByRole('button', { name: /Remover/ })).not.toBeInTheDocument();
 
     // Removing is only offered for a category nothing uses.
-    const removeWater = screen.getByRole('button', { name: 'Remove Bills:Water' });
+    const removeWater = screen.getByRole('button', { name: "Remover Bills:Water" });
     expect(removeWater).toBeDisabled();
     expect(removeWater).toHaveAttribute('title', inUseTitle({ transactions: 12, memory: 3, rules: 1 }));
-    expect(removeWater).toHaveAttribute('title', 'Still in use (12 transactions · 3 merchants · 1 rule); move those to another category first.');
-    expect(screen.getByRole('button', { name: 'Remove Bills:Energy' })).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Remove Dining' })).toBeEnabled();
+    expect(removeWater).toHaveAttribute('title', "Ainda em uso (12 transactions · 3 merchants · 1 rule); mova-os para outra categoria primeiro.");
+    expect(screen.getByRole('button', { name: "Remover Bills:Energy" })).toBeDisabled();
+    expect(screen.getByRole('button', { name: "Remover Dining" })).toBeEnabled();
 
     // The ends cannot move further.
-    expect(screen.getByRole('button', { name: 'Move Bills › Water up' })).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Move Bills › Water down' })).toBeEnabled();
-    expect(screen.getByRole('button', { name: 'Move Uncategorised down' })).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Move Uncategorised up' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: "Mover Bills › Water para cima" })).toBeDisabled();
+    expect(screen.getByRole('button', { name: "Mover Bills › Water para baixo" })).toBeEnabled();
+    expect(screen.getByRole('button', { name: "Mover Uncategorised para baixo" })).toBeDisabled();
+    expect(screen.getByRole('button', { name: "Mover Uncategorised para cima" })).toBeEnabled();
 
-    expect(screen.getByLabelText('New category')).toHaveAccessibleDescription(ADD_HINT);
-    expect(screen.getByRole('button', { name: 'Add category' })).toBeDisabled();
+    expect(screen.getByLabelText('Nova categoria')).toHaveAccessibleDescription(ADD_HINT);
+    expect(screen.getByRole('button', { name: 'Adicionar categoria' })).toBeDisabled();
     expect(screen.queryByText(CONFIG_DEFAULTS_MESSAGE)).not.toBeInTheDocument();
   });
 
@@ -119,36 +119,36 @@ describe('<CategoriesPanel />', () => {
     const { calls } = mockCategories(categories());
 
     await renderPanel();
-    await user.click(screen.getByRole('button', { name: 'Rename Bills:Water' }));
+    await user.click(screen.getByRole('button', { name: "Renomear Bills:Water" }));
 
-    const input = screen.getByLabelText('New name for Bills:Water');
+    const input = screen.getByLabelText("Novo nome para Bills:Water");
     expect(input).toHaveValue('Bills:Water');
     expect(input).toHaveFocus();
     expect(input).toHaveAccessibleDescription(RENAME_NOTE);
     // Unchanged, so nothing to save yet.
-    expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Salvar' })).toBeDisabled();
     // Nor is a blank name.
     await user.clear(input);
     await user.type(input, '   ');
-    expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Salvar' })).toBeDisabled();
     await user.clear(input);
     await user.type(input, 'Bills:Tap water{Enter}');
 
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Rename Bills:Tap water' })).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByRole('button', { name: "Renomear Bills:Tap water" })).toBeInTheDocument());
     const rename = calls.filter((c) => c.method === 'POST');
     expect(rename).toHaveLength(1);
     expect(rename[0].url).toBe(`${URL}/rename`);
     expect(rename[0].body).toEqual({ from: 'Bills:Water', to: 'Bills:Tap water' });
     expect(within(rowFor('Bills:Tap water')).getByText('Tap water')).toBeInTheDocument();
     expect(within(rowFor('Bills:Tap water')).getByText('12 transactions · 3 merchants · 1 rule')).toBeInTheDocument();
-    expect(screen.getByRole('status')).toHaveTextContent('Renamed Bills:Water to Bills:Tap water everywhere.');
-    expect(screen.queryByLabelText(/New name for/)).not.toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent("Mudou o nome de Bills:Water para Bills:Tap water em todo o lado.");
+    expect(screen.queryByLabelText(/Novo nome para/)).not.toBeInTheDocument();
     await waitFor(() => expect(configFetches(calls)).toBe(2));
 
     // Escape puts the row back without a request.
-    await user.click(screen.getByRole('button', { name: 'Rename Bills:Energy' }));
+    await user.click(screen.getByRole('button', { name: "Renomear Bills:Energy" }));
     await user.keyboard('{Escape}');
-    expect(screen.queryByLabelText('New name for Bills:Energy')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Novo nome para Bills:Energy")).not.toBeInTheDocument();
     expect(calls.filter((c) => c.method === 'POST')).toHaveLength(1);
   });
 
@@ -162,15 +162,15 @@ describe('<CategoriesPanel />', () => {
     });
 
     await renderPanel();
-    await user.click(screen.getByRole('button', { name: 'Rename Bills:Energy' }));
-    const input = screen.getByLabelText('New name for Bills:Energy');
+    await user.click(screen.getByRole('button', { name: "Renomear Bills:Energy" }));
+    const input = screen.getByLabelText("Novo nome para Bills:Energy");
     await user.clear(input);
     await user.type(input, 'Dining');
-    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await user.click(screen.getByRole('button', { name: 'Salvar' }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent("category 'Dining' already exists");
-    expect(screen.getByLabelText('New name for Bills:Energy')).toHaveValue('Dining');
-    expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled();
+    expect(screen.getByLabelText("Novo nome para Bills:Energy")).toHaveValue('Dining');
+    expect(screen.getByRole('button', { name: 'Salvar' })).toBeEnabled();
   });
 
   it('removes an unused category after confirmation, sending the whole list without it', async () => {
@@ -178,14 +178,14 @@ describe('<CategoriesPanel />', () => {
     const { calls } = mockCategories(categories());
 
     await renderPanel();
-    await user.click(screen.getByRole('button', { name: 'Remove Dining' }));
+    await user.click(screen.getByRole('button', { name: "Remover Dining" }));
     expect(puts(calls)).toHaveLength(0);
-    await user.click(within(screen.getByRole('group', { name: 'Remove Dining?' })).getByRole('button', { name: 'Confirm' }));
+    await user.click(within(screen.getByRole('group', { name: "Remover Dining?" })).getByRole('button', { name: 'Confirmar' }));
 
-    await waitFor(() => expect(screen.queryByRole('button', { name: 'Move Dining up' })).not.toBeInTheDocument());
+    await waitFor(() => expect(screen.queryByRole('button', { name: "Mover Dining para cima" })).not.toBeInTheDocument());
     expect(puts(calls)).toHaveLength(1);
     expect(puts(calls)[0].body).toEqual({ categories: ['Bills:Water', 'Bills:Energy', 'Groceries', 'Transport:Taxi', 'Uncategorized'] });
-    expect(screen.getByRole('status')).toHaveTextContent('Removed Dining.');
+    expect(screen.getByRole('status')).toHaveTextContent("Removido Dining.");
     await waitFor(() => expect(configFetches(calls)).toBe(2));
   });
 
@@ -200,12 +200,12 @@ describe('<CategoriesPanel />', () => {
     });
 
     await renderPanel();
-    await user.click(screen.getByRole('button', { name: 'Remove Transport:Taxi' }));
-    await user.click(within(screen.getByRole('group', { name: 'Remove Transport:Taxi?' })).getByRole('button', { name: 'Confirm' }));
+    await user.click(screen.getByRole('button', { name: "Remover Transport:Taxi" }));
+    await user.click(within(screen.getByRole('group', { name: "Remover Transport:Taxi?" })).getByRole('button', { name: 'Confirmar' }));
 
     const row = rowFor('Transport:Taxi');
     expect(await within(row).findByRole('alert')).toHaveTextContent(detail);
-    expect(screen.getByRole('button', { name: 'Remove Transport:Taxi' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: "Remover Transport:Taxi" })).toBeEnabled();
     expect(configFetches(calls)).toBe(1);
   });
 
@@ -214,22 +214,22 @@ describe('<CategoriesPanel />', () => {
     const { calls } = mockCategories(categories());
 
     await renderPanel();
-    await user.click(screen.getByRole('button', { name: 'Move Groceries up' }));
+    await user.click(screen.getByRole('button', { name: "Mover Groceries para cima" }));
 
     await waitFor(() => expect(puts(calls)).toHaveLength(1));
     expect(puts(calls)[0].body).toEqual({
       categories: ['Bills:Water', 'Groceries', 'Bills:Energy', 'Dining', 'Transport:Taxi', 'Uncategorized'],
     });
     // The flat order is what the menus show, so Bills now appears in two runs rather than being regrouped.
-    await waitFor(() => expect(groupHeadings()).toEqual(['Bills', 'Bills', 'Transport']));
+    await waitFor(() => expect(groupHeadings()).toEqual(['Contas', 'Contas', 'Transport']));
     await waitFor(() => expect(configFetches(calls)).toBe(2));
 
-    await user.click(screen.getByRole('button', { name: 'Move Groceries down' }));
+    await user.click(screen.getByRole('button', { name: "Mover Groceries para baixo" }));
     await waitFor(() => expect(puts(calls)).toHaveLength(2));
     expect(puts(calls)[1].body).toEqual({
       categories: ['Bills:Water', 'Bills:Energy', 'Groceries', 'Dining', 'Transport:Taxi', 'Uncategorized'],
     });
-    await waitFor(() => expect(groupHeadings()).toEqual(['Bills', 'Transport']));
+    await waitFor(() => expect(groupHeadings()).toEqual(['Contas', 'Transport']));
   });
 
   it('adds a category to the end of the list, and refuses a duplicate before asking the server', async () => {
@@ -237,23 +237,23 @@ describe('<CategoriesPanel />', () => {
     const { calls } = mockCategories(categories());
 
     await renderPanel();
-    const input = screen.getByLabelText('New category');
+    const input = screen.getByLabelText('Nova categoria');
     await user.type(input, 'Bills:Phone');
-    await user.click(screen.getByRole('button', { name: 'Add category' }));
+    await user.click(screen.getByRole('button', { name: 'Adicionar categoria' }));
 
     await waitFor(() => expect(puts(calls)).toHaveLength(1));
     expect(puts(calls)[0].body).toEqual({
       categories: ['Bills:Water', 'Bills:Energy', 'Groceries', 'Dining', 'Transport:Taxi', 'Uncategorized', 'Bills:Phone'],
     });
-    expect(await screen.findByRole('button', { name: 'Move Bills › Phone up' })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: "Mover Bills › Phone para cima" })).toBeInTheDocument();
     expect(within(rowFor('Bills:Phone')).getByText('Phone')).toBeInTheDocument();
     expect(within(rowFor('Bills:Phone')).getByText('unused')).toBeInTheDocument();
     expect(input).toHaveValue('');
-    expect(screen.getByRole('status')).toHaveTextContent('Added Bills:Phone.');
+    expect(screen.getByRole('status')).toHaveTextContent("Adicionado Bills:Phone.");
     await waitFor(() => expect(configFetches(calls)).toBe(2));
 
     await user.type(input, 'Dining');
-    await user.click(screen.getByRole('button', { name: 'Add category' }));
+    await user.click(screen.getByRole('button', { name: 'Adicionar categoria' }));
     expect(screen.getByText(DUPLICATE_MESSAGE)).toBeInTheDocument();
     expect(input).toHaveAttribute('aria-invalid', 'true');
     expect(input).toHaveAccessibleDescription(DUPLICATE_MESSAGE);
@@ -265,7 +265,7 @@ describe('<CategoriesPanel />', () => {
     // The server ignores case when it compares names, and so does the form.
     await user.clear(input);
     await user.type(input, '  bills:water ');
-    await user.click(screen.getByRole('button', { name: 'Add category' }));
+    await user.click(screen.getByRole('button', { name: 'Adicionar categoria' }));
     expect(screen.getByText(DUPLICATE_MESSAGE)).toBeInTheDocument();
     expect(puts(calls)).toHaveLength(1);
   });
@@ -278,20 +278,20 @@ describe('<CategoriesPanel />', () => {
     await renderPanel();
 
     // A group's field sits by its heading; a bare name is its own group, so its field is in its row.
-    const bills = screen.getByRole('textbox', { name: 'Emoji for Bills' });
+    const bills = screen.getByRole('textbox', { name: "Emoji para Bills" });
     expect(bills).toHaveValue('💡');
     expect(bills).toHaveAttribute('maxLength', '8');
     expect(bills).toHaveAttribute('title', EMOJI_HINT);
-    expect(bills.closest('section')).toContainElement(screen.getByRole('heading', { name: 'Bills' }));
-    expect(screen.getByRole('textbox', { name: 'Emoji for Transport' })).toHaveValue('');
-    expect(within(rowFor('Groceries')).getByRole('textbox', { name: 'Emoji for Groceries' })).toHaveValue('🛒');
-    const dining = within(rowFor('Dining')).getByRole('textbox', { name: 'Emoji for Dining' });
+    expect(bills.closest('section')).toContainElement(screen.getByRole('heading', { name: 'Contas' }));
+    expect(screen.getByRole('textbox', { name: "Emoji para Transport" })).toHaveValue('');
+    expect(within(rowFor("Mercado")).getByRole('textbox', { name: "Emoji para Groceries" })).toHaveValue('🛒');
+    const dining = within(rowFor("Restaurantes")).getByRole('textbox', { name: "Emoji para Dining" });
     expect(dining).toHaveValue('');
     expect(dining).toHaveAttribute('placeholder', '🍽️');
-    expect(within(rowFor('Uncategorized')).getByRole('textbox', { name: 'Emoji for Uncategorised' })).toBeInTheDocument();
+    expect(within(rowFor("Sem categoria")).getByRole('textbox', { name: "Emoji para Uncategorised" })).toBeInTheDocument();
     // Clear only where there is something to clear.
-    expect(screen.getByRole('button', { name: 'Clear the emoji for Bills' })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Clear the emoji for Dining' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: "Limpar o emoji para Bills" })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: "Limpar o emoji para Dining" })).not.toBeInTheDocument();
   });
 
   it('saves a group’s emoji with the whole list and map on Enter or on leaving the field, and refreshes the config', async () => {
@@ -299,7 +299,7 @@ describe('<CategoriesPanel />', () => {
     const { calls } = mockCategories(categories({ emojis: { Bills: '💡', Groceries: '🛒' } }));
 
     await renderPanel();
-    const bills = screen.getByRole('textbox', { name: 'Emoji for Bills' });
+    const bills = screen.getByRole('textbox', { name: "Emoji para Bills" });
     await user.clear(bills);
     await user.type(bills, '🧾{Enter}');
 
@@ -308,12 +308,12 @@ describe('<CategoriesPanel />', () => {
       categories: ['Bills:Water', 'Bills:Energy', 'Groceries', 'Dining', 'Transport:Taxi', 'Uncategorized'],
       emojis: { Bills: '🧾', Groceries: '🛒' },
     });
-    expect(await screen.findByRole('status')).toHaveTextContent('Saved 🧾 for Bills.');
+    expect(await screen.findByRole('status')).toHaveTextContent("Salvo 🧾 para Bills.");
     await waitFor(() => expect(configFetches(calls)).toBe(2));
     expect(bills).toHaveValue('🧾');
 
     // Leaving the field saves too; leaving it unchanged sends nothing.
-    const dining = within(rowFor('Dining')).getByRole('textbox', { name: 'Emoji for Dining' });
+    const dining = within(rowFor("Restaurantes")).getByRole('textbox', { name: "Emoji para Dining" });
     await user.click(dining);
     await user.tab();
     expect(puts(calls)).toHaveLength(1);
@@ -333,7 +333,7 @@ describe('<CategoriesPanel />', () => {
     );
 
     await renderPanel();
-    const dining = within(rowFor('Dining')).getByRole('textbox', { name: 'Emoji for Dining' });
+    const dining = within(rowFor("Restaurantes")).getByRole('textbox', { name: "Emoji para Dining" });
     await user.type(dining, '🍝{Enter}');
 
     await waitFor(() => expect(puts(calls)).toHaveLength(1));
@@ -349,20 +349,20 @@ describe('<CategoriesPanel />', () => {
     const { calls } = mockCategories(categories({ emojis: { Bills: '💡' }, default_emojis: { Bills: '🧾' } }));
 
     await renderPanel();
-    const bills = screen.getByRole('textbox', { name: 'Emoji for Bills' });
+    const bills = screen.getByRole('textbox', { name: "Emoji para Bills" });
     await user.type(bills, 'x{Escape}');
     expect(bills).toHaveValue('💡');
     expect(puts(calls)).toHaveLength(0);
 
-    await user.click(screen.getByRole('button', { name: 'Clear the emoji for Bills' }));
+    await user.click(screen.getByRole('button', { name: "Limpar o emoji para Bills" }));
     await waitFor(() => expect(puts(calls)).toHaveLength(1));
     expect(puts(calls)[0].body).toEqual({
       categories: ['Bills:Water', 'Bills:Energy', 'Groceries', 'Dining', 'Transport:Taxi', 'Uncategorized'],
       emojis: { Bills: '' },
     });
-    expect(await screen.findByRole('status')).toHaveTextContent('Removed the emoji for Bills.');
+    expect(await screen.findByRole('status')).toHaveTextContent("Removido the emoji for Bills.");
     expect(bills).toHaveValue('');
-    expect(screen.queryByRole('button', { name: 'Clear the emoji for Bills' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: "Limpar o emoji para Bills" })).not.toBeInTheDocument();
   });
 
   it('shows the server’s 422 for a new category under the input', async () => {
@@ -376,13 +376,13 @@ describe('<CategoriesPanel />', () => {
     });
 
     await renderPanel();
-    const input = screen.getByLabelText('New category');
+    const input = screen.getByLabelText('Nova categoria');
     await user.type(input, 'Bills:Phone');
-    await user.click(screen.getByRole('button', { name: 'Add category' }));
+    await user.click(screen.getByRole('button', { name: 'Adicionar categoria' }));
 
     await waitFor(() => expect(input).toHaveAccessibleDescription(detail));
     expect(input).toHaveValue('Bills:Phone');
-    expect(screen.queryByRole('button', { name: 'Move Bills › Phone up' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: "Mover Bills › Phone para cima" })).not.toBeInTheDocument();
   });
 
   it('shows a load error with a retry that fetches again', async () => {
@@ -398,9 +398,9 @@ describe('<CategoriesPanel />', () => {
     renderWithProviders(<CategoriesPanel />);
 
     expect(await screen.findByRole('alert')).toHaveTextContent('database unavailable');
-    await user.click(screen.getByRole('button', { name: 'Retry' }));
+    await user.click(screen.getByRole('button', { name: 'Tentar novamente' }));
 
-    expect(await screen.findByRole('button', { name: 'Rename Bills:Water' })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: "Renomear Bills:Water" })).toBeInTheDocument();
     expect(calls.filter((c) => c.url === URL)).toHaveLength(2);
   });
 });

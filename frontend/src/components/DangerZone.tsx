@@ -26,34 +26,34 @@ interface ResetAction {
 const ACTIONS: ResetAction[] = [
   {
     scope: 'transactions',
-    action: 'Delete all transactions',
+    action: 'Apagar todas as transações',
     icon: Eraser,
-    summary: 'Empties the ledger and keeps everything you have set up.',
+    summary: 'Esvazia o livro de registros e mantém tudo o que preparaste.',
     goes: [
-      'Every transaction, split part and transfer leg',
-      'Every statement upload',
-      'Audit reports and the settlement figures recorded at close',
-      'Periods with no partner claims in them',
+      'Cada transação, parte dividida e etapa de transferência',
+      'Todas as extratos de envio',
+      'Relatórios de auditoria e os valores de acerto registrados em encerramento',
+      'Períodos sem lançamentos de parceiros',
     ],
     stays: [
-      'Partner claims, and the periods they are in',
-      'Merchant memory',
-      'Accounts',
-      'Settings: household, categories, rules and AI',
+      'lançamentos de parceiros, e os períodos em que estão',
+      'Memória de estabelecimentos',
+      'Contas',
+      'Configurações: casa, categorias, regras e IA',
     ],
   },
   {
     scope: 'everything',
-    action: `Reset ${PRODUCT_NAME} to day one`,
+    action: `Reiniciar ${PRODUCT_NAME} para o primeiro dia`,
     icon: RotateCcw,
-    summary: 'Empties everything and sets the accounts up again from config.yaml.',
+    summary: 'Esvazia tudo e configura as contas novamente do config.yaml.',
     goes: [
-      'Every transaction and statement upload',
-      'Partner claims and every period',
-      'Merchant memory',
-      'Accounts and settings: household, categories, rules and AI',
+      'Todas as transações e extratos de envio',
+      'Pedidos de parceiros e todos os períodos',
+      'Memória de estabelecimentos',
+      'Contas e configurações: agregado familiar, categorias, regras e IA',
     ],
-    stays: ['Both logins: the passwords live in .env', 'config.yaml: its accounts are set up again, as on first start'],
+    stays: ['Ambos os logins: as senhas estão ao vivo em.env', 'config.yaml: suas contas são configuradas novamente, como no primeiro início'],
   },
 ];
 
@@ -88,14 +88,14 @@ interface ConfirmProps {
 function ResetConfirmation({ action, busy, error, onDismissError, onConfirm, onCancel }: ConfirmProps) {
   const inputId = useId();
   const headingId = useId();
-  const phrase = RESET_PHRASES[action.scope];
+  const phrase = action.scope === 'transactions' ? 'EXCLUIR TRANSAÇÕES' : 'EXCLUIR TUDO';
   const [typed, setTyped] = useState('');
   // The server trims and compares case-sensitively; so does this.
   const matches = typed.trim() === phrase;
 
   function submit(event: FormEvent) {
     event.preventDefault();
-    if (matches && !busy) onConfirm(typed.trim());
+    if (matches && !busy) onConfirm(RESET_PHRASES[action.scope]);
   }
 
   return (
@@ -107,19 +107,19 @@ function ResetConfirmation({ action, busy, error, onDismissError, onConfirm, onC
       className="mt-3 space-y-4 rounded-xl border border-critical/30 p-4 animate-rise"
     >
       <h3 id={headingId} className="sr-only">
-        Confirm: {action.action}
+        Confirmar: {action.action}
       </h3>
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <h4 className={eyebrow}>What goes</h4>
+          <h4 className={eyebrow}>Dados que serão excluídos</h4>
           <ItemList items={action.goes} icon={X} iconClass="text-critical-ink" />
         </div>
         <div>
-          <h4 className={eyebrow}>What stays</h4>
+          <h4 className={eyebrow}>O que fica?</h4>
           <ItemList items={action.stays} icon={Check} iconClass="text-good-ink" />
         </div>
       </div>
-      <Field id={inputId} label={`Type ${phrase} to confirm`} help="This cannot be undone.">
+      <Field id={inputId} label={`Digite ${phrase} para confirmar`} help="Esta ação é definitiva.">
         <input
           id={inputId}
           className={cx(inputBase, 'font-mono sm:max-w-xs')}
@@ -136,11 +136,11 @@ function ResetConfirmation({ action, busy, error, onDismissError, onConfirm, onC
       <div className="flex flex-wrap items-center gap-2">
         <button type="submit" className={btnDanger} disabled={!matches || busy}>
           <Check className="h-4 w-4" aria-hidden="true" />
-          {busy ? 'Working…' : 'Confirm'}
+          {busy ? 'Aguarde…' : 'Confirmar'}
         </button>
         <button type="button" className={btnSecondary} onClick={onCancel} disabled={busy}>
           <X className="h-4 w-4" aria-hidden="true" />
-          Cancel
+          Cancelar
         </button>
       </div>
     </form>
@@ -183,7 +183,7 @@ export function DangerZone() {
     try {
       await reloadConfig();
     } catch (err) {
-      reloadError = `Reset, but the rest of ${PRODUCT_NAME} shows the old settings until you reload the page: ${errorMessage(err)}`;
+      reloadError = `Reinicie, mas o resto de ${PRODUCT_NAME} mostra as configurações antigas até você recarregar a página: ${errorMessage(err)}`;
     }
     if (result.scope === 'everything' && !reloadError) {
       navigate('/', { state: noticeState(summary) });
@@ -197,7 +197,7 @@ export function DangerZone() {
   }
 
   return (
-    <Card icon={TriangleAlert} title="Danger zone" description="These cannot be undone." accentClass="bg-critical">
+    <Card icon={TriangleAlert} title="Zona de perigo" description="Esta ação é definitiva." accentClass="bg-critical">
       <ul className="divide-y divide-hairline">
         {ACTIONS.map((action) => {
           const Icon = action.icon;
@@ -243,9 +243,9 @@ export function DangerZone() {
         </div>
       )}
       <p className="mt-4 border-t border-hairline pt-4 text-xs text-ink-3">
-        To remove one statement, use Delete under Previous uploads on the{' '}
+        Para remover uma extrato, use Apagar em Envios anteriores no{' '}
         <Link to="/upload" className={linkBase}>
-          Upload page
+          Enviar página
         </Link>
         .
       </p>

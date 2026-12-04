@@ -16,9 +16,9 @@ export function Pagination({ total, limit, offset, onChange }: Props) {
   const page = Math.floor(offset / limit) + 1;
   const pages = Math.max(1, Math.ceil(total / limit));
   return (
-    <nav aria-label="Pagination" className="flex flex-wrap items-center justify-between gap-3 text-xs text-ink-3">
+    <nav aria-label="Paginação" className="flex flex-wrap items-center justify-between gap-3 text-xs text-ink-3">
       <span className="tabular">
-        Showing {formatCount(from)}&ndash;{formatCount(to)} of {formatCount(total)}
+        Mostrando {formatCount(from)}&ndash;{formatCount(to)} de {formatCount(total)}
       </span>
       <span className="flex items-center gap-2">
         <button
@@ -28,10 +28,10 @@ export function Pagination({ total, limit, offset, onChange }: Props) {
           disabled={offset === 0}
         >
           <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
-          Previous
+          Anterior
         </button>
         <span aria-current="page" className="tabular px-1">
-          Page {formatCount(page)} of {formatCount(pages)}
+          Página {formatCount(page)} de {formatCount(pages)}
         </span>
         <button
           type="button"
@@ -39,7 +39,7 @@ export function Pagination({ total, limit, offset, onChange }: Props) {
           onClick={() => onChange(offset + limit)}
           disabled={offset + limit >= total}
         >
-          Next
+          Próxima
           <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
         </button>
       </span>

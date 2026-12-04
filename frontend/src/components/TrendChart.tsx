@@ -23,8 +23,8 @@ interface Props {
 export function wholeMoney(value: number, symbol: string, compact = false): string {
   const abs = Math.abs(value);
   const sign = value < 0 ? '-' : '';
-  if (compact && abs >= 100_000) return `${sign}${symbol}${Math.round(abs / 1000)}k`;
-  return `${sign}${symbol}${Math.round(abs).toLocaleString('en-GB')}`;
+  if (compact && abs >= 100_000) return `${sign}${symbol ? `${symbol}\u00a0` : ''}${Math.round(abs / 1000)}k`;
+  return `${sign}${symbol ? `${symbol}\u00a0` : ''}${Math.round(abs).toLocaleString('pt-BR')}`;
 }
 
 /**
@@ -91,7 +91,7 @@ export function TrendChart({ data, view, refunds = 'net', incomplete }: Props) {
     };
   });
 
-  if (points.length === 0) return <EmptyState title="No trend data yet" />;
+  if (points.length === 0) return <EmptyState title="Ainda não existem dados de tendência" />;
   const last = points[points.length - 1];
   const values = points.flatMap((point) => point.value === null ? [] : [point.value]);
   const domain = trendYDomain(values);
@@ -109,7 +109,7 @@ export function TrendChart({ data, view, refunds = 'net', incomplete }: Props) {
         <p className="mt-0.5 flex items-center gap-1.5 text-ink-3">
           <span aria-hidden="true" className="inline-block h-0.5 w-3 rounded" style={{ background: accent }} />
           {definition.short} · {item.label}
-          {item.incomplete ? ' · lines still to review' : ''}
+          {item.incomplete ? ' · linhas ainda a rever' : ''}
         </p>
       </div>
     );
@@ -124,7 +124,7 @@ export function TrendChart({ data, view, refunds = 'net', incomplete }: Props) {
   }
 
   return (
-    <figure aria-label={`${definition.label} trend over the last ${points.length} periods`}>
+    <figure aria-label={`${definition.label} tendência para os últimos ${points.length} períodos`}>
       <div className="h-56 w-full sm:h-64">
         <ResponsiveContainer width="100%" height="100%">
           <AreaChart data={points} margin={{ top: 12, right: 14, bottom: 4, left: 0 }}>
@@ -176,17 +176,17 @@ export function TrendChart({ data, view, refunds = 'net', incomplete }: Props) {
         {anyIncomplete && (
           <span className="flex items-center gap-1.5" data-testid="trend-incomplete-note">
             <span aria-hidden="true" className="inline-block h-2 w-2 rounded-full border-2" style={{ borderColor: accent }} />
-            Hollow: lines still to review
+            Hollow: linhas ainda a rever
           </span>
         )}
         <span className="flex items-center gap-1.5">
           <span aria-hidden="true" className="inline-block h-2 w-2 rounded-full" style={{ background: accent }} />
-          {last.label}: <span className="font-medium text-ink-2">{last.value === null ? 'Unavailable' : wholeMoney(last.value, symbol, compact)}</span>
+          {last.label}: <span className="font-medium text-ink-2">{last.value === null ? 'Indisponível' : wholeMoney(last.value, symbol, compact)}</span>
         </span>
       </p>
       <figcaption className="sr-only">
         {points
-          .map((p) => `${p.label}: ${formatMoney(p.value, symbol)}${p.incomplete ? ' (lines still to review)' : ''}`)
+          .map((p) => `${p.label}: ${formatMoney(p.value, symbol)}${p.incomplete ? ' (linhas ainda a rever)' : ''}`)
           .join(', ')}
       </figcaption>
     </figure>

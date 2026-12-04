@@ -19,10 +19,10 @@ export function UnmatchedTransfersLink({ refreshKey = 0 }: Props) {
     <Link
       to="/transfers"
       className={cx(btnSecondary, btnSmall)}
-      title={count === undefined ? 'Transfers' : plural(count, 'unmatched transfer')}
+      title={count === undefined ? 'Transferências' : plural(count, 'transferência sem par', 'transferências sem par')}
     >
       <ArrowLeftRight className="h-3.5 w-3.5" aria-hidden="true" />
-      Unmatched transfers
+      Transferências iniguais
       <Badge tone={count ? 'amber' : 'neutral'} className="-my-1 tabular">
         {count === undefined ? '…' : count}
       </Badge>

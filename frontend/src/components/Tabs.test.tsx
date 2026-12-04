@@ -7,16 +7,16 @@ import { Tabs, type TabItem } from './Tabs';
 type Id = 'accounts' | 'household' | 'rules' | 'system';
 
 const tabs: ReadonlyArray<TabItem<Id>> = [
-  { id: 'accounts', label: 'Accounts' },
-  { id: 'household', label: 'Household' },
-  { id: 'rules', label: 'Rules' },
-  { id: 'system', label: 'System' },
+  { id: 'accounts', label: 'Contas' },
+  { id: 'household', label: 'Casa' },
+  { id: 'rules', label: 'Regras' },
+  { id: 'system', label: 'Sistema' },
 ];
 
 function Harness({ initial }: { initial: Id }) {
   const [active, setActive] = useState<Id>(initial);
   return (
-    <Tabs tabs={tabs} active={active} onChange={setActive} label="Settings sections">
+    <Tabs tabs={tabs} active={active} onChange={setActive} label="Seções de configurações">
       <p>{active} panel</p>
     </Tabs>
   );
@@ -39,10 +39,10 @@ describe('<Tabs />', () => {
     try {
       render(<Harness initial="system" />);
       expect(spy).toHaveBeenCalledWith({ block: 'nearest', inline: 'nearest' });
-      expect(scrolled[scrolled.length - 1]).toBe(screen.getByRole('tab', { name: 'System' }));
+      expect(scrolled[scrolled.length - 1]).toBe(screen.getByRole('tab', { name: 'Sistema' }));
 
-      await user.click(screen.getByRole('tab', { name: 'Rules' }));
-      expect(scrolled[scrolled.length - 1]).toBe(screen.getByRole('tab', { name: 'Rules' }));
+      await user.click(screen.getByRole('tab', { name: 'Regras' }));
+      expect(scrolled[scrolled.length - 1]).toBe(screen.getByRole('tab', { name: 'Regras' }));
       expect(screen.getByText('rules panel')).toBeInTheDocument();
     } finally {
       restore();
@@ -53,13 +53,13 @@ describe('<Tabs />', () => {
     const user = userEvent.setup();
     render(<Harness initial="accounts" />);
 
-    const accounts = screen.getByRole('tab', { name: 'Accounts' });
+    const accounts = screen.getByRole('tab', { name: 'Contas' });
     expect(accounts).toHaveAttribute('aria-selected', 'true');
     accounts.focus();
 
     await user.keyboard('{ArrowLeft}');
-    expect(screen.getByRole('tab', { name: 'System' })).toHaveFocus();
-    expect(screen.getByRole('tab', { name: 'System' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('tab', { name: 'Sistema' })).toHaveFocus();
+    expect(screen.getByRole('tab', { name: 'Sistema' })).toHaveAttribute('aria-selected', 'true');
 
     await user.keyboard('{ArrowRight}');
     expect(accounts).toHaveFocus();

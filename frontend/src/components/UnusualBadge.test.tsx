@@ -10,13 +10,13 @@ const odd = { usual_category: 'Dining', usual_claim_type: 'personal' as const, t
 
 describe('<UnusualBadge />', () => {
   it('says how the merchant is usually filed, with the counts in the tooltip', () => {
-    expect(unusualLabel(odd, names)).toBe('Usually Dining · Personal');
-    expect(unusualTitle(odd, names)).toBe('Filed this way 1 of 14 times on this card; usually Dining, Personal (not shared).');
+    expect(unusualLabel(odd, names)).toBe("Normalmente Restaurantes · Pessoal");
+    expect(unusualTitle(odd, names)).toBe("Arquivado desta forma 1 de 14 vezes neste cartão; geralmente Dining, Personal (not shared).");
     expect(unusualLabel({ ...odd, usual_category: 'Bills:Water', usual_claim_type: 'shared_proportional' }, names)).toBe(
-      'Usually Bills › Water · Split by income',
+      "Normalmente Bills › Water · Split by income",
     );
     renderWithProviders(<UnusualBadge unusual={odd} />);
-    expect(screen.getByTitle(unusualTitle(odd, names))).toHaveTextContent('Usually Dining · Personal');
+    expect(screen.getByTitle(unusualTitle(odd, names))).toHaveTextContent("Normalmente Restaurantes · Pessoal");
   });
 
   it('renders nothing for a line filed as usual', () => {
@@ -39,6 +39,6 @@ describe('<UnusualBadge />', () => {
         </tbody>
       </table>,
     );
-    expect(screen.getByText('Usually Dining · Personal')).toBeInTheDocument();
+    expect(screen.getByText("Normalmente Restaurantes · Pessoal")).toBeInTheDocument();
   });
 });

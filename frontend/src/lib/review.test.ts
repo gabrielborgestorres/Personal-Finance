@@ -47,9 +47,9 @@ describe('pending counts', () => {
 
   it('says how many lines wait and in which months', () => {
     expect(pendingSummary(months({ '2026-09': 0, '2026-08': 5, '2026-07': 3 }), september)).toBe(
-      '8 lines waiting for review in July and August',
+      "8 linhas à espera de revisão em julho e agosto",
     );
-    expect(pendingSummary(months({ '2026-09': 1 }), september)).toBe('1 line waiting for review in September');
+    expect(pendingSummary(months({ '2026-09': 1 }), september)).toBe("1 line à espera de revisão in September");
     expect(pendingSummary(months({ '2026-09': 0 }), september)).toBe('');
   });
 });

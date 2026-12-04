@@ -11,7 +11,7 @@ export function ViewToggleBar({ view, onChange }: Props) {
   return (
     <div
       role="group"
-      aria-label="Metric view"
+      aria-label="Vista métrica"
       className="inline-flex w-full rounded-xl border border-hairline bg-surface p-1 shadow-card sm:w-auto"
     >
       {VIEWS.map((v) => {

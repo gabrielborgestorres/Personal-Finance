@@ -51,32 +51,32 @@ import { Notice } from './Notice';
 import { RadioOption } from './RadioOption';
 import { StatTile } from './StatTile';
 
-export const SAVED_MESSAGE = 'Saved. New settings apply to the next upload and the next monthly summary.';
+export const SAVED_MESSAGE = 'Salvo. Novas configurações aplicam- se ao próximo envio e ao próximo resumo mensal.';
 export const MODEL_LIST_UNAVAILABLE_MESSAGE =
-  'The list of models could not be loaded from the proxy, so type the model names as they appear in its config.';
-export const STALE_MODEL_LIST_MESSAGE = 'Save to refresh the list of models.';
+  'A lista de modelos não pôde ser carregada a partir do proxy, então digite os nomes do modelo como eles aparecem em sua configuração.';
+export const STALE_MODEL_LIST_MESSAGE = 'Salve para atualizar a lista de modelos.';
 export const NO_EMBEDDING_MODEL_MESSAGE =
-  'This proxy lists no embedding model, so merchants are matched offline. Add one to your LiteLLM (text-embedding-3-small, say) and save to use AI here.';
+  'O proxy não oferece um modelo de embeddings. O reconhecimento de estabelecimentos será feito sem conexão. Adicione um modelo, como text-embedding-3-small, ao seu LiteLLM e salve para usar IA.';
 export const PROXY_URL_PLACEHOLDER = 'http://host.docker.internal:4000';
-export const PROXY_URL_BLANK_MESSAGE = 'Enter the proxy URL, e.g. http://litellm:4000.';
-export const MODEL_BLANK_MESSAGE = 'Enter a model name.';
+export const PROXY_URL_BLANK_MESSAGE = 'Digite o URL do proxy, por exemplo http://litellm:4000.';
+export const MODEL_BLANK_MESSAGE = 'Digite um nome de modelo.';
 /** The two proxies on offer, nothing in between: the container that ships with the app, or one the user already runs. */
-export const BUNDLED_PROXY_LABEL = `${PRODUCT_NAME}'s own LiteLLM`;
-export const EXTERNAL_PROXY_LABEL = 'A LiteLLM I already run';
-export const BUNDLED_PROXY_DOWN_MESSAGE = `${PRODUCT_NAME}'s own LiteLLM is not answering.`;
+export const BUNDLED_PROXY_LABEL = `${PRODUCT_NAME} LiteLLM`;
+export const EXTERNAL_PROXY_LABEL = 'Um LiteLLM Eu já corro';
+export const BUNDLED_PROXY_DOWN_MESSAGE = `O LiteLLM do ${PRODUCT_NAME} não está respondendo.`;
 /** Instead of the proxy warnings while nothing uses the proxy (AI off, merchants matched offline). */
-export const AI_OFF_PROXY_MESSAGE = `AI is off, so ${PRODUCT_NAME} is not using the proxy. Turn AI on to check the connection.`;
+export const AI_OFF_PROXY_MESSAGE = `A IA está desligada, então ${PRODUCT_NAME} não está usando o proxy. Ligue a IA para verificar a conexão.`;
 export const REDACT_HELP =
-  'One per line. Always masked already: both your names, any run of six or more digits, UK postcodes, e-mail addresses and phone numbers. The original text never changes; only what leaves does.';
-export const NO_STATS_MESSAGE = 'Nothing to measure yet: approve a few lines the AI classified and the figures appear here.';
-export const NO_LAYOUTS_MESSAGE = 'No layouts learnt yet. A PDF the built-in parsers cannot read goes to the model once; its layout is kept here and the next one is read without AI.';
+  'Um por linha. Sempre mascarado já: ambos os seus nomes, qualquer execução de seis ou mais dígitos, códigos postais do Reino Unido, endereços de e-mail e números de telefone. O texto original nunca muda; só o que sai muda.';
+export const NO_STATS_MESSAGE = 'Nada a medir ainda: aprovar algumas linhas da IA classificada e os números aparecem aqui.';
+export const NO_LAYOUTS_MESSAGE = 'Nenhum layout aprendido ainda. Um PDF que os analisadores incorporados não possam ler vai para o modelo uma vez; seu layout é mantido aqui e o próximo é lido sem IA.';
 
 /** The usage jobs as the figures name them. */
 const USAGE_LABELS: Record<string, string> = {
-  chat: 'Categorising',
-  extraction: 'Reading PDFs',
-  audit: 'Monthly summary',
-  ask: 'Questions',
+  chat: 'Categorizando',
+  extraction: 'Lendo PDFs',
+  audit: 'Resumo mensal',
+  ask: 'Perguntas',
 };
 
 // ---------------------------------------------------------------------------
@@ -92,20 +92,20 @@ interface JobRow {
 }
 
 const JOBS: readonly JobRow[] = [
-  { job: 'chat', label: 'Categorising transactions', hint: 'Many small questions; a cheaper, faster model is fine.', mode: 'chat' },
-  { job: 'extraction', label: 'Reading awkward PDFs', hint: 'Only when the built-in parsers give up. Rare.', mode: 'chat' },
-  { job: 'audit', label: 'Monthly summary', hint: 'One call a month; a stronger model writes a better sentence.', mode: 'chat' },
-  { job: 'embedding', label: 'Merchant memory', hint: 'How merchants are turned into vectors so similar names match.', mode: 'embedding' },
+  { job: 'chat', label: 'Categorizar as transações', hint: 'Muitas perguntas pequenas; um modelo mais barato e mais rápido é bom.', mode: 'chat' },
+  { job: 'extraction', label: 'Lendo PDFs difíceis', hint: 'Só quando os analisadores se rendem.', mode: 'chat' },
+  { job: 'audit', label: 'Resumo mensal', hint: 'Uma chamada por mês; um modelo mais forte escreve uma frase melhor.', mode: 'chat' },
+  { job: 'embedding', label: 'Memória de estabelecimentos', hint: 'Como os estabelecimentos são transformados em vetores tão semelhantes nomes coincidem.', mode: 'embedding' },
 ];
 
 const CHAT_JOBS: readonly AiJob[] = ['chat', 'extraction', 'audit'];
 
 /** Short job names for the connection test results. */
 const TEST_LABELS: Record<AiJob, string> = {
-  chat: 'Categorising',
-  extraction: 'Reading PDFs',
-  audit: 'Monthly summary',
-  embedding: 'Merchant memory',
+  chat: 'Categorizando',
+  extraction: 'Lendo PDFs',
+  audit: 'Resumo mensal',
+  embedding: 'Memória de estabelecimentos',
 };
 
 /** The thresholds as typed: the two fractions edit as whole percentages, so 0.82 shows as 82. */
@@ -190,7 +190,7 @@ function jobsInPlay(form: AiForm): readonly AiJob[] {
 /** A blank URL simply cannot be saved yet; a malformed one is pointed out. */
 type ProxyUrlProblem = 'blank' | 'scheme';
 
-export const PROXY_URL_SCHEME_MESSAGE = 'The URL must start with http:// or https://.';
+export const PROXY_URL_SCHEME_MESSAGE = 'O URL deve começar com http:// ou https://.';
 
 function proxyUrlProblem(form: AiForm): ProxyUrlProblem | undefined {
   if (form.proxy.mode !== 'external') return undefined;
@@ -313,7 +313,7 @@ function optionsFor(available: AiModelOption[], mode: 'chat' | 'embedding', curr
     .filter((option) => option.mode === mode || option.mode === null)
     .map((option) => ({ value: option.name, label: modelLabel(option) }));
   if (current && !options.some((option) => option.value === current)) {
-    options.unshift({ value: current, label: `${current} (not listed by the proxy)` });
+    options.unshift({ value: current, label: `${current} (não listado pelo proxy)` });
   }
   return options;
 }
@@ -399,7 +399,7 @@ function ModelControl({ id, value, options, typed, placeholder, disabled, invali
 
 function rangeProblem(field: ThresholdField): string {
   const { min, max } = THRESHOLDS[field];
-  return `Enter a whole number between ${min} and ${max}.`;
+  return `Informe um número inteiro entre ${min} e ${max}.`;
 }
 
 /** One line of the connection test: the job, the model it used, how long it took, and why it failed. */
@@ -408,8 +408,8 @@ function TestLine({ job, result }: { job: AiJob; result: AiTestResult[AiJob] }) 
   if (result === null) {
     return (
       <li className="flex items-start gap-2 text-ink-3">
-        <Minus className="mt-0.5 h-4 w-4 shrink-0" role="img" aria-label="Off" />
-        <span>{label} · off</span>
+        <Minus className="mt-0.5 h-4 w-4 shrink-0" role="img" aria-label="Desativada" />
+        <span>{label} · desligado</span>
       </li>
     );
   }
@@ -421,11 +421,11 @@ function TestLine({ job, result }: { job: AiJob; result: AiTestResult[AiJob] }) 
       {result.ok ? (
         <CircleCheck className="mt-0.5 h-4 w-4 shrink-0 text-good-ink" role="img" aria-label="OK" />
       ) : (
-        <CircleAlert className="mt-0.5 h-4 w-4 shrink-0 text-critical-ink" role="img" aria-label="Failed" />
+        <CircleAlert className="mt-0.5 h-4 w-4 shrink-0 text-critical-ink" role="img" aria-label="Falhou" />
       )}
       <div className="min-w-0">
         <p className="text-ink">{parts.join(' · ')}</p>
-        {!result.ok && <p className="text-critical-ink">{result.error ?? 'The call failed.'}</p>}
+        {!result.ok && <p className="text-critical-ink">{result.error ?? 'A chamada falhou.'}</p>}
       </div>
     </li>
   );
@@ -436,7 +436,7 @@ function AiStatsBlock({ stats, symbolless = false }: { stats: AiStats; symbolles
   const rate = stats.acceptance_rate;
   const nothingYet = stats.classified === 0 && stats.usage.length === 0;
   return (
-    <Card icon={Gauge} title="How the AI is doing" description={`The last ${stats.window_days} days, and this month's usage.`}>
+    <Card icon={Gauge} title="Como está a IA?" description={`Os últimos ${stats.window_days} dias, e o uso deste mês.`}>
       {nothingYet ? (
         <p className="text-sm text-ink-2">{NO_STATS_MESSAGE}</p>
       ) : (
@@ -444,28 +444,28 @@ function AiStatsBlock({ stats, symbolless = false }: { stats: AiStats; symbolles
           <dl className="grid gap-3 sm:grid-cols-3">
             <StatTile
               as="dl-item"
-              label="Suggestions accepted"
+              label="Sugestões aceites"
               value={rate === null ? '—' : `${Math.round(rate * 100)}%`}
-              hint={rate === null ? 'None approved yet' : `${stats.accepted} of ${plural(stats.approved, 'approved line')} kept as suggested`}
+              hint={rate === null ? 'Nenhuma linha aprovada ainda' : `${stats.accepted} de ${plural(stats.approved, 'linha aprovada', 'linhas aprovadas')} mantidos como sugerido`}
             />
-            <StatTile as="dl-item" label="Lines classified by the AI" value={formatCount(stats.classified)} />
+            <StatTile as="dl-item" label="Linhas classificadas pela IA" value={formatCount(stats.classified)} />
             <StatTile
               as="dl-item"
-              label="Requests this month"
+              label="Pedidos este mês"
               value={formatCount(stats.usage.reduce((n, u) => n + u.requests, 0))}
-              hint={symbolless ? undefined : 'Counts only; prompts are never stored'}
+              hint={symbolless ? undefined : 'Apenas conta; as mensagens nunca são armazenadas'}
             />
           </dl>
           {stats.usage.length > 0 && (
-            <ul aria-label="Usage per job this month" className="divide-y divide-hairline text-sm">
+            <ul aria-label="Uso por tarefa este mês" className="divide-y divide-hairline text-sm">
               {stats.usage.map((u) => (
                 <li key={u.job} className="flex flex-wrap items-center justify-between gap-2 py-1.5">
                   <span className="text-ink">{USAGE_LABELS[u.job] ?? u.job}</span>
                   <span className="tabular text-ink-2">
-                    {plural(u.requests, 'request')}
-                    {u.failures > 0 && `, ${plural(u.failures, 'failure')}`}
+                    {plural(u.requests, 'solicitação', 'solicitações')}
+                    {u.failures > 0 && `, ${plural(u.failures, 'falha', 'falhas')}`}
                     {u.prompt_tokens + u.completion_tokens > 0 &&
-                      ` · ${formatCount(u.prompt_tokens)} in / ${formatCount(u.completion_tokens)} out tokens`}
+                      `· ${formatCount(u.prompt_tokens)} in / ${formatCount(u.completion_tokens)} fichas de saída`}
                   </span>
                 </li>
               ))}
@@ -480,31 +480,31 @@ function AiStatsBlock({ stats, symbolless = false }: { stats: AiStats; symbolles
 /** Learnt PDF layouts with a delete each; the next statement of a deleted kind goes to the model again. */
 function LayoutsBlock({ layouts, onDelete }: { layouts: PdfLayoutOut[]; onDelete: (layout: PdfLayoutOut) => Promise<void> }) {
   return (
-    <Card icon={FileSearch} title="Learnt PDF layouts" description="Statement layouts the model described once, read without AI since.">
+    <Card icon={FileSearch} title="Leituras em PDF aprendidas" description="A extrato estabelece o modelo descrito uma vez, lido sem IA desde então.">
       {layouts.length === 0 ? (
         <p className="text-sm text-ink-2">{NO_LAYOUTS_MESSAGE}</p>
       ) : (
-        <ul aria-label="Learnt layouts" className="divide-y divide-hairline text-sm">
+        <ul aria-label="Modelos de extrato aprendidos" className="divide-y divide-hairline text-sm">
           {layouts.map((layout) => {
-            const name = layout.institution || 'Unknown institution';
+            const name = layout.institution || 'Instituição desconhecida';
             return (
               <li key={layout.id} className="flex flex-wrap items-center justify-between gap-2 py-2 first:pt-0 last:pb-0">
                 <div className="min-w-0">
                   <p className="font-medium text-ink">{name}</p>
                   <p className="text-xs text-ink-3">
-                    Learnt {formatDate(layout.created_at)} · used {plural(layout.times_used, 'time')}
-                    {layout.last_used_at && `, last ${formatDate(layout.last_used_at)}`}
+                    Aprendido {formatDate(layout.created_at)} · usado {plural(layout.times_used, 'vez', 'vezes')}
+                    {layout.last_used_at && `, últimos ${formatDate(layout.last_used_at)}`}
                   </p>
                 </div>
                 <ConfirmButton
                   tone="danger"
                   icon={Trash2}
                   iconOnly
-                  ariaLabel={`Forget the ${name} layout`}
-                  confirmLabel={`Forget the ${name} layout? The next such statement goes to the model again.`}
+                  ariaLabel={`Esqueça o layout ${name}`}
+                  confirmLabel={`Esquecer o layout ${name}? A próxima tal extrato vai para o modelo novamente.`}
                   onConfirm={() => onDelete(layout)}
                 >
-                  Forget
+                  Esquecer
                 </ConfirmButton>
               </li>
             );
@@ -610,11 +610,11 @@ export function AiPanel() {
 
   if (!saved || !form) {
     return (
-      <Card icon={Sparkles} title="AI">
+      <Card icon={Sparkles} title="IA">
         {loadError ? (
           <ErrorMessage message={loadError} onRetry={() => setAttempt((a) => a + 1)} />
         ) : (
-          <LoadingState label="Loading the AI setup" rows={3} />
+          <LoadingState label="A carregar a configuração da IA" rows={3} />
         )}
       </Card>
     );
@@ -697,22 +697,21 @@ export function AiPanel() {
     <form ref={formRef} onSubmit={save} noValidate className="space-y-6">
       <Card
         icon={Sparkles}
-        title="AI"
-        description={saved.stored ? undefined : 'Nothing saved yet: these are the defaults from config.yaml and .env.'}
+        title="IA"
+        description={saved.stored ? undefined : 'As configurações padrão vêm dos arquivos config.yaml e .env.'}
         actions={
           <Badge tone={form.enabled ? 'green' : 'neutral'} dot>
-            {form.enabled ? 'On' : 'Off'}
+            {form.enabled ? 'Ativada' : 'Desativada'}
           </Badge>
         }
       >
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
             <p id={f('use-ai')} className="text-sm font-semibold text-ink">
-              Use AI
+              Usar IA
             </p>
             <p id={f('use-ai-hint')} className="mt-0.5 max-w-prose text-sm text-ink-2">
-              Categorises new merchants, reads PDFs the parsers cannot, and writes the monthly summary. When off, {PRODUCT_NAME} uses
-              only your rules and the merchants it has already learnt.
+              Categoriza novos estabelecimentos, lê PDFs que os analisadores não conseguem e escreve o resumo mensal. {PRODUCT_NAME} usa apenas as suas regras e os estabelecimentos que já aprendeu.
             </p>
           </div>
           <button
@@ -731,22 +730,22 @@ export function AiPanel() {
         <dl className="mt-5 grid gap-3 sm:grid-cols-3">
           <StatTile
             as="dl-item"
-            label="Proxy reachable"
-            value={reachable ? 'Yes' : 'No'}
+            label="Proxy acessível"
+            value={reachable ? 'Sim' : 'Não'}
             hint={
               <span translate="no" className="break-all font-mono">
                 {saved.proxy.url}
               </span>
             }
           />
-          <StatTile as="dl-item" label="Models available" value={saved.available_models.length} />
-          <StatTile as="dl-item" label="Learnt merchants" value={saved.memory_rows} />
+          <StatTile as="dl-item" label="Modelos disponíveis" value={saved.available_models.length} />
+          <StatTile as="dl-item" label="Estabelecimentos memorizados" value={saved.memory_rows} />
         </dl>
       </Card>
 
-      <Card icon={Server} title="Proxy" description={`Where ${PRODUCT_NAME} sends its AI calls. LiteLLM holds the provider keys either way.`}>
+      <Card icon={Server} title="Proxy" description={`Onde ${PRODUCT_NAME} envia suas chamadas de IA. LiteLLM detém as chaves do provedor de qualquer forma.`}>
         <fieldset className="space-y-3">
-          <legend className="sr-only">Which LiteLLM proxy to use</legend>
+          <legend className="sr-only">Que proxy LiteLLM usar</legend>
           <RadioOption
             id={f('proxy-bundled')}
             name={f('proxy-mode')}
@@ -756,9 +755,8 @@ export function AiPanel() {
             label={BUNDLED_PROXY_LABEL}
             hint={
               <>
-                The container that ships with {PRODUCT_NAME} (<code translate="no" className="font-mono">docker compose</code>, profile{' '}
-                <code translate="no" className="font-mono">bundled-litellm</code>), at <code translate="no" className="font-mono">{saved.proxy.bundled_url}</code>.
-                Provider keys go in <code translate="no" className="font-mono">.env</code>.
+                O contentor que transporta com {PRODUCT_NAME} (<code translate="no" className="font-mono">docker compose</code>, perfil{' '}
+                <code translate="no" className="font-mono">bundled-litellm</code>), em <code translate="no" className="font-mono">{saved.proxy.bundled_url}</code>. Chaves de provedor entrar <code translate="no" className="font-mono">.env</code>.
               </>
             }
             onChange={chooseProxy}
@@ -772,11 +770,11 @@ export function AiPanel() {
             label={EXTERNAL_PROXY_LABEL}
             hint={
               <>
-                Anywhere {PRODUCT_NAME}'s containers can reach; enter its URL and key below.
+                Em qualquer lugar {PRODUCT_NAME}Os recipientes podem chegar; insira o seu URL e a chave abaixo.
                 {envUrl && (
                   <>
                     {' '}
-                    <code translate="no" className="font-mono">.env</code> suggests <code translate="no" className="font-mono">{envUrl}</code>.
+                    <code translate="no" className="font-mono">.env</code> sugere <code translate="no" className="font-mono">{envUrl}</code>.
                   </>
                 )}
               </>
@@ -793,9 +791,8 @@ export function AiPanel() {
         {bundledDown && (
           <Notice tone="warning" className="mt-4">
             <p>
-              {BUNDLED_PROXY_DOWN_MESSAGE} Set <code translate="no" className="font-mono">COMPOSE_PROFILES=bundled-litellm</code> in{' '}
-              <code translate="no" className="font-mono">.env</code> and run <code translate="no" className="font-mono">docker compose up -d</code> to start it, or
-              choose a LiteLLM you already run.
+              {BUNDLED_PROXY_DOWN_MESSAGE} Definir <code translate="no" className="font-mono">COMPOSE_PROFILES=bundled-litellm</code> em{' '}
+              <code translate="no" className="font-mono">.env</code> e correr <code translate="no" className="font-mono">docker compose up -d</code> para iniciar, ou escolher um LiteLLM que você já executar.
             </p>
           </Notice>
         )}
@@ -803,8 +800,8 @@ export function AiPanel() {
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             <Field
               id={f('proxy-url')}
-              label="Proxy URL"
-              help={`Use host.docker.internal for a LiteLLM running on the same machine as ${PRODUCT_NAME}'s containers.`}
+              label="URL do Proxy"
+              help={`Use host.docker.internal para um LiteLLM rodando na mesma máquina que os containers de ${PRODUCT_NAME}.`}
               problem={urlProblem}
             >
               <input
@@ -824,11 +821,11 @@ export function AiPanel() {
             </Field>
             <Field
               id={f('proxy-key')}
-              label="API key"
-              help="The master key of your proxy. It is stored on the server and never shown again."
+              label="Chave da API"
+              help="A chave- mestra do seu 'proxy'. Está guardada no servidor e nunca mais foi mostrada."
               aside={
                 <Badge tone={saved.proxy.has_key ? 'green' : 'neutral'} dot>
-                  {saved.proxy.has_key ? 'Key set' : 'No key'}
+                  {saved.proxy.has_key ? 'Conjunto de teclas' : 'Nenhuma chave'}
                 </Badge>
               }
             >
@@ -836,7 +833,7 @@ export function AiPanel() {
                 id={f('proxy-key')}
                 type="password"
                 className={cx(inputBase, 'font-mono')}
-                placeholder={saved.proxy.has_key ? 'Leave blank to keep the saved key' : 'Master key of your proxy…'}
+                placeholder={saved.proxy.has_key ? 'Deixe em branco para manter a chave gravada' : 'Chave principal do seu proxy…'}
                 value={form.proxy.api_key}
                 autoComplete="off"
                 spellCheck={false}
@@ -849,7 +846,7 @@ export function AiPanel() {
         )}
       </Card>
 
-      <Card icon={Brain} title="Which model does what" description="The names are the ones the proxy offers; the same model can do more than one job.">
+      <Card icon={Brain} title="Que modelo faz o quê?" description="Os nomes são os que o proxy oferece; o mesmo modelo pode fazer mais de um trabalho.">
         {!reachable && !proxyIdle && (
           <Notice tone="warning" className="mb-4">
             {MODEL_LIST_UNAVAILABLE_MESSAGE}
@@ -875,7 +872,7 @@ export function AiPanel() {
                     value={form.models[row.job]}
                     options={optionsFor(saved.available_models, row.mode, form.models[row.job])}
                     typed={typedModels}
-                    placeholder={row.mode === 'embedding' ? 'e.g. text-embedding-3-small…' : 'e.g. cheap-chat…'}
+                    placeholder={row.mode === 'embedding' ? 'Por exemplo, texto-embutindo 3-pequeno…' : 'Por exemplo, conversa fiada…'}
                     disabled={busy || (chatJob && !form.enabled)}
                     invalid={invalid}
                     onChange={(value) => setModel(row.job, value)}
@@ -893,7 +890,7 @@ export function AiPanel() {
                         aria-describedby={noEmbeddingModel ? `${id}-offline-note` : undefined}
                         onChange={(e) => edit((prev) => ({ ...prev, embedding_provider: e.target.checked ? 'hash' : 'litellm' }))}
                       />
-                      Offline, no AI
+                      Desligado, sem IA
                     </label>
                     {noEmbeddingModel && (
                       <p id={`${id}-offline-note`} className="flex items-start gap-2 text-xs text-ink-3">
@@ -909,14 +906,14 @@ export function AiPanel() {
         </div>
       </Card>
 
-      <Card icon={ShieldCheck} title="Privacy" description="What is masked before any text leaves for a model.">
-        <Field id={f('redact')} label="Also redact these words" help={REDACT_HELP}>
+      <Card icon={ShieldCheck} title="Privacidade" description="O que é mascarado antes de qualquer texto deixa para um modelo.">
+        <Field id={f('redact')} label="Também redigir estas palavras" help={REDACT_HELP}>
           <textarea
             id={f('redact')}
             className={cx(inputBase, 'min-h-[5rem] font-mono')}
             rows={3}
             value={form.redact_words}
-            placeholder={'e.g. a street name\nan employer'}
+            placeholder={'Por exemplo, um nome de rua de um empregador'}
             spellCheck={false}
             disabled={busy}
             aria-describedby={`${f('redact')}-help`}
@@ -932,7 +929,7 @@ export function AiPanel() {
         <ErrorMessage message={layoutError} onDismiss={() => setLayoutError(null)} />
       </div>
 
-      <Card icon={SlidersHorizontal} title="Fine-tuning" description="The thresholds behind those jobs. The defaults suit most households.">
+      <Card icon={SlidersHorizontal} title="Ajuste fino" description="Os limiares por trás desses empregos. Os padrões se adequam à maioria das famílias.">
         <details onToggle={(e) => setTuningOpen(e.currentTarget.open)}>
           <summary
             className={cx(
@@ -941,13 +938,13 @@ export function AiPanel() {
             )}
           >
             {tuningOpen ? <ChevronDown className="h-4 w-4" aria-hidden="true" /> : <ChevronRight className="h-4 w-4" aria-hidden="true" />}
-            {tuningOpen ? 'Hide fine-tuning' : 'Show fine-tuning'}
+            {tuningOpen ? 'Esconder afinação' : 'Mostrar afinação'}
           </summary>
           <div className="mt-4 grid gap-5 sm:grid-cols-2">
             <Field
               id={f('similarity')}
-              label="Memory confidence"
-              help={`Below this, ${PRODUCT_NAME} asks the AI instead of trusting a remembered merchant.`}
+              label="Confiança na memória"
+              help={`Abaixo disso, ${PRODUCT_NAME} pede a IA em vez de confiar em um estabelecimento lembrado.`}
               problem={problem('similarity')}
               readout={similarityReadout}
             >
@@ -967,10 +964,10 @@ export function AiPanel() {
             </Field>
             <Field
               id={f('top-k')}
-              label="Examples shown to the AI"
-              help="Remembered merchants shown alongside a new one so the answer matches your habits."
+              label="Exemplos mostrados para a IA"
+              help="Mercadores lembrados mostrados ao lado de um novo, de modo que a resposta corresponde aos seus hábitos."
               problem={problem('top_k')}
-              readout={plural(Number(form.thresholds.top_k) || 0, 'example')}
+              readout={plural(Number(form.thresholds.top_k) || 0, 'exemplo', 'exemplos')}
             >
               <input
                 id={f('top-k')}
@@ -989,8 +986,8 @@ export function AiPanel() {
             </Field>
             <Field
               id={f('deviation')}
-              label="Flag a bill when it moves more than"
-              help="The monthly summary points out a regular merchant whose total moved by more than this."
+              label="Marcar uma conta quando ela se move mais do que"
+              help="O resumo mensal aponta um estabelecimento regular cujo total se moveu por mais do que isso."
               problem={problem('deviation')}
               readout={`${form.thresholds.deviation}%`}
             >
@@ -1014,10 +1011,10 @@ export function AiPanel() {
             </Field>
             <Field
               id={f('lookback')}
-              label="Months of history to compare"
-              help="How far back the summary looks for what a bill usually costs."
+              label="Meses de história a comparar"
+              help="Quanto tempo atrás o resumo procura o que uma conta normalmente custa."
               problem={problem('lookback')}
-              readout={plural(Number(form.thresholds.lookback) || 0, 'month')}
+              readout={plural(Number(form.thresholds.lookback) || 0, 'mês', 'meses')}
             >
               <input
                 id={f('lookback')}
@@ -1052,24 +1049,23 @@ export function AiPanel() {
                   disabled={busy}
                   onChange={(e) => setClearMemory(e.target.checked)}
                 />
-                Clear the merchant memory and switch
+                Limpar a memória mercante e alternar
               </label>
             }
           >
-            Changing how merchants are remembered resets the merchant memory
-            {saved.memory_rows > 0 ? ` (${plural(saved.memory_rows, 'learnt merchant')})` : ''}. They will be learnt again as you
-            approve transactions.
+            Mudar a forma como os estabelecimentos são lembrados redefine a memória dos estabelecimentos
+            {saved.memory_rows > 0 ? ` (${plural(saved.memory_rows, 'estabelecimento memorizado', 'estabelecimentos memorizados')})` : ''}Eles serão aprendidos novamente como você aprova transações.
           </Notice>
         )}
         <div className="flex flex-wrap items-center gap-2">
           <button type="button" className={btnSecondary} onClick={test} disabled={busy || !valid}>
             <PlugZap className={cx('h-4 w-4', testing && 'animate-pulse')} aria-hidden="true" />
-            {testing ? 'Testing…' : 'Test connection'}
+            {testing ? 'Testando…' : 'Conexão de teste'}
           </button>
           {/* Enabled while there is a change to send or a problem to point at: pressing it then moves focus to the problem. */}
           <button type="submit" className={btnPrimary} disabled={saving || (valid && !dirty)}>
             {saving && <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" />}
-            {saving ? 'Saving…' : 'Save changes'}
+            {saving ? 'Salvando…' : 'Salvar alterações'}
           </button>
         </div>
         <ErrorMessage message={saveError} onDismiss={() => setSaveError(null)} />
@@ -1083,8 +1079,8 @@ export function AiPanel() {
         <div aria-live="polite">
           {results && (
             <div className={cardInset}>
-              <p className={eyebrow}>Connection test</p>
-              <ul aria-label="Connection test results" className="mt-2 space-y-2 text-sm">
+              <p className={eyebrow}>Teste de conexão</p>
+              <ul aria-label="Resultados do teste de conexão" className="mt-2 space-y-2 text-sm">
                 {JOBS.map((row) => (
                   <TestLine key={row.job} job={row.job} result={results[row.job]} />
                 ))}
@@ -1097,14 +1093,14 @@ export function AiPanel() {
       <p className="text-xs text-ink-3">
         {external ? (
           <>
-            Provider API keys never appear here. They live in your LiteLLM's own configuration, as does the list of models;{' '}
-            {PRODUCT_NAME} only holds the proxy's key.
+            As chaves da API do provedor nunca aparecem aqui. Elas vivem na própria configuração do seu LiteLLM, assim como a lista de modelos;{' '}
+            {PRODUCT_NAME} Só tem a chave do procurador.
           </>
         ) : (
           <>
-            API keys never appear here. They live in <code translate="no" className="font-mono">.env</code> on the server and the list of models in{' '}
-            <code translate="no" className="font-mono">litellm/config.yaml</code>; after changing either, run{' '}
-            <code translate="no" className="font-mono">docker compose up -d litellm</code>.
+            As teclas API nunca aparecem aqui. Eles vivem em <code translate="no" className="font-mono">.env</code> no servidor e na lista de modelos em{' '}
+            <code translate="no" className="font-mono">litellm/config.yaml</code>; depois de mudar qualquer um dos dois, executar{' '}
+            <code translate="no" className="font-mono">docker compor-se -d litellm</code>.
           </>
         )}
       </p>

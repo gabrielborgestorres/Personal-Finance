@@ -110,23 +110,23 @@ export function ClaimTypeHelp({ tipKey, className }: Props) {
         onClick={toggle}
       >
         <Info className="h-3.5 w-3.5" aria-hidden="true" />
-        What do the claim types mean?
+        O que significam os tipos de lançamento?
       </button>
       {open && (
         <section
           id={panelId}
-          aria-label="What the claim types mean"
+          aria-label="O que significam os tipos de lançamentos"
           className="mt-2 rounded-xl border border-hairline bg-surface-2 px-4 py-3 text-sm"
         >
           <div className="flex items-start justify-between gap-3">
             <p className="font-medium text-ink">
-              {tipShowing ? 'Before you start: the claim type decides who pays for a line.' : 'The claim type decides who pays for a line.'}
+              {tipShowing ? 'Antes de começar: o tipo de lançamento decide quem paga uma linha.' : 'O tipo de lançamento decide quem paga uma linha.'}
             </p>
             {!tipShowing && (
               <button
                 type="button"
                 className={cx(btnGhost, btnSmall, '-mr-2 -mt-1 px-1.5')}
-                aria-label="Close the explanation"
+                aria-label="Fechar a explicação"
                 onClick={() => setOpen(false)}
               >
                 <X className="h-3.5 w-3.5" aria-hidden="true" />
@@ -145,14 +145,14 @@ export function ClaimTypeHelp({ tipKey, className }: Props) {
             ))}
           </dl>
           <p className="mt-3 text-ink-2">
-            <span className="font-medium text-ink">Example: </span>
-            {`${symbol}20 of ${first(names.primary)}'s on ${first(names.secondary)}'s card is "${claimTypeLabel('primary_personal', names)}": ${first(names.primary)} pays ${first(names.secondary)} back ${symbol}20. On ${first(names.primary)}'s own card, Personal and "${claimTypeLabel('primary_personal', names)}" come to the same thing.`}
+            <span className="font-medium text-ink">Exemplo: </span>
+            {`${symbol}20 de ${first(names.primary)} no cartão de ${first(names.secondary)} é "${claimTypeLabel('primary_personal', names)}": ${first(names.primary)} paga ${first(names.secondary)} de volta ${symbol}20. Em cartão próprio de ${first(names.primary)}, Personal e "${claimTypeLabel('primary_personal', names)}" vêm para a mesma coisa.`}
           </p>
-          <p className="mt-1 text-xs text-ink-3">Hover over a claim type on any line to see exactly what it does there.</p>
+          <p className="mt-1 text-xs text-ink-3">Hover sobre um tipo de lançamento em qualquer linha para ver exatamente o que ele faz lá.</p>
           {tipShowing && (
             <div className="mt-3">
               <button type="button" className={cx(btnSecondary, btnSmall)} onClick={dismissTip}>
-                Got it
+                Entendido.
               </button>
             </div>
           )}

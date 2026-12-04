@@ -6,25 +6,25 @@ export function toNumber(value: Money | number | null | undefined): number {
   return typeof value === 'number' ? value : Number(value);
 }
 
-/** UK grouping and decimals for every figure (the app is en-GB throughout). */
-const AMOUNT = new Intl.NumberFormat('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const COUNT = new Intl.NumberFormat('en-GB');
+/** Brazilian grouping and decimal separators. */
+const AMOUNT = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const COUNT = new Intl.NumberFormat('pt-BR');
 
-/** A whole-number count with thousands grouping: `formatCount(12345)` -> `12,345`. */
+/** A whole-number count with thousands grouping: `formatCount(12345)` -> `12.345`. */
 export function formatCount(n: number): string {
   return COUNT.format(n);
 }
 
 /**
- * Formats money for display: `formatMoney("-12.34", "£")` -> `-£12.34`,
- * `formatMoney("1234.5", "£")` -> `£1,234.50`. Non-numeric input renders as an em dash.
+ * Formats money for display: `formatMoney("-12.34", "£")` -> `-£ 12,34`,
+ * `formatMoney("1234.5", "£")` -> `£ 1.234,50`. Non-numeric input renders as an em dash.
  */
 export function formatMoney(value: Money | number | null | undefined, symbol: string): string {
   const n = toNumber(value);
   if (!Number.isFinite(n)) return '—';
   const rounded = Math.round(Math.abs(n) * 100) / 100;
   const negative = n < 0 && rounded !== 0;
-  return `${negative ? '-' : ''}${symbol}${AMOUNT.format(rounded)}`;
+  return `${negative ? '-' : ''}${symbol ? `${symbol}\u00a0` : ''}${AMOUNT.format(rounded)}`;
 }
 
 /** Like formatMoney but with an explicit leading `+` for positive values. */
@@ -42,11 +42,25 @@ export function moneyTone(value: Money | number | null | undefined): string {
   return n < 0 ? 'text-critical-ink' : 'text-good-ink';
 }
 
-/** Normalises a user-typed amount to a two-decimal string, or null if invalid. */
-export function normaliseAmountInput(raw: string): string | null {
-  const cleaned = raw.replace(/[^\d.-]/g, '');
-  if (!cleaned) return null;
-  const n = Number(cleaned);
+/** Converts a typed amount to the canonical decimal string used by the API. */
+export function normaliseAmountInput(raw: string, strict = false): string | null {
+  const cleaned = raw.trim().replace(/(?:R\$|US\$|[£€$]|\s)/g, '');
+  let canonical = cleaned;
+  if (/^-?\d{1,3}(?:\.\d{3})+,\d+$/.test(cleaned)) {
+    canonical = cleaned.replace(/\./g, '').replace(',', '.');
+  } else if (/^-?\d{1,3}(?:,\d{3})+\.\d+$/.test(cleaned)) {
+    canonical = cleaned.replace(/,/g, '');
+  } else if (!strict && /^-?\d{1,3}(?:,\d{3})+$/.test(cleaned)) {
+    canonical = cleaned.replace(/,/g, '');
+  } else if (/^-?\d{1,3}(?:\.\d{3})+$/.test(cleaned)) {
+    canonical = cleaned.replace(/\./g, '');
+  } else {
+    canonical = cleaned.replace(',', '.');
+  }
+
+  if (!/^-?(?:\d+(?:\.\d*)?|\.\d+)$/.test(canonical)) return null;
+  if (strict && /\.\d{3,}$/.test(canonical)) return null;
+  const n = Number(canonical);
   if (!Number.isFinite(n)) return null;
   return (Math.round(n * 100) / 100).toFixed(2);
 }

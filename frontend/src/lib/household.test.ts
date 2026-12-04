@@ -25,7 +25,7 @@ describe('household form', () => {
     const form = householdFormFrom(household());
     expect(splitPreview(form)).toBeNull();
     const equal = splitPreview({ ...form, split_strategy: 'equal_50_50' });
-    expect(splitPreviewText(equal!, { primary: 'Alex', secondary: 'Sam' })).toBe('Alex 50.0% · Sam 50.0%');
+    expect(splitPreviewText(equal!, { primary: 'Alex', secondary: 'Sam' })).toBe("Alex 50,0% · Sam 50,0%");
     const noIncome = { ...form, primary: { ...form.primary, base_salary_pa: '' }, secondary: { ...form.secondary, base_salary_pa: '0' } };
     expect(splitPreview(noIncome)).toBeNull();
     expect(parseHouseholdForm(noIncome).problems.split_strategy).toBeUndefined();

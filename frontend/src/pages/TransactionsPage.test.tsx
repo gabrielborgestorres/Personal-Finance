@@ -59,18 +59,18 @@ describe('<TransactionsPage />', () => {
 
     renderWithProviders(<TransactionsPage />, { route: '/transactions?include_transfers=false' });
     await screen.findByRole('button', { name: 'Ocado' });
-    expect(screen.getByText('2 transactions match')).toBeInTheDocument();
+    expect(screen.getByText("2 transações correspondência")).toBeInTheDocument();
     // The icon-only ⇆ header still names its column, and each toggle names its merchant.
-    expect(screen.getByRole('columnheader', { name: 'Transfer' })).toBeInTheDocument();
-    expect(screen.getByRole('checkbox', { name: 'Mark Uber as a transfer' })).not.toBeChecked();
+    expect(screen.getByRole('columnheader', { name: 'Transferência' })).toBeInTheDocument();
+    expect(screen.getByRole('checkbox', { name: "Marcar Uber como transferência" })).not.toBeChecked();
 
-    await user.click(screen.getByLabelText('Mark Ocado as a transfer'));
+    await user.click(screen.getByLabelText("Marcar Ocado como transferência"));
 
     await waitFor(() => expect(calls.some((c) => c.method === 'PATCH')).toBe(true));
     expect(calls.find((c) => c.method === 'PATCH')?.body).toEqual({ is_internal_transfer: true });
     await waitFor(() => expect(screen.queryByRole('button', { name: 'Ocado' })).not.toBeInTheDocument());
     expect(screen.getByRole('button', { name: 'Uber' })).toBeInTheDocument();
-    expect(screen.getByText('1 transaction match')).toBeInTheDocument();
+    expect(screen.getByText("1 transaction correspondência")).toBeInTheDocument();
   });
 
   it('keeps the row in place when transfers are included', async () => {
@@ -84,11 +84,11 @@ describe('<TransactionsPage />', () => {
 
     renderWithProviders(<TransactionsPage />, { route: '/transactions' });
     await screen.findByRole('button', { name: 'Ocado' });
-    await user.click(screen.getByLabelText('Mark Ocado as a transfer'));
+    await user.click(screen.getByLabelText("Marcar Ocado como transferência"));
 
-    await waitFor(() => expect(screen.getByLabelText('Mark Ocado as a transfer')).toBeChecked());
+    await waitFor(() => expect(screen.getByLabelText("Marcar Ocado como transferência")).toBeChecked());
     expect(screen.getByRole('button', { name: 'Ocado' })).toBeInTheDocument();
-    expect(screen.getByText('2 transactions match')).toBeInTheDocument();
+    expect(screen.getByText("2 transações correspondência")).toBeInTheDocument();
   });
 
   it('shows the search text from the URL and sends only the literal "Uncategorized" as a category', async () => {
@@ -101,11 +101,11 @@ describe('<TransactionsPage />', () => {
     renderWithProviders(<TransactionsPage />, { route: '/transactions?q=ocado' });
     await screen.findByRole('button', { name: 'Ocado' });
 
-    expect(screen.getByLabelText('Search')).toHaveValue('ocado');
-    const category = screen.getByLabelText('Category for Ocado');
+    expect(screen.getByLabelText('Procurar')).toHaveValue('ocado');
+    const category = screen.getByLabelText("Categoria para Ocado");
     expect(categoryValue(category)).toBe('Uncategorized');
     await userEvent.setup().click(category);
-    const values = within(screen.getByRole('listbox', { name: 'Categories' }))
+    const values = within(screen.getByRole('listbox', { name: 'Categorias' }))
       .getAllByRole('option')
       .map((o) => o.dataset.value);
     expect(values).not.toContain('');
@@ -121,10 +121,10 @@ describe('<TransactionsPage />', () => {
 
     renderWithProviders(<TransactionsPage />, { route: '/transactions?claim_type=shared_equal' });
     await screen.findByRole('button', { name: 'Ocado' });
-    expect(screen.getByLabelText('Claim type')).toHaveValue('shared_equal');
+    expect(screen.getByLabelText('Tipo de rateio')).toHaveValue('shared_equal');
     expect(calls.some((c) => c.url.includes('claim_type=shared_equal'))).toBe(true);
 
-    await user.selectOptions(screen.getByLabelText('Claim type'), 'personal');
+    await user.selectOptions(screen.getByLabelText('Tipo de rateio'), 'personal');
     await waitFor(() => expect(calls.some((c) => c.url.includes('claim_type=personal'))).toBe(true));
   });
 
@@ -144,20 +144,20 @@ describe('<TransactionsPage />', () => {
     await screen.findByRole('button', { name: 'Ocado' });
     expect(lastList()).toContain('sort=date&order=desc');
 
-    const amount = screen.getByRole('button', { name: 'Amount' });
+    const amount = screen.getByRole('button', { name: 'Valor' });
     await user.click(amount);
     await waitFor(() => expect(lastList()).toContain('sort=amount&order=desc'));
-    expect(screen.getByRole('columnheader', { name: 'Amount' })).toHaveAttribute('aria-sort', 'descending');
-    await user.click(screen.getByRole('button', { name: 'Amount' }));
+    expect(screen.getByRole('columnheader', { name: 'Valor' })).toHaveAttribute('aria-sort', 'descending');
+    await user.click(screen.getByRole('button', { name: 'Valor' }));
     await waitFor(() => expect(lastList()).toContain('sort=amount&order=asc'));
     // A third click goes back to newest first.
-    await user.click(screen.getByRole('button', { name: 'Amount' }));
+    await user.click(screen.getByRole('button', { name: 'Valor' }));
     await waitFor(() => expect(lastList()).toContain('sort=date&order=desc'));
 
-    await user.click(screen.getByRole('button', { name: 'Transaction' }));
+    await user.click(screen.getByRole('button', { name: 'Transação' }));
     await waitFor(() => expect(lastList()).toContain('sort=merchant&order=asc'));
     // The phone menu shows the same order.
-    expect(screen.getByLabelText('Sort by')).toHaveValue('merchant:asc');
+    expect(screen.getByLabelText('Ordenar por')).toHaveValue('merchant:asc');
   });
 
   it('approves a waiting line from its row', async () => {
@@ -173,12 +173,12 @@ describe('<TransactionsPage />', () => {
     });
 
     renderWithProviders(<TransactionsPage />, { route: '/transactions' });
-    await user.click(await screen.findByRole('button', { name: 'Approve Ocado' }));
+    await user.click(await screen.findByRole('button', { name: "Aprovar Ocado" }));
 
     await waitFor(() => expect(calls.some((c) => c.method === 'POST')).toBe(true));
     expect(calls.find((c) => c.method === 'POST')?.body).toEqual({ remember: true });
     // Approved: the button goes, the status says so.
-    await waitFor(() => expect(screen.queryByRole('button', { name: 'Approve Ocado' })).not.toBeInTheDocument());
+    await waitFor(() => expect(screen.queryByRole('button', { name: "Aprovar Ocado" })).not.toBeInTheDocument());
   });
 
   it('makes rows in a closed period read-only and says so', async () => {
@@ -191,12 +191,12 @@ describe('<TransactionsPage />', () => {
     renderWithProviders(<TransactionsPage />, { route: '/transactions?period=2026-03' });
     await screen.findByRole('button', { name: 'Ocado' });
 
-    expect(await screen.findByText(/March 2026 is closed/)).toBeInTheDocument();
-    await waitFor(() => expect(screen.getByLabelText('Category for Ocado')).toBeDisabled());
-    expect(screen.getByLabelText('Mark Ocado as a transfer')).toBeDisabled();
+    expect(await screen.findByText(/março de 2026 está fechado/)).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByLabelText("Categoria para Ocado")).toBeDisabled());
+    expect(screen.getByLabelText("Marcar Ocado como transferência")).toBeDisabled();
     screen.getAllByRole('button', { name: /^Delete (Ocado|Uber)$/ }).forEach((b) => expect(b).toBeDisabled());
     screen.getAllByRole('button', { name: /^Split / }).forEach((b) => expect(b).toBeDisabled());
-    expect(screen.getAllByText('Period closed').length).toBe(2);
+    expect(screen.getAllByText('Período encerrado').length).toBe(2);
   });
 
   it('shows a split transaction as a badge with one editable row per part', async () => {
@@ -209,23 +209,23 @@ describe('<TransactionsPage />', () => {
     renderWithProviders(<TransactionsPage />, { route: '/transactions' });
     await screen.findByRole('button', { name: 'Ocado' });
 
-    expect(screen.getByText('Split into 2 parts')).toBeInTheDocument();
+    expect(screen.getByText("Dividir em 2 partes")).toBeInTheDocument();
     // The parent's own category and claim type are no longer editable; each part's are.
-    expect(screen.queryByLabelText('Category for Ocado')).not.toBeInTheDocument();
-    expect(screen.queryByLabelText('Claim type for Ocado')).not.toBeInTheDocument();
-    expect(categoryValue(screen.getByLabelText('Category for Ocado part 1'))).toBe('Groceries');
-    expect(claimTypeValue(screen.getByLabelText('Claim type for Ocado part 1'))).toBe('shared_proportional');
-    expect(categoryValue(screen.getByLabelText('Category for Ocado part 2'))).toBe('Dining');
-    expect(claimTypeValue(screen.getByLabelText('Claim type for Ocado part 2'))).toBe('personal');
-    expect(screen.getByText('-£30.00')).toBeInTheDocument();
-    expect(screen.getByText('-£15.90')).toBeInTheDocument();
-    expect(screen.getByLabelText('Mark Ocado as a transfer')).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Edit split for Ocado' })).toBeEnabled();
-    expect(screen.getByRole('button', { name: 'Unsplit Ocado' })).toBeEnabled();
-    expect(screen.queryByRole('button', { name: 'Split Ocado' })).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Categoria para Ocado")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Tipo de rateio para Ocado")).not.toBeInTheDocument();
+    expect(categoryValue(screen.getByLabelText("Categoria para Ocado parte 1"))).toBe('Groceries');
+    expect(claimTypeValue(screen.getByLabelText("Tipo de rateio para Ocado parte 1"))).toBe('shared_proportional');
+    expect(categoryValue(screen.getByLabelText("Categoria para Ocado parte 2"))).toBe('Dining');
+    expect(claimTypeValue(screen.getByLabelText("Tipo de rateio para Ocado parte 2"))).toBe('personal');
+    expect(screen.getByText("-£ 30,00")).toBeInTheDocument();
+    expect(screen.getByText("-£ 15,90")).toBeInTheDocument();
+    expect(screen.getByLabelText("Marcar Ocado como transferência")).toBeDisabled();
+    expect(screen.getByRole('button', { name: "Editar split for Ocado" })).toBeEnabled();
+    expect(screen.getByRole('button', { name: "Não dividido Ocado" })).toBeEnabled();
+    expect(screen.queryByRole('button', { name: "Dividir Ocado" })).not.toBeInTheDocument();
     // The other, unsplit row keeps its inline controls and Split action.
-    expect(screen.getByLabelText('Category for Uber')).toBeEnabled();
-    expect(screen.getByRole('button', { name: 'Split Uber' })).toBeEnabled();
+    expect(screen.getByLabelText("Categoria para Uber")).toBeEnabled();
+    expect(screen.getByRole('button', { name: "Dividir Uber" })).toBeEnabled();
   });
 
   it('PATCHes a part by its own id and shows the returned classification', async () => {
@@ -250,18 +250,18 @@ describe('<TransactionsPage />', () => {
 
     renderWithProviders(<TransactionsPage />, { route: '/transactions' });
     await screen.findByRole('button', { name: 'Ocado' });
-    await pickCategory(user, screen.getByLabelText('Category for Ocado part 1'), 'Bills:Water');
+    await pickCategory(user, screen.getByLabelText("Categoria para Ocado parte 1"), 'Bills:Water');
 
     await waitFor(() => expect(calls.some((c) => c.method === 'PATCH')).toBe(true));
     const patch = calls.find((c) => c.method === 'PATCH');
     expect(patch?.url).toBe(`/api/transactions/${ID_PART_A}`);
     expect(patch?.body).toEqual({ category: 'Bills:Water' });
     await waitFor(() =>
-      expect(categoryValue(screen.getByLabelText('Category for Ocado part 1'))).toBe('Bills:Water'),
+      expect(categoryValue(screen.getByLabelText("Categoria para Ocado parte 1"))).toBe('Bills:Water'),
     );
     // The parent is still one split row, and part 2 is untouched.
-    expect(screen.getByText('Split into 2 parts')).toBeInTheDocument();
-    expect(categoryValue(screen.getByLabelText('Category for Ocado part 2'))).toBe('Dining');
+    expect(screen.getByText("Dividir em 2 partes")).toBeInTheDocument();
+    expect(categoryValue(screen.getByLabelText("Categoria para Ocado parte 2"))).toBe('Dining');
   });
 
   it('shows a part’s error under that part when its PATCH is refused', async () => {
@@ -275,11 +275,11 @@ describe('<TransactionsPage />', () => {
 
     renderWithProviders(<TransactionsPage />, { route: '/transactions' });
     await screen.findByRole('button', { name: 'Ocado' });
-    await pickClaimType(user, screen.getByLabelText('Claim type for Ocado part 2'), 'shared_equal');
+    await pickClaimType(user, screen.getByLabelText("Tipo de rateio para Ocado parte 2"), 'shared_equal');
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('This period is closed. It needs reopening from the dashboard before it can change.');
+    expect(await screen.findByRole('alert')).toHaveTextContent('Este mês está fechado. Reabra o período no painel para editar.');
     // Nothing was applied locally.
-    expect(claimTypeValue(screen.getByLabelText('Claim type for Ocado part 2'))).toBe('personal');
+    expect(claimTypeValue(screen.getByLabelText("Tipo de rateio para Ocado parte 2"))).toBe('personal');
   });
 
   it('unsplits after confirmation and brings the inline selects back', async () => {
@@ -297,18 +297,18 @@ describe('<TransactionsPage />', () => {
 
     renderWithProviders(<TransactionsPage />, { route: '/transactions' });
     await screen.findByRole('button', { name: 'Ocado' });
-    await user.click(screen.getByRole('button', { name: 'Unsplit Ocado' }));
-    await user.click(within(screen.getByRole('group', { name: 'Remove this split?' })).getByRole('button', { name: 'Confirm' }));
+    await user.click(screen.getByRole('button', { name: "Não dividido Ocado" }));
+    await user.click(within(screen.getByRole('group', { name: 'Remover esta divisão?' })).getByRole('button', { name: 'Confirmar' }));
 
     await waitFor(() => expect(calls.some((c) => c.method === 'DELETE')).toBe(true));
     expect(calls.find((c) => c.method === 'DELETE')?.url).toBe(`/api/transactions/${ID_OCADO}/split`);
-    expect(await screen.findByLabelText('Category for Ocado')).toBeEnabled();
-    expect(categoryValue(screen.getByLabelText('Category for Ocado'))).toBe('Groceries');
-    expect(screen.queryByText('Split into 2 parts')).not.toBeInTheDocument();
-    expect(screen.queryByLabelText('Category for Ocado part 1')).not.toBeInTheDocument();
-    expect(screen.getByLabelText('Mark Ocado as a transfer')).toBeEnabled();
-    expect(screen.getByRole('button', { name: 'Split Ocado' })).toBeEnabled();
-    expect(screen.getByText('2 transactions match')).toBeInTheDocument();
+    expect(await screen.findByLabelText("Categoria para Ocado")).toBeEnabled();
+    expect(categoryValue(screen.getByLabelText("Categoria para Ocado"))).toBe('Groceries');
+    expect(screen.queryByText("Dividir em 2 partes")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Categoria para Ocado parte 1")).not.toBeInTheDocument();
+    expect(screen.getByLabelText("Marcar Ocado como transferência")).toBeEnabled();
+    expect(screen.getByRole('button', { name: "Dividir Ocado" })).toBeEnabled();
+    expect(screen.getByText("2 transações correspondência")).toBeInTheDocument();
   });
 
   it('splits a transaction from its row and shows the saved parts in place', async () => {
@@ -322,15 +322,15 @@ describe('<TransactionsPage />', () => {
 
     renderWithProviders(<TransactionsPage />, { route: '/transactions' });
     await screen.findByRole('button', { name: 'Ocado' });
-    await user.click(screen.getByRole('button', { name: 'Split Ocado' }));
+    await user.click(screen.getByRole('button', { name: "Dividir Ocado" }));
 
-    const dialog = await screen.findByRole('dialog', { name: 'Split Ocado' });
-    await user.clear(within(dialog).getByLabelText('Amount for part 1'));
-    await user.type(within(dialog).getByLabelText('Amount for part 1'), '30');
-    await user.type(within(dialog).getByLabelText('Amount for part 2'), '15.90');
-    await pickCategory(user, within(dialog).getByLabelText('Category for part 1'), 'Groceries');
-    await pickCategory(user, within(dialog).getByLabelText('Category for part 2'), 'Dining');
-    await user.click(within(dialog).getByRole('button', { name: 'Save split' }));
+    const dialog = await screen.findByRole('dialog', { name: "Dividir Ocado" });
+    await user.clear(within(dialog).getByLabelText("Montante da parte 1"));
+    await user.type(within(dialog).getByLabelText("Montante da parte 1"), '30');
+    await user.type(within(dialog).getByLabelText("Montante da parte 2"), '15.90');
+    await pickCategory(user, within(dialog).getByLabelText("Categoria para parte 1"), 'Groceries');
+    await pickCategory(user, within(dialog).getByLabelText("Categoria para parte 2"), 'Dining');
+    await user.click(within(dialog).getByRole('button', { name: 'Salvar a divisão' }));
 
     await waitFor(() => expect(calls.some((c) => c.method === 'PUT')).toBe(true));
     expect(calls.find((c) => c.method === 'PUT')?.body).toEqual({
@@ -340,9 +340,9 @@ describe('<TransactionsPage />', () => {
       ],
     });
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
-    expect(screen.getByText('Split into 2 parts')).toBeInTheDocument();
-    expect(categoryValue(screen.getByLabelText('Category for Ocado part 2'))).toBe('Dining');
-    expect(screen.getByText('2 transactions match')).toBeInTheDocument();
+    expect(screen.getByText("Dividir em 2 partes")).toBeInTheDocument();
+    expect(categoryValue(screen.getByLabelText("Categoria para Ocado parte 2"))).toBe('Dining');
+    expect(screen.getByText("2 transações correspondência")).toBeInTheDocument();
   });
 
   it('disables Split for an internal transfer', async () => {
@@ -357,7 +357,7 @@ describe('<TransactionsPage />', () => {
     renderWithProviders(<TransactionsPage />, { route: '/transactions' });
     await screen.findByRole('button', { name: 'Uber' });
 
-    expect(screen.getByRole('button', { name: 'Split Uber' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: "Dividir Uber" })).toBeDisabled();
   });
 
   it('shows the closed-period sentence inline when a PATCH is refused with 409', async () => {
@@ -371,9 +371,9 @@ describe('<TransactionsPage />', () => {
 
     renderWithProviders(<TransactionsPage />, { route: '/transactions' });
     await screen.findByRole('button', { name: 'Ocado' });
-    await pickCategory(user, screen.getByLabelText('Category for Ocado'), 'Groceries');
+    await pickCategory(user, screen.getByLabelText("Categoria para Ocado"), 'Groceries');
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('This period is closed. It needs reopening from the dashboard before it can change.');
+    expect(await screen.findByRole('alert')).toHaveTextContent('Este mês está fechado. Reabra o período no painel para editar.');
   });
 });
 
@@ -397,7 +397,7 @@ describe('the transactions list layout', () => {
     expect(name).not.toHaveClass('truncate');
     // The pencil stays beside the name; the date moved down beside the account chip.
     expect(name.nextElementSibling).toBe(screen.getByRole('button', { name: `Rename ${long}` }));
-    expect(screen.getByText('4 Mar 2026').parentElement).toHaveTextContent('4 Mar 2026·');
+    expect(screen.getByText("04/03/2026").parentElement).toHaveTextContent("04/03/2026·");
   });
 
   it('renders each control once, reflowing the same row into a card on a phone', async () => {
@@ -408,17 +408,17 @@ describe('the transactions list layout', () => {
     });
 
     renderWithProviders(<TransactionsPage />, { route: '/transactions' });
-    const select = await screen.findByLabelText('Category for Ocado');
+    const select = await screen.findByLabelText("Categoria para Ocado");
 
     // One tree for both widths, so every query by role or label finds a single element.
-    expect(screen.getAllByRole('checkbox', { name: 'Mark Ocado as a transfer' })).toHaveLength(1);
-    expect(screen.getAllByRole('button', { name: 'Split Ocado' })).toHaveLength(1);
+    expect(screen.getAllByRole('checkbox', { name: "Marcar Ocado como transferência" })).toHaveLength(1);
+    expect(screen.getAllByRole('button', { name: "Dividir Ocado" })).toHaveLength(1);
     const row = select.closest('tr')!;
     expect(row).toHaveClass('grid', 'sm:table-row');
     expect(select).toHaveClass('w-full');
-    expect(screen.getByLabelText('Claim type for Ocado')).toHaveClass('w-full', 'sm:w-36', '2xl:w-auto');
+    expect(screen.getByLabelText("Tipo de rateio para Ocado")).toHaveClass('w-full', 'sm:w-36', '2xl:w-auto');
     // The column headings are for the table only.
-    expect(screen.getByRole('columnheader', { name: 'Amount' }).closest('thead')).toHaveClass('hidden', 'sm:table-header-group');
+    expect(screen.getByRole('columnheader', { name: 'Valor' }).closest('thead')).toHaveClass('hidden', 'sm:table-header-group');
   });
 });
 
@@ -439,9 +439,9 @@ describe('renaming a merchant inline', () => {
     });
 
     renderWithProviders(<TransactionsPage />, { route: '/transactions' });
-    await user.click(await screen.findByRole('button', { name: 'Rename Ocado' }));
+    await user.click(await screen.findByRole('button', { name: "Renomear Ocado" }));
 
-    const input = screen.getByRole('textbox', { name: 'New name for Ocado' });
+    const input = screen.getByRole('textbox', { name: "Novo nome para Ocado" });
     expect(input).toHaveValue('Ocado');
     expect(input).toHaveFocus();
     // The name is swapped for the field; the raw line stays where it was.
@@ -455,10 +455,10 @@ describe('renaming a merchant inline', () => {
     expect(patches(calls)[0].url).toBe(`/api/transactions/${ID_OCADO}`);
     expect(patches(calls)[0].body).toEqual({ cleaned_merchant: 'Ocado Retail' });
     expect(await screen.findByRole('button', { name: 'Ocado Retail' })).toBeInTheDocument();
-    expect(screen.queryByRole('textbox', { name: /New name for/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('textbox', { name: /Novo nome para/ })).not.toBeInTheDocument();
     expect(screen.getByText('OCADO RETAIL LTD LONDON')).toBeInTheDocument();
     // Focus comes back to the pencil, and the blur of the removed field saved nothing more.
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Rename Ocado Retail' })).toHaveFocus());
+    await waitFor(() => expect(screen.getByRole('button', { name: "Renomear Ocado Retail" })).toHaveFocus());
     expect(patches(calls)).toHaveLength(1);
   });
 
@@ -471,12 +471,12 @@ describe('renaming a merchant inline', () => {
     });
 
     renderWithProviders(<TransactionsPage />, { route: '/transactions' });
-    await user.click(await screen.findByRole('button', { name: 'Rename Ocado' }));
-    await user.type(screen.getByRole('textbox', { name: 'New name for Ocado' }), 'Waitrose{Escape}');
+    await user.click(await screen.findByRole('button', { name: "Renomear Ocado" }));
+    await user.type(screen.getByRole('textbox', { name: "Novo nome para Ocado" }), 'Waitrose{Escape}');
 
-    expect(screen.queryByRole('textbox', { name: 'New name for Ocado' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('textbox', { name: "Novo nome para Ocado" })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Ocado' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Rename Ocado' })).toHaveFocus();
+    expect(screen.getByRole('button', { name: "Renomear Ocado" })).toHaveFocus();
     await new Promise((resolve) => setTimeout(resolve, 20));
     expect(patches(calls)).toEqual([]);
   });
@@ -495,19 +495,19 @@ describe('renaming a merchant inline', () => {
     renderWithProviders(<TransactionsPage />, { route: '/transactions' });
 
     // Unchanged, then blank: both just close the field.
-    await user.click(await screen.findByRole('button', { name: 'Rename Uber' }));
+    await user.click(await screen.findByRole('button', { name: "Renomear Uber" }));
     await user.keyboard('{Enter}');
-    await user.click(screen.getByRole('button', { name: 'Rename Uber' }));
-    await user.clear(screen.getByRole('textbox', { name: 'New name for Uber' }));
+    await user.click(screen.getByRole('button', { name: "Renomear Uber" }));
+    await user.clear(screen.getByRole('textbox', { name: "Novo nome para Uber" }));
     await user.keyboard('{Enter}');
     expect(screen.getByRole('button', { name: 'Uber' })).toBeInTheDocument();
     expect(patches(calls)).toEqual([]);
 
     // A changed name is saved when focus moves on.
-    await user.click(screen.getByRole('button', { name: 'Rename Uber' }));
-    await user.clear(screen.getByRole('textbox', { name: 'New name for Uber' }));
-    await user.type(screen.getByRole('textbox', { name: 'New name for Uber' }), 'Uber Eats');
-    await user.click(screen.getByLabelText('Search'));
+    await user.click(screen.getByRole('button', { name: "Renomear Uber" }));
+    await user.clear(screen.getByRole('textbox', { name: "Novo nome para Uber" }));
+    await user.type(screen.getByRole('textbox', { name: "Novo nome para Uber" }), 'Uber Eats');
+    await user.click(screen.getByLabelText('Procurar'));
 
     await waitFor(() => expect(patches(calls)).toHaveLength(1));
     expect(patches(calls)[0].body).toEqual({ cleaned_merchant: 'Uber Eats' });
@@ -524,10 +524,10 @@ describe('renaming a merchant inline', () => {
     });
 
     renderWithProviders(<TransactionsPage />, { route: '/transactions' });
-    await user.click(await screen.findByRole('button', { name: 'Rename Ocado' }));
-    await user.type(screen.getByRole('textbox', { name: 'New name for Ocado' }), ' Retail{Enter}');
+    await user.click(await screen.findByRole('button', { name: "Renomear Ocado" }));
+    await user.type(screen.getByRole('textbox', { name: "Novo nome para Ocado" }), ' Retail{Enter}');
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('This period is closed. It needs reopening from the dashboard before it can change.');
+    expect(await screen.findByRole('alert')).toHaveTextContent('Este mês está fechado. Reabra o período no painel para editar.');
     expect(screen.getByRole('button', { name: 'Ocado' })).toBeInTheDocument();
   });
 
@@ -541,7 +541,7 @@ describe('renaming a merchant inline', () => {
     renderWithProviders(<TransactionsPage />, { route: '/transactions' });
     await screen.findByRole('button', { name: 'Ocado' });
 
-    expect(screen.getByLabelText('Category for Ocado part 2')).toBeInTheDocument();
+    expect(screen.getByLabelText("Categoria para Ocado parte 2")).toBeInTheDocument();
     expect(screen.getAllByRole('button', { name: /^Rename / }).map((b) => b.getAttribute('aria-label'))).toEqual([
       'Rename Ocado',
       'Rename Uber',
@@ -566,7 +566,7 @@ describe('renaming a merchant inline', () => {
     );
 
     expect(screen.getByRole('button', { name: 'Ocado' })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Rename Ocado' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: "Renomear Ocado" })).not.toBeInTheDocument();
   });
 
   it('disables the rename in a closed period', async () => {
@@ -577,11 +577,11 @@ describe('renaming a merchant inline', () => {
     });
 
     renderWithProviders(<TransactionsPage />, { route: '/transactions?period=2026-03' });
-    await screen.findByText(/March 2026 is closed/);
+    await screen.findByText(/março de 2026 está fechado/);
 
-    const rename = screen.getByRole('button', { name: 'Rename Ocado' });
+    const rename = screen.getByRole('button', { name: "Renomear Ocado" });
     expect(rename).toBeDisabled();
-    expect(rename).toHaveAttribute('title', 'This period is closed');
+    expect(rename).toHaveAttribute('title', 'Este período está encerrado.');
   });
 });
 
@@ -594,7 +594,7 @@ describe('notes on the transactions list', () => {
     });
 
     renderWithProviders(<TransactionsPage />, { route: '/transactions' });
-    expect(await screen.findByLabelText('Search')).toHaveAttribute('placeholder', 'Merchant, description or note…');
+    expect(await screen.findByLabelText('Procurar')).toHaveAttribute('placeholder', 'Merchant, descrição ou nota…');
   });
 
   it('adds, edits and clears a note on a row', async () => {
@@ -610,8 +610,8 @@ describe('notes on the transactions list', () => {
     });
 
     renderWithProviders(<TransactionsPage />, { route: '/transactions' });
-    await user.click(await screen.findByRole('button', { name: 'Add a note to Uber' }));
-    const input = screen.getByRole('textbox', { name: 'Note on Uber' });
+    await user.click(await screen.findByRole('button', { name: "Adicionar uma nota a Uber" }));
+    const input = screen.getByRole('textbox', { name: "Nota em Uber" });
     expect(input).toHaveFocus();
     await user.type(input, 'Airport run with Priya{Enter}');
 
@@ -622,29 +622,29 @@ describe('notes on the transactions list', () => {
     expect(shown.previousElementSibling).toHaveTextContent('UBER *TRIP');
     expect(shown).toHaveClass('w-0', 'min-w-full');
     expect(within(shown).getByText('Airport run with Priya')).toHaveClass('line-clamp-2');
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Edit the note on Uber' })).toHaveFocus());
+    await waitFor(() => expect(screen.getByRole('button', { name: "Edite a nota em Uber" })).toHaveFocus());
 
     // Escape leaves it as it was.
-    await user.click(screen.getByRole('button', { name: 'Edit the note on Uber' }));
-    expect(screen.getByRole('textbox', { name: 'Note on Uber' })).toHaveValue('Airport run with Priya');
+    await user.click(screen.getByRole('button', { name: "Edite a nota em Uber" }));
+    expect(screen.getByRole('textbox', { name: "Nota em Uber" })).toHaveValue('Airport run with Priya');
     await user.keyboard(' and back{Escape}');
     expect(patches(calls)).toHaveLength(1);
     expect(screen.getByTitle('Airport run with Priya')).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: 'Edit the note on Uber' }));
-    await user.clear(screen.getByRole('textbox', { name: 'Note on Uber' }));
-    await user.type(screen.getByRole('textbox', { name: 'Note on Uber' }), 'Airport run');
-    await user.click(screen.getByLabelText('Search'));
+    await user.click(screen.getByRole('button', { name: "Edite a nota em Uber" }));
+    await user.clear(screen.getByRole('textbox', { name: "Nota em Uber" }));
+    await user.type(screen.getByRole('textbox', { name: "Nota em Uber" }), 'Airport run');
+    await user.click(screen.getByLabelText('Procurar'));
     await waitFor(() => expect(patches(calls)).toHaveLength(2));
     expect(patches(calls)[1].body).toEqual({ note: 'Airport run' });
     expect(await screen.findByTitle('Airport run')).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: 'Edit the note on Uber' }));
-    await user.clear(screen.getByRole('textbox', { name: 'Note on Uber' }));
+    await user.click(screen.getByRole('button', { name: "Edite a nota em Uber" }));
+    await user.clear(screen.getByRole('textbox', { name: "Nota em Uber" }));
     await user.keyboard('{Enter}');
     await waitFor(() => expect(patches(calls)).toHaveLength(3));
     expect(patches(calls)[2].body).toEqual({ note: '' });
-    expect(await screen.findByRole('button', { name: 'Add a note to Uber' })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: "Adicionar uma nota a Uber" })).toBeInTheDocument();
     expect(screen.queryByTitle('Airport run')).not.toBeInTheDocument();
   });
 
@@ -662,16 +662,16 @@ describe('notes on the transactions list', () => {
     });
 
     renderWithProviders(<TransactionsPage />, { route: '/transactions' });
-    await user.click(await screen.findByRole('button', { name: 'Add a note to Ocado part 2' }));
-    await user.type(screen.getByRole('textbox', { name: 'Note on Ocado part 2' }), 'Lunch for Tom{Enter}');
+    await user.click(await screen.findByRole('button', { name: "Adicionar uma nota a Ocado parte 2" }));
+    await user.type(screen.getByRole('textbox', { name: "Nota em Ocado part 2" }), 'Lunch for Tom{Enter}');
 
     await waitFor(() => expect(patches(calls)).toHaveLength(1));
     expect(patches(calls)[0]).toMatchObject({ url: `/api/transactions/${ID_PART_B}`, body: { note: 'Lunch for Tom' } });
     expect(await screen.findByTitle('Lunch for Tom')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Edit the note on Ocado part 2' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: "Edite a nota em Ocado part 2" })).toBeInTheDocument();
     // The parent and the other part are untouched.
-    expect(screen.getByRole('button', { name: 'Add a note to Ocado' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Add a note to Ocado part 1' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: "Adicionar uma nota a Ocado" })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: "Adicionar uma nota a Ocado parte 1" })).toBeInTheDocument();
   });
 
   it('shows a refused note under the row', async () => {
@@ -684,11 +684,11 @@ describe('notes on the transactions list', () => {
     });
 
     renderWithProviders(<TransactionsPage />, { route: '/transactions' });
-    await user.click(await screen.findByRole('button', { name: 'Add a note to Ocado' }));
-    await user.type(screen.getByRole('textbox', { name: 'Note on Ocado' }), 'Kettle{Enter}');
+    await user.click(await screen.findByRole('button', { name: "Adicionar uma nota a Ocado" }));
+    await user.type(screen.getByRole('textbox', { name: "Nota em Ocado" }), 'Kettle{Enter}');
 
     expect(await screen.findByRole('alert')).toHaveTextContent('note must be at most 500 characters (got 501)');
-    expect(screen.getByRole('button', { name: 'Add a note to Ocado' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: "Adicionar uma nota a Ocado" })).toBeInTheDocument();
   });
 
   it('disables the note button in a closed period', async () => {
@@ -701,10 +701,10 @@ describe('notes on the transactions list', () => {
     });
 
     renderWithProviders(<TransactionsPage />, { route: '/transactions?period=2026-03' });
-    await screen.findByText(/March 2026 is closed/);
-    const button = screen.getByRole('button', { name: 'Edit the note on Ocado' });
+    await screen.findByText(/março de 2026 está fechado/);
+    const button = screen.getByRole('button', { name: "Edite a nota em Ocado" });
     expect(button).toBeDisabled();
-    expect(button).toHaveAttribute('title', 'This period is closed');
+    expect(button).toHaveAttribute('title', 'Este período está encerrado.');
     expect(screen.getByTitle('Weekly shop')).toBeInTheDocument();
   });
 });

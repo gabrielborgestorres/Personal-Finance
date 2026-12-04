@@ -1,3 +1,4 @@
+import { serverMessage } from '../lib/serverMessages';
 import { CircleAlert, History, LoaderCircle, Upload } from 'lucide-react';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
@@ -17,7 +18,7 @@ import { accountLabel } from '../lib/format';
 import { btnPrimary, cardInset, cx, labelBase, linkBase, selectBase } from '../lib/ui';
 
 const ACCOUNTS_SETTINGS = '/settings?tab=accounts';
-const NO_ACCOUNTS_MESSAGE = 'Add the account this statement comes from under Settings, Accounts first.';
+const NO_ACCOUNTS_MESSAGE = 'Cadastre a conta do extrato em Configurações → Contas.';
 
 interface UploadError {
   message: string;
@@ -35,7 +36,7 @@ function toUploadError(err: unknown): UploadError {
   if (isApiError(err, 422)) {
     const detail = err.detail;
     let candidates: string[] = [];
-    let message = 'Settl could not tell which account this statement is from. Choose it in the Account list and upload again.';
+    let message = 'O Settl não identificou a conta deste extrato. Selecione a conta e importe o arquivo novamente.';
     if (Array.isArray(detail)) {
       candidates = detail.map((c) => (typeof c === 'string' ? c : describeDetail(c)));
     } else if (detail && typeof detail === 'object') {
@@ -52,10 +53,10 @@ function toUploadError(err: unknown): UploadError {
       message = detail;
     }
     const isAccountError = detail !== null && typeof detail === 'object' && !Array.isArray(detail) && 'candidates' in detail;
-    return { message, candidates, noAccount: isAccountError && candidates.length === 0 };
+    return { message: serverMessage(message), candidates, noAccount: isAccountError && candidates.length === 0 };
   }
   if (isApiError(err, 409)) {
-    return { message: err.message || 'This statement was already uploaded, or its period is closed.', candidates: [] };
+    return { message: err.message || 'Este extrato já foi importado ou pertence a um mês fechado.', candidates: [] };
   }
   return { message: errorMessage(err), candidates: [] };
 }
@@ -93,7 +94,7 @@ export function UploadPage() {
       return;
     }
     if (!file) {
-      setError({ message: 'Choose a statement file first.', candidates: [] });
+      setError({ message: 'Escolha um arquivo de extrato primeiro.', candidates: [] });
       return;
     }
     setBusy(true);
@@ -124,19 +125,18 @@ export function UploadPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Upload statement"
-        description={`${SUPPORTED_FORMATS}, up to 25\u00a0MB. The same file, or lines already imported from another export, are skipped.`}
+        title="Importar extrato"
+        description={`${SUPPORTED_FORMATS}, até 25 MB. O mesmo arquivo, ou linhas já importadas de outra exportação, são ignoradas.`}
       />
-      <Card icon={Upload} title="New statement">
+      <Card icon={Upload} title="Nova extrato">
         <form onSubmit={submit} className="space-y-4">
           {noAccounts && (
             <Notice tone="warning">
-              There are no accounts to upload to yet. Statements are matched to an account by its bank and last
-              digits, so{' '}
+              Não há contas para carregar ainda. Os extratos são correspondentes a uma conta pelo seu banco e últimos dígitos, então{' '}
               <Link to={ACCOUNTS_SETTINGS} className={linkBase}>
-                add your accounts in Settings
+                adicionar suas contas em Configurações
               </Link>{' '}
-              first.
+              Primeiro.
             </Notice>
           )}
           <UploadDropzone
@@ -150,12 +150,12 @@ export function UploadPage() {
           <div className={cx(cardInset, 'flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between')}>
             <div>
               <label htmlFor="upload-account" className={labelBase}>
-                Account
+                Conta
               </label>
               <p id="upload-account-help" className="text-xs text-ink-3">
                 {narrowed.length > 0
-                  ? 'Choose the account this statement is from.'
-                  : 'Optional, overrides auto-detection.'}
+                  ? 'Escolha a conta de onde esta extrato é.'
+                  : 'Opcional, substitui a auto-detecção.'}
               </p>
             </div>
             <select
@@ -167,7 +167,7 @@ export function UploadPage() {
               disabled={busy || noAccounts}
               aria-describedby="upload-account-help"
             >
-              <option value="">{narrowed.length > 0 ? 'Choose an account' : 'Detect automatically'}</option>
+              <option value="">{narrowed.length > 0 ? 'Selecione uma conta' : 'Detectar automaticamente'}</option>
               {accountOptions.map((a) => (
                 <option key={a.id} value={a.id}>
                   {accountLabel(config.accounts, a.id)}
@@ -184,7 +184,7 @@ export function UploadPage() {
               {error.noAccount && (
                 <p className="mt-2 pl-6">
                   <Link to={ACCOUNTS_SETTINGS} className={linkBase}>
-                    Go to Settings, Accounts
+                    Ir para Configurações, Contas
                   </Link>
                 </p>
               )}
@@ -196,7 +196,7 @@ export function UploadPage() {
             ) : (
               <Upload className="h-4 w-4" aria-hidden="true" />
             )}
-            {busy ? 'Uploading…' : 'Upload and import'}
+            {busy ? 'Enviando…' : 'Enviar e importar'}
           </button>
         </form>
         {result && (
@@ -205,7 +205,7 @@ export function UploadPage() {
           </div>
         )}
       </Card>
-      <Card flush icon={History} title="Previous uploads" actions={history.loading && <LoadingState inline />}>
+      <Card flush icon={History} title="Envios anteriores" actions={history.loading && <LoadingState inline />}>
         {history.error && (
           <div className="p-5 sm:p-6">
             <ErrorMessage message={history.error.message} onRetry={history.reload} />

@@ -38,7 +38,7 @@ export function RunAuditButton({ period, audit }: ButtonProps) {
     try {
       const result = await api.runAudit(period);
       audit.setData(() => result);
-      setAnnouncement(`Audit complete. ${result.summary_sentence}`);
+      setAnnouncement(`Auditoria completa. ${result.summary_sentence}`);
     } catch (err) {
       setRunError(errorMessage(err));
     } finally {
@@ -53,10 +53,10 @@ export function RunAuditButton({ period, audit }: ButtonProps) {
         className={cx(btnSecondary, btnSmall)}
         onClick={runAudit}
         disabled={running}
-        title="Compares this month against its baseline"
+        title="Compara este mês com a sua linha de base"
       >
         <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-        {running ? 'Running…' : report ? 'Run audit again' : 'Run audit'}
+        {running ? 'A correr…' : report ? 'Executar auditoria novamente' : 'Executar auditoria'}
       </button>
       <p role="status" className="sr-only">
         {announcement}
@@ -77,8 +77,8 @@ export function AuditCard({ audit }: CardProps) {
   return (
     <Card
       icon={Sparkles}
-      title="Audit"
-      description={report ? `Last run ${formatDateTime(report.created_at)}` : 'Compares this month against its baseline'}
+      title="Auditoria"
+      description={report ? `Última execução ${formatDateTime(report.created_at)}` : 'Compara este mês com a sua linha de base'}
       actions={audit.loading && <LoadingState inline />}
     >
       {audit.error && <ErrorMessage message={audit.error.message} onRetry={audit.reload} />}
@@ -89,13 +89,13 @@ export function AuditCard({ audit }: CardProps) {
           </blockquote>
           <section aria-labelledby="audit-anomalies">
             <h3 id="audit-anomalies" className={cx(eyebrow, 'mb-3')}>
-              Anomalies
+              Anomalias
             </h3>
             <AuditAnomalies anomalies={report.anomalies} />
           </section>
           <section aria-labelledby="audit-comparison">
             <h3 id="audit-comparison" className={cx(eyebrow, 'mb-3')}>
-              Category comparison
+              Comparação por categoria
             </h3>
             <div className="overflow-hidden rounded-xl border border-hairline">
               <AuditComparisonTable rows={report.category_comparison} />

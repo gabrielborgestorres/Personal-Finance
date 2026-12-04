@@ -31,16 +31,16 @@ import { LoadingState } from './LoadingState';
 import { Notice } from './Notice';
 import { RadioOption } from './RadioOption';
 
-export const HOUSEHOLD_SAVED_MESSAGE = `Saved. The names, the split and the currency now apply throughout ${PRODUCT_NAME}.`;
-export const PROPORTIONAL_LABEL = 'In proportion to income';
+export const HOUSEHOLD_SAVED_MESSAGE = `Salvo. Os nomes, a divisão e a moeda agora se aplicam ao longo de ${PRODUCT_NAME}.`;
+export const PROPORTIONAL_LABEL = 'Proporcional à renda';
 export const EQUAL_LABEL = '50–50';
-export const CONFIG_STALE_MESSAGE = 'Saved, but the names and figures elsewhere could not be refreshed';
+export const CONFIG_STALE_MESSAGE = 'Salvo, mas os nomes e figuras em outro lugar não puderam ser atualizados';
 
 /** The card titles when a person has no name yet. */
-const FALLBACK_NAMES: Record<Person, string> = { primary: 'Primary', secondary: 'Partner' };
+const FALLBACK_NAMES: Record<Person, string> = { primary: 'Primeira pessoa', secondary: 'Duas pessoas' };
 const ROLE_HINTS: Record<Person, string> = {
-  primary: 'The primary user: uploads statements and reviews them.',
-  secondary: 'The partner: logs claims and settles up.',
+  primary: 'O usuário primário: envia extratos e as revisa.',
+  secondary: 'O parceiro: registra as lançamentos e resolve.',
 };
 
 // ---------------------------------------------------------------------------
@@ -99,7 +99,7 @@ function PersonCard({ person, title, fields, symbol, problems, disabled, idFor, 
   return (
     <Card icon={UserRound} title={title} description={ROLE_HINTS[person]}>
       <div className="space-y-4">
-        <Field id={nameId} label="Name" problem={nameProblem}>
+        <Field id={nameId} label="Nome" problem={nameProblem}>
           <input
             id={nameId}
             type="text"
@@ -113,7 +113,7 @@ function PersonCard({ person, title, fields, symbol, problems, disabled, idFor, 
           />
         </Field>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field id={salaryId} label="Annual salary" help="Legacy annual setting. Monthly allocations use actual receipts." problem={problems[`${person}.base_salary_pa`]}>
+          <Field id={salaryId} label="Salário anual" help="Dado do cálculo antigo. O rateio mensal usa os recebimentos registrados." problem={problems[`${person}.base_salary_pa`]}>
             <AmountInput
               id={salaryId}
               value={fields.base_salary_pa}
@@ -125,8 +125,8 @@ function PersonCard({ person, title, fields, symbol, problems, disabled, idFor, 
           </Field>
           <Field
             id={otherId}
-            label="Other annual income"
-            help="Bonuses, rent, anything else that should count."
+            label="Outros proveitos anuais"
+            help="Bónus, renda, qualquer outra coisa que deve contar."
             problem={problems[`${person}.additional_income_pa`]}
           >
             <AmountInput
@@ -205,11 +205,11 @@ export function HouseholdPanel() {
 
   if (!saved || !form) {
     return (
-      <Card icon={Users} title="Household">
+      <Card icon={Users} title="Casa">
         {loadError ? (
           <ErrorMessage message={loadError} onRetry={() => setAttempt((a) => a + 1)} />
         ) : (
-          <LoadingState label="Loading the household" rows={3} />
+          <LoadingState label="Carregar o agregado familiar" rows={3} />
         )}
       </Card>
     );
@@ -285,7 +285,7 @@ export function HouseholdPanel() {
   return (
     <form ref={formRef} onSubmit={save} noValidate className="space-y-6">
       {!saved.stored && (
-        <Notice tone="neutral" aria-label="Household defaults">
+        <Notice tone="neutral" aria-label="Predefinições familiares">
           {CONFIG_DEFAULTS_MESSAGE}
         </Notice>
       )}
@@ -312,9 +312,9 @@ export function HouseholdPanel() {
         />
       </div>
 
-      <Card icon={Scale} title="How shared costs are split" description="Applies to proportional shared expenses.">
+      <Card icon={Scale} title="Como dividir despesas compartilhadas" description="Aplica-se às despesas compartilhadas com rateio proporcional.">
         <fieldset className="space-y-3">
-          <legend className="sr-only">Split strategy</legend>
+          <legend className="sr-only">Estratégia dividida</legend>
           <RadioOption<SplitStrategy>
             id={f('split-proportional')}
             name={f('split')}
@@ -323,7 +323,7 @@ export function HouseholdPanel() {
             disabled={saving}
             label={PROPORTIONAL_LABEL}
             problemId={problems.split_strategy ? f('split-problem') : undefined}
-            hint="Each person pays their share of the actual income recorded for the expense month."
+            hint="A parcela de cada pessoa é proporcional à renda recebida no mês da despesa."
             onChange={(value) => setField('split_strategy', value)}
           />
           <RadioOption<SplitStrategy>
@@ -333,30 +333,30 @@ export function HouseholdPanel() {
             checked={form.split_strategy === 'equal_50_50'}
             disabled={saving}
             label={EQUAL_LABEL}
-            hint="Half each, whatever the incomes."
+            hint="Metade para cada pessoa, independentemente da renda."
             onChange={(value) => setField('split_strategy', value)}
           />
         </fieldset>
         <div className={cx(cardInset, 'mt-4')}>
-          <p className={eyebrow}>Preview</p>
+          <p className={eyebrow}>Prévia</p>
           {preview ? (
             <p aria-live="polite" className="mt-1 text-sm font-semibold tabular text-ink">
               {splitPreviewText(preview, names)}
             </p>
           ) : (
             <p id={f('split-problem')} aria-live="polite" className="mt-1 text-sm text-ink-2">
-              The Income page shows the proportional split for each month.
+              A página Renda mostra o rateio proporcional de cada mês.
             </p>
           )}
         </div>
       </Card>
 
-      <Card icon={CalendarDays} title="Settlement" description="When each month is settled, and how its figures are rounded.">
+      <Card icon={CalendarDays} title="Acerto" description="Defina o dia do acerto e como os valores são arredondados.">
         <div className="grid gap-4 sm:grid-cols-2">
           <Field
             id={f('day')}
-            label="Settle by"
-            help={`Day of the following month; ${SETTLEMENT_DAY_MIN} to ${SETTLEMENT_DAY_MAX} so every month has it.`}
+            label="Resolver com"
+            help={`Dia do mês seguinte; ${SETTLEMENT_DAY_MIN} a ${SETTLEMENT_DAY_MAX} assim que todo mês o tem.`}
             problem={dayProblem}
           >
             <input
@@ -376,8 +376,8 @@ export function HouseholdPanel() {
           </Field>
           <Field
             id={f('rounding')}
-            label="Rounding"
-            help={`Decimal places settlement figures are rounded to; 2 gives ${symbol}53.40.`}
+            label="Arredondamento"
+            help={`Os valores de acerto de lugares decimais são arredondados para; 2 dá ${symbol}53,40.`}
             problem={roundingProblem}
           >
             <input
@@ -398,9 +398,9 @@ export function HouseholdPanel() {
         </div>
       </Card>
 
-      <Card icon={Coins} title="Currency" description="Every amount is shown with this symbol; statements are expected in this currency.">
+      <Card icon={Coins} title="Moeda" description="Cada valor é mostrado com este símbolo; as extratos são esperadas nesta moeda.">
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field id={f('currency')} label="Code" help="The three-letter ISO code, e.g. GBP or EUR." problem={codeProblem}>
+          <Field id={f('currency')} label="Código" help="Código ISO de três letras, por exemplo, GBP ou EUR." problem={codeProblem}>
             <input
               id={f('currency')}
               type="text"
@@ -416,7 +416,7 @@ export function HouseholdPanel() {
               onChange={(e) => setField('base_currency', e.target.value.toUpperCase())}
             />
           </Field>
-          <Field id={f('symbol')} label="Symbol" help="Shown before every amount, e.g. £ or €." problem={symbolProblem}>
+          <Field id={f('symbol')} label="Símbolo" help="Mostrado antes de cada valor, por exemplo, £ ou €." problem={symbolProblem}>
             <input
               id={f('symbol')}
               type="text"
@@ -437,12 +437,12 @@ export function HouseholdPanel() {
       <div className="space-y-3">
         <div className="flex flex-wrap items-center gap-2">
           <button type="button" className={btnSecondary} onClick={discard} disabled={!changed || saving}>
-            Discard changes
+            Excluir as alterações
           </button>
           {/* Enabled while there is a change to send or a problem to point at: pressing it then moves focus to the problem. */}
           <button type="submit" className={btnPrimary} disabled={saving || (valid && !dirty)}>
             {saving && <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" />}
-            {saving ? 'Saving…' : 'Save changes'}
+            {saving ? 'Salvando…' : 'Salvar alterações'}
           </button>
         </div>
         <ErrorMessage message={saveError} onDismiss={() => setSaveError(null)} />

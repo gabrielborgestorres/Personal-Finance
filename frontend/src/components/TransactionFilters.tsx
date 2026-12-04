@@ -43,10 +43,10 @@ export function TransactionFilters({ periods, values, onChange }: Props) {
   }
 
   return (
-    <form onSubmit={submitSearch} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5" aria-label="Filters">
+    <form onSubmit={submitSearch} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5" aria-label="Filtros">
       <div>
         <label htmlFor="f-period" className={labelBase}>
-          Period
+          Período
         </label>
         <select
           id="f-period"
@@ -54,7 +54,7 @@ export function TransactionFilters({ periods, values, onChange }: Props) {
           value={values.period}
           onChange={(e) => set('period', e.target.value)}
         >
-          <option value="">All periods</option>
+          <option value="">Todos os períodos</option>
           {periods.map((p) => (
             <option key={p.period_key} value={p.period_key}>
               {periodLabel(p.period_key)}
@@ -64,7 +64,7 @@ export function TransactionFilters({ periods, values, onChange }: Props) {
       </div>
       <div>
         <label htmlFor="f-status" className={labelBase}>
-          Status
+          Situação
         </label>
         <select
           id="f-status"
@@ -74,14 +74,14 @@ export function TransactionFilters({ periods, values, onChange }: Props) {
         >
           {STATUSES.map((s) => (
             <option key={s} value={s}>
-              {s ? reviewStatusLabel(s) : 'Any status'}
+              {s ? reviewStatusLabel(s) : 'Qualquer estado'}
             </option>
           ))}
         </select>
       </div>
       <div>
         <label htmlFor="f-account" className={labelBase}>
-          Account
+          Conta
         </label>
         <select
           id="f-account"
@@ -89,18 +89,18 @@ export function TransactionFilters({ periods, values, onChange }: Props) {
           value={values.account_id}
           onChange={(e) => set('account_id', e.target.value)}
         >
-          <option value="">All accounts</option>
+          <option value="">Todas as contas</option>
           {config.accounts.map((a) => (
             <option key={a.id} value={a.id}>
               {accountLabel(config.accounts, a.id)}
-              {a.is_active === false ? ' (archived)' : ''}
+              {a.is_active === false ? ' (arquivado)' : ''}
             </option>
           ))}
         </select>
       </div>
       <div>
         <label htmlFor="f-category" className={labelBase}>
-          Category
+          Categoria
         </label>
         <select
           id="f-category"
@@ -108,7 +108,7 @@ export function TransactionFilters({ periods, values, onChange }: Props) {
           value={values.category}
           onChange={(e) => set('category', e.target.value)}
         >
-          <option value="">All categories</option>
+          <option value="">Todas as categorias</option>
           {categoryMenuGroups(config.categories, config.category_emojis).map((group, i) =>
             group.heading ? (
               <optgroup key={`${group.heading}-${i}`} label={group.heading}>
@@ -130,7 +130,7 @@ export function TransactionFilters({ periods, values, onChange }: Props) {
       </div>
       <div>
         <label htmlFor="f-claim" className={labelBase}>
-          Claim type
+          Tipo de rateio
         </label>
         <select
           id="f-claim"
@@ -138,7 +138,7 @@ export function TransactionFilters({ periods, values, onChange }: Props) {
           value={values.claim_type}
           onChange={(e) => set('claim_type', e.target.value)}
         >
-          <option value="">Any claim type</option>
+          <option value="">Todos os tipos de rateio</option>
           {config.claim_types.map((ct) => (
             <option key={ct} value={ct}>
               {claimTypeLabel(ct, names)}
@@ -148,7 +148,7 @@ export function TransactionFilters({ periods, values, onChange }: Props) {
       </div>
       <div className="sm:col-span-2 lg:col-span-3">
         <label htmlFor="f-q" className={labelBase}>
-          Search
+          Procurar
         </label>
         <div className="mt-1.5 flex gap-2">
           <div className="relative flex-1">
@@ -165,12 +165,12 @@ export function TransactionFilters({ periods, values, onChange }: Props) {
               autoComplete="off"
               spellCheck={false}
               className={cx(inputBase, 'pl-9')}
-              placeholder="Merchant, description or note…"
+              placeholder="Merchant, descrição ou nota…"
               defaultValue={values.q}
             />
           </div>
           <button type="submit" className={btnSecondary}>
-            Search
+            Procurar
           </button>
         </div>
       </div>
@@ -183,12 +183,12 @@ export function TransactionFilters({ periods, values, onChange }: Props) {
             checked={values.include_transfers}
             onChange={(e) => set('include_transfers', e.target.checked)}
           />
-          Include internal transfers
+          Incluir transferências internas
         </label>
         <label
           htmlFor="f-unusual"
           className="flex min-h-[38px] cursor-pointer items-center gap-2 text-sm text-ink-2"
-          title="Lines filed unlike their merchant usually is on that card"
+          title="Linhas arquivadas ao contrário de seu estabelecimento geralmente está nesse cartão"
         >
           <input
             id="f-unusual"
@@ -197,7 +197,7 @@ export function TransactionFilters({ periods, values, onChange }: Props) {
             checked={values.unusual}
             onChange={(e) => set('unusual', e.target.checked)}
           />
-          Unusual only
+          Apenas incomum
         </label>
       </div>
     </form>

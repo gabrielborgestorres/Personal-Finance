@@ -171,7 +171,7 @@ function control(target: string | HTMLElement, role: string): HTMLElement {
 /** Opens a category picker (by its name or element) and clicks the option for `category` (the stored name, e.g. "Bills:Water"). */
 export async function pickCategory(user: UserEvent, target: string | HTMLElement, category: string): Promise<void> {
   await user.click(control(target, 'button'));
-  const listbox = await screen.findByRole('listbox', { name: 'Categories' });
+  const listbox = await screen.findByRole('listbox', { name: 'Categorias' });
   const option = Array.from(listbox.querySelectorAll<HTMLElement>('[role="option"][data-kind="option"]')).find(
     (o) => o.dataset.value === category,
   );

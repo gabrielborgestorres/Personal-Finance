@@ -34,40 +34,40 @@ export function SettlementNetLine({ period, periodInfo = null, refreshKey = 0 }:
   if (!settlement.data) {
     return (
       <div className={cx(cardInset, 'flex min-h-[5.5rem] items-center py-4')}>
-        <LoadingState inline label="Calculating settlement" />
+        <LoadingState inline label="Cálculo da acerto" />
       </div>
     );
   }
 
   const data = settlement.data;
   const balance = data.balance;
-  if (!balance) return <div className={cx(cardInset, 'py-4')}>Monthly income is needed to calculate the outstanding balance.</div>;
+  if (!balance) return <div className={cx(cardInset, 'py-4')}>O renda mensal é necessário para calcular o saldo em dívida.</div>;
   const awaiting = awaitingFirstApproval(data, periodInfo);
   // Nothing approved and nothing outstanding: a zero is "no figure yet", not "settled up".
   const noFigure = awaiting && settlementDirection(balance.balance_out) === 'settled';
 
   return (
     <div className={cx(cardInset, 'py-4')}>
-      <p className={eyebrow}>Outstanding</p>
+      <p className={eyebrow}>Notável</p>
       <p className="mt-1.5 text-xl font-semibold tracking-tight text-ink" data-testid="settlement-net-line">
-        {noFigure ? 'Nothing approved yet' : viewerBalanceHeadline(balance.balance_out, names, viewer, symbol)}
+        {noFigure ? 'Nada aprovado ainda' : viewerBalanceHeadline(balance.balance_out, names, viewer, symbol)}
       </p>
       {!noFigure && (
         <p className="mt-1 text-sm text-ink-2" data-testid="settlement-month-so-far">
-          {periodLabel(period)} so far: <span className="tabular">{formatSignedMoney(balance.net, symbol)}</span>{' '}
-          <span className="text-ink-3">on what {viewer === 'secondary' ? 'you owe' : `${names.secondary} owes`}</span>
+          {periodLabel(period)} Até agora: <span className="tabular">{formatSignedMoney(balance.net, symbol)}</span>{' '}
+          <span className="text-ink-3">sobre o quê? {viewer === 'secondary' ? 'Tu deves.' : `${names.secondary} devedores`}</span>
         </p>
       )}
       {awaiting ? (
         <p className="mt-2 text-xs text-ink-2">
-          {plural(data.pending_review_count, 'line is', 'lines are')} waiting for review
-          {noFigure ? ', so there is no figure yet.' : ', so this month has no figure yet.'}
+          {plural(data.pending_review_count, 'linha é', 'linhas são')} à espera de revisão
+          {noFigure ? ', por isso ainda não há figura.' : ', então este mês ainda não tem valor.'}
         </p>
       ) : (
         data.pending_review_count > 0 && (
           <p className="mt-2 flex items-center gap-1.5 text-xs text-warning-ink">
             <TriangleAlert className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            Some transactions are still under review, so this may change.
+            Algumas transações ainda estão sendo revisadas, então isso pode mudar.
           </p>
         )
       )}

@@ -16,19 +16,19 @@ describe('<LoginPage />', () => {
     mockFetch(() => undefined);
     renderWithProviders(<LoginPage />, { session: null, route: '/login' });
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Welcome back');
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Boas-vindas');
   });
 
   it('focuses the password on load with a precise pointer only', () => {
     mockFetch(() => undefined);
     stubPointer(true);
     const { unmount } = renderWithProviders(<LoginPage />, { session: null, route: '/login' });
-    expect(screen.getByLabelText('Password')).toHaveFocus();
+    expect(screen.getByLabelText('Senha')).toHaveFocus();
     unmount();
 
     stubPointer(false);
     renderWithProviders(<LoginPage />, { session: null, route: '/login' });
-    expect(screen.getByLabelText('Password')).not.toHaveFocus();
+    expect(screen.getByLabelText('Senha')).not.toHaveFocus();
   });
 
   it('marks the field invalid, ties it to the error and returns focus to it after a failed sign-in', async () => {
@@ -39,16 +39,16 @@ describe('<LoginPage />', () => {
     );
     renderWithProviders(<LoginPage />, { session: null, route: '/login' });
 
-    const password = screen.getByLabelText('Password');
+    const password = screen.getByLabelText('Senha');
     expect(password).not.toHaveAttribute('aria-invalid');
 
     await user.type(password, 'wrong');
-    await user.click(screen.getByRole('button', { name: 'Sign in' }));
+    await user.click(screen.getByRole('button', { name: 'Entrar' }));
 
     const alert = await screen.findByRole('alert');
-    expect(alert).toHaveTextContent('That password was not recognised.');
+    expect(alert).toHaveTextContent('Senha incorreta.');
     expect(password).toHaveAttribute('aria-invalid', 'true');
-    expect(password).toHaveAccessibleDescription('That password was not recognised.');
+    expect(password).toHaveAccessibleDescription('Senha incorreta.');
     await waitFor(() => expect(password).toHaveFocus());
   });
 
@@ -58,10 +58,10 @@ describe('<LoginPage />', () => {
     mockFetch(() => undefined);
     renderWithProviders(<LoginPage />, { session: null, route: '/login' });
 
-    await user.click(screen.getByRole('button', { name: 'Sign in' }));
-    const password = screen.getByLabelText('Password');
+    await user.click(screen.getByRole('button', { name: 'Entrar' }));
+    const password = screen.getByLabelText('Senha');
     expect(password).toHaveAttribute('aria-invalid', 'true');
-    expect(password).toHaveAccessibleDescription('Enter your password.');
+    expect(password).toHaveAccessibleDescription('Informe sua senha.');
     expect(password).toHaveFocus();
   });
 });

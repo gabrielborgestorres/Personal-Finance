@@ -39,7 +39,7 @@ describe('<DashboardPage />', () => {
     // The settlement card's progress chip is the way to Review; no separate card repeats it.
     await waitFor(() => expect(screen.queryByRole('region', { name: 'Waiting for review' })).not.toBeInTheDocument());
     // The queue lives on the Review page now: the dashboard neither shows it nor asks for it.
-    expect(screen.queryByRole('region', { name: 'Approval queue' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Fila de aprovação' })).not.toBeInTheDocument();
     expect(queueRequests(calls)).toEqual([]);
     // Nothing waits elsewhere, so there is no header note either.
     expect(screen.queryByTestId('pending-elsewhere')).not.toBeInTheDocument();
@@ -50,9 +50,9 @@ describe('<DashboardPage />', () => {
 
     renderWithProviders(<DashboardPage />, { route: '/?period=2026-07' });
 
-    expect(await screen.findByRole('option', { name: 'July 2026' })).toBeInTheDocument();
+    expect(await screen.findByRole('option', { name: "julho de 2026" })).toBeInTheDocument();
     expect(screen.queryByRole('region', { name: 'Waiting for review' })).not.toBeInTheDocument();
-    expect(screen.queryByText(/waiting for review/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/à espera de revisão/)).not.toBeInTheDocument();
   });
 
   it('leads with the settlement, puts Run audit in the header, and ends with the investments', async () => {
@@ -64,14 +64,14 @@ describe('<DashboardPage />', () => {
 
     renderWithProviders(<DashboardPage />, { route: '/?period=2026-07' });
 
-    const settlement = await screen.findByRole('region', { name: 'Settlement' });
-    const household = screen.getByRole('region', { name: 'Household' });
-    const investments = screen.getByRole('region', { name: 'Investments' });
+    const settlement = await screen.findByRole('region', { name: 'Acerto' });
+    const household = screen.getByRole('region', { name: 'Casa' });
+    const investments = screen.getByRole('region', { name: 'Investimentos' });
     expect(settlement.compareDocumentPosition(household) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(household.compareDocumentPosition(investments) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Run audit' })).toBeInTheDocument();
-    expect(screen.queryByRole('region', { name: 'Audit' })).not.toBeInTheDocument();
-    expect(screen.getByRole('region', { name: 'Regular payments' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Executar auditoria' })).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Auditoria' })).not.toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Pagamentos regulares' })).toBeInTheDocument();
   });
 
   it('reads the metric view from ?view= and writes a new choice back, keeping the period', async () => {
@@ -89,11 +89,11 @@ describe('<DashboardPage />', () => {
       { route: '/?period=2026-07&view=liquidity' },
     );
 
-    const group = await screen.findByRole('group', { name: 'Metric view' });
-    expect(within(group).getByRole('button', { name: /Cash flow/ })).toHaveAttribute('aria-pressed', 'true');
+    const group = await screen.findByRole('group', { name: 'Vista métrica' });
+    expect(within(group).getByRole('button', { name: /Fluxo de caixa/ })).toHaveAttribute('aria-pressed', 'true');
 
-    await user.click(within(group).getByRole('button', { name: /Primary share/ }));
-    expect(within(group).getByRole('button', { name: /Primary share/ })).toHaveAttribute('aria-pressed', 'true');
+    await user.click(within(group).getByRole('button', { name: /Parcela da primeira pessoa/ }));
+    expect(within(group).getByRole('button', { name: /Parcela da primeira pessoa/ })).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByTestId('search')).toHaveTextContent('?period=2026-07&view=micro');
   });
 
@@ -125,18 +125,18 @@ describe('<DashboardPage />', () => {
       </>,
       { route: '/?period=2026-07' },
     );
-    await screen.findByRole('region', { name: 'Settlement' });
-    await user.click(within(screen.getByRole('group', { name: 'Month or year' })).getByRole('button', { name: 'Year' }));
+    await screen.findByRole('region', { name: 'Acerto' });
+    await user.click(within(screen.getByRole('group', { name: 'Mês ou ano' })).getByRole('button', { name: 'Ano' }));
 
     expect(screen.getByTestId('search')).toHaveTextContent('?period=2026-07&scope=year');
-    expect(await screen.findByText('2026 by month')).toBeInTheDocument();
-    expect(screen.getByLabelText('Year')).toHaveValue('2026');
-    expect(screen.queryByRole('region', { name: 'Settlement' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Run audit' })).not.toBeInTheDocument();
+    expect(await screen.findByText("2026 por mês")).toBeInTheDocument();
+    expect(screen.getByLabelText('Ano')).toHaveValue('2026');
+    expect(screen.queryByRole('region', { name: 'Acerto' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Executar auditoria' })).not.toBeInTheDocument();
     expect(calls.some((c) => c.url === '/api/metrics/year/2026')).toBe(true);
     // 7 months at 100 against 500 over the same months of 2025.
-    expect(screen.getByTestId('headline-change')).toHaveTextContent('up £200.00 (40%) on January to July 2025');
-    expect(screen.getByText('All of 2026')).toBeInTheDocument();
+    expect(screen.getByTestId('headline-change')).toHaveTextContent("aumento de £ 200,00 (40%) em Janeiro a julho de 2025");
+    expect(screen.getByText("Todos de 2026")).toBeInTheDocument();
   });
 });
 
@@ -165,9 +165,9 @@ describe('<DashboardPage /> pending card across months', () => {
     renderWithProviders(<DashboardPage />, { route: '/' });
 
     const note = await screen.findByTestId('pending-elsewhere');
-    expect(note).toHaveTextContent('8 lines still to review in 2 earlier months');
+    expect(note).toHaveTextContent("8 linhas com revisão pendente em 2 meses anteriores");
     expect(note).not.toHaveTextContent(monthName(last));
-    expect(within(note).getByRole('link', { name: 'Review them' })).toHaveAttribute('href', '/review');
+    expect(within(note).getByRole('link', { name: 'Revisar transações' })).toHaveAttribute('href', '/review');
     expect(screen.queryByRole('region', { name: 'Waiting for review' })).not.toBeInTheDocument();
   });
 
@@ -176,7 +176,7 @@ describe('<DashboardPage /> pending card across months', () => {
 
     renderWithProviders(<DashboardPage />, { route: '/' });
 
-    expect(await screen.findByTestId('pending-elsewhere')).toHaveTextContent('1 line still to review in 1 earlier month');
+    expect(await screen.findByTestId('pending-elsewhere')).toHaveTextContent("1 linha com revisão pendente em 1 mês anterior");
   });
 
   it('calls them other months when one of them is later than the month on show', async () => {
@@ -184,7 +184,7 @@ describe('<DashboardPage /> pending card across months', () => {
 
     renderWithProviders(<DashboardPage />, { route: `/?period=${last}` });
 
-    expect(await screen.findByTestId('pending-elsewhere')).toHaveTextContent('4 lines still to review in 1 other month');
+    expect(await screen.findByTestId('pending-elsewhere')).toHaveTextContent("4 linhas com revisão pendente em 1 outro mês");
   });
 
   it('shows no card when no month has anything waiting', async () => {
@@ -229,20 +229,20 @@ describe('<DashboardPage /> first-run checklist', () => {
 
     renderFresh();
 
-    const checklist = await screen.findByRole('region', { name: 'Get started' });
-    expect(checklist).toHaveTextContent('0 of 3 done');
-    expect(within(checklist).getByRole('link', { name: 'Name the two of you and set incomes' })).toHaveAttribute(
+    const checklist = await screen.findByRole('region', { name: 'Começar' });
+    expect(checklist).toHaveTextContent("0 de 3");
+    expect(within(checklist).getByRole('link', { name: 'Diga o nome de vocês dois e configure recebimentos' })).toHaveAttribute(
       'href',
       '/settings?tab=household',
     );
-    expect(within(checklist).getByRole('link', { name: 'Add the accounts your statements come from' })).toHaveAttribute(
+    expect(within(checklist).getByRole('link', { name: 'Adicione as contas de onde seus extratos vêm' })).toHaveAttribute(
       'href',
       '/settings?tab=accounts',
     );
-    expect(within(checklist).getByRole('link', { name: 'Upload your first statement' })).toHaveAttribute('href', '/upload');
+    expect(within(checklist).getByRole('link', { name: 'Enviar a sua primeira extrato' })).toHaveAttribute('href', '/upload');
     // The empty state no longer sends a fresh install straight to an upload that would fail.
     expect(await screen.findByText(/Once the steps above are done/)).toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: 'Upload a statement' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Importar extrato' })).not.toBeInTheDocument();
   });
 
   it('ticks the steps that are done', async () => {
@@ -250,12 +250,12 @@ describe('<DashboardPage /> first-run checklist', () => {
 
     renderWithProviders(<DashboardPage />, { route: '/' });
 
-    const checklist = await screen.findByRole('region', { name: 'Get started' });
-    expect(checklist).toHaveTextContent('2 of 3 done');
-    expect(within(checklist).getByText('Name the two of you and set incomes')).toBeInTheDocument();
-    expect(within(checklist).queryByRole('link', { name: 'Name the two of you and set incomes' })).not.toBeInTheDocument();
-    expect(within(checklist).getAllByText('(done)')).toHaveLength(2);
-    expect(within(checklist).getByRole('link', { name: 'Upload your first statement' })).toBeInTheDocument();
+    const checklist = await screen.findByRole('region', { name: 'Começar' });
+    expect(checklist).toHaveTextContent("2 de 3");
+    expect(within(checklist).getByText('Diga o nome de vocês dois e configure recebimentos')).toBeInTheDocument();
+    expect(within(checklist).queryByRole('link', { name: 'Diga o nome de vocês dois e configure recebimentos' })).not.toBeInTheDocument();
+    expect(within(checklist).getAllByText("(acabado)")).toHaveLength(2);
+    expect(within(checklist).getByRole('link', { name: 'Enviar a sua primeira extrato' })).toBeInTheDocument();
   });
 
   it('is gone once every step is done', async () => {
@@ -263,8 +263,8 @@ describe('<DashboardPage /> first-run checklist', () => {
 
     renderWithProviders(<DashboardPage />, { route: '/' });
 
-    expect(await screen.findByRole('combobox', { name: 'Period' })).toBeInTheDocument();
+    expect(await screen.findByRole('combobox', { name: 'Período' })).toBeInTheDocument();
     await new Promise((resolve) => setTimeout(resolve, 30));
-    expect(screen.queryByRole('region', { name: 'Get started' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Começar' })).not.toBeInTheDocument();
   });
 });

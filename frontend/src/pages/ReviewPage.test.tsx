@@ -39,16 +39,16 @@ describe('<ReviewPage />', () => {
 
     renderWithProviders(<ReviewPage />, { route: '/review?period=2026-07' });
 
-    expect(screen.getByRole('heading', { level: 1, name: 'Review' })).toBeInTheDocument();
-    expect(screen.getByText('July 2026', { selector: 'p' })).toBeInTheDocument();
-    const queue = await screen.findByRole('region', { name: 'Approval queue' });
+    expect(screen.getByRole('heading', { level: 1, name: 'Revisão' })).toBeInTheDocument();
+    expect(screen.getByText("julho de 2026", { selector: 'p' })).toBeInTheDocument();
+    const queue = await screen.findByRole('region', { name: 'Fila de aprovação' });
     expect(await within(queue).findByRole('button', { name: 'Ocado' })).toBeInTheDocument();
     expect(within(queue).getByRole('button', { name: 'Uber' })).toBeInTheDocument();
-    expect(within(queue).getByText('2 transactions pending review')).toBeInTheDocument();
+    expect(within(queue).getByText("2 transações para revisar")).toBeInTheDocument();
     expect(queueCalls(calls)).toEqual(['/api/transactions?period=2026-07&status=pending_review&limit=200&offset=0']);
     // The selector follows the URL once the periods are in, and says what is waiting where.
-    await waitFor(() => expect(screen.getByRole('combobox', { name: 'Period' })).toHaveValue('2026-07'));
-    expect(screen.getByRole('option', { name: 'July 2026 · 2 to review' })).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByRole('combobox', { name: 'Período' })).toHaveValue('2026-07'));
+    expect(screen.getByRole('option', { name: "julho de 2026 · 2 to review" })).toBeInTheDocument();
   });
 
   it('filters the queue by the account in the URL and keeps the month when the account changes', async () => {
@@ -68,11 +68,11 @@ describe('<ReviewPage />', () => {
       { route: '/review?period=2026-07&account=acc_checking_hsbc' },
     );
 
-    const queue = await screen.findByRole('region', { name: 'Approval queue' });
+    const queue = await screen.findByRole('region', { name: 'Fila de aprovação' });
     expect(await within(queue).findByRole('button', { name: 'Uber' })).toBeInTheDocument();
     expect(within(queue).queryByRole('button', { name: 'Ocado' })).not.toBeInTheDocument();
 
-    await user.selectOptions(screen.getByLabelText('Show lines from'), '');
+    await user.selectOptions(screen.getByLabelText('Mostrar as linhas de'), '');
     expect(await within(queue).findByRole('button', { name: 'Ocado' })).toBeInTheDocument();
     expect(screen.getByTestId('location')).toHaveTextContent(/^\/review\?period=2026-07$/);
   });
@@ -94,9 +94,9 @@ describe('<ReviewPage />', () => {
     );
 
     expect(await screen.findByRole('button', { name: 'Ocado' })).toBeInTheDocument();
-    expect(screen.getByText('July 2026', { selector: 'p' })).toBeInTheDocument();
+    expect(screen.getByText("julho de 2026", { selector: 'p' })).toBeInTheDocument();
 
-    await user.selectOptions(screen.getByRole('combobox', { name: 'Period' }), '2026-08');
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Período' }), '2026-08');
 
     expect(screen.getByTestId('location')).toHaveTextContent('/review?period=2026-08');
     // August has nothing, July does: say so and link there, never "all caught up".
@@ -123,10 +123,10 @@ describe('<ReviewPage />', () => {
     });
 
     renderWithProviders(<ReviewPage />, { route: '/review?period=2026-07' });
-    await screen.findByRole('option', { name: 'July 2026 · 2 to review' });
-    await user.click(await screen.findByRole('button', { name: 'Approve Ocado' }));
+    await screen.findByRole('option', { name: "julho de 2026 · 2 to review" });
+    await user.click(await screen.findByRole('button', { name: "Aprovar Ocado" }));
 
-    expect(await screen.findByRole('option', { name: 'July 2026 · 1 to review' })).toBeInTheDocument();
+    expect(await screen.findByRole('option', { name: "julho de 2026 · 1 to review" })).toBeInTheDocument();
     expect(calls.filter((c) => c.method === 'GET' && c.url === '/api/periods')).toHaveLength(2);
   });
 
@@ -141,10 +141,10 @@ describe('<ReviewPage />', () => {
 
     renderWithProviders(<ReviewPage />, { route: '/review?period=2026-07' });
 
-    expect(await screen.findByText(/This period is closed, so nothing here can be approved/)).toBeInTheDocument();
-    expect(screen.getByText('Closed')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Reopen period' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Approve Ocado' })).toBeDisabled();
+    expect(await screen.findByText(/This period is closed, so nothing here can be aprovado/)).toBeInTheDocument();
+    expect(screen.getByText('Fechado')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Reabrir mês' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: "Aprovar Ocado" })).toBeDisabled();
   });
 });
 
@@ -214,7 +214,7 @@ describe('<ReviewPage /> finds the lines wherever they wait', () => {
 
     renderWithProviders(<ReviewPage />, { route: '/review' });
 
-    expect(await screen.findByText('Nothing to review. All caught up.')).toBeInTheDocument();
+    expect(await screen.findByText('Não há nada para rever.')).toBeInTheDocument();
     expect(queueCalls(calls)).toEqual([queueFor(current)]);
   });
 });

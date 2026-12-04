@@ -59,7 +59,7 @@ export function SetBalanceDialog({ period, checkpoint, initialAmount = null, onC
     const amountIssue = who === 'settled' ? null : amountProblem(amount);
     if (amountIssue) {
       flushSync(() =>
-        setProblem(amountIssue === ZERO_PROBLEM ? 'Enter how much is owed, or choose “Settled up”.' : amountIssue),
+        setProblem(amountIssue === ZERO_PROBLEM ? 'Digite o quanto é devido, ou escolha “Configurado”.' : amountIssue),
       );
       amountRef.current?.focus();
       return;
@@ -78,7 +78,7 @@ export function SetBalanceDialog({ period, checkpoint, initialAmount = null, onC
     try {
       // A month has one agreed balance: posting again replaces it.
       await api.createSettlementEntry(body);
-      onSaved(`Balance at the end of ${month} set: ${balanceHeadline(signed, names, symbol)}.`);
+      onSaved(`Saldo no final de ${month} conjunto: ${balanceHeadline(signed, names, symbol)}.`);
     } catch (err) {
       setError(errorMessage(err));
       setSaving(false);
@@ -91,7 +91,7 @@ export function SetBalanceDialog({ period, checkpoint, initialAmount = null, onC
     setSaving(true);
     try {
       await api.deleteSettlementEntry(checkpoint.id);
-      onSaved(`The balance set for ${month} was removed.`);
+      onSaved(`O equilíbrio estabelecido para ${month} foi removido.`);
     } catch (err) {
       setError(errorMessage(err));
       setSaving(false);
@@ -99,25 +99,25 @@ export function SetBalanceDialog({ period, checkpoint, initialAmount = null, onC
   }
 
   const options: { value: Who; label: string; hint: string }[] = [
-    { value: 'secondary_owes', label: `${names.secondary} owes ${names.primary}`, hint: 'Enter how much below.' },
-    { value: 'primary_owes', label: `${names.primary} owes ${names.secondary}`, hint: 'Enter how much below.' },
-    { value: 'settled', label: `Settled up (${formatMoney(0, symbol)})`, hint: 'Nobody owes anything.' },
+    { value: 'secondary_owes', label: `${names.secondary} deve ${names.primary}`, hint: 'Informe quanto abaixo.' },
+    { value: 'primary_owes', label: `${names.primary} deve ${names.secondary}`, hint: 'Informe quanto abaixo.' },
+    { value: 'settled', label: `Ajustado (${formatMoney(0, symbol)})`, hint: 'Ninguém deve nada.' },
   ];
 
   return (
     <Modal
-      title={checkpoint ? 'Change the balance' : 'Set the balance'}
-      description={`As at the end of ${month}, who owes whom and how much?`}
+      title={checkpoint ? 'Alterar o saldo' : 'Definir saldo'}
+      description={`Como no final de ${month}, quem deve a quem e quanto?`}
       onClose={onClose}
       busy={saving}
     >
       <form onSubmit={submit} noValidate className="flex min-h-0 flex-1 flex-col">
         <div className={cx(dialogBody, 'space-y-5')}>
           <p className="text-sm text-ink-2">
-            Later months start from this figure; months before it become history and are not carried forward.
+            Meses posteriores começam a partir desta figura; meses antes de se tornar história e não são levados adiante.
           </p>
           <fieldset className="space-y-3">
-            <legend className="sr-only">Who owes whom</legend>
+            <legend className="sr-only">Que deve a quem</legend>
             {options.map((o) => (
               <RadioOption<Who>
                 key={o.value}
@@ -137,7 +137,7 @@ export function SetBalanceDialog({ period, checkpoint, initialAmount = null, onC
           </fieldset>
 
           {who !== 'settled' && (
-            <Field id={f('amount')} label="Amount" problem={problem ?? undefined} help={`What ${names[who === 'secondary_owes' ? 'secondary' : 'primary']} owes at the end of ${month}.`}>
+            <Field id={f('amount')} label="Valor" problem={problem ?? undefined} help={`O que ${names[who === 'secondary_owes' ? 'secondary' : 'primary']} deve no final de ${month}.`}>
               <input
                 ref={amountRef}
                 id={f('amount')}
@@ -157,7 +157,7 @@ export function SetBalanceDialog({ period, checkpoint, initialAmount = null, onC
             </Field>
           )}
 
-          <Field id={f('note')} label="Note (optional)" help="For example, how you agreed it.">
+          <Field id={f('note')} label="Nota (opcional)" help="Por exemplo, como você concordou com isso.">
             <input
               id={f('note')}
               type="text"
@@ -176,20 +176,20 @@ export function SetBalanceDialog({ period, checkpoint, initialAmount = null, onC
             <ConfirmButton
               tone="danger"
               icon={Trash2}
-              confirmLabel={`Remove the balance set for ${month}?`}
+              confirmLabel={`Remover o conjunto de saldos para ${month}?`}
               onConfirm={remove}
               disabled={saving}
             >
-              Remove it
+              Remova-o
             </ConfirmButton>
           )}
           <div className="flex flex-wrap items-center gap-2">
             <button type="button" className={btnSecondary} disabled={saving} onClick={onClose}>
-              Cancel
+              Cancelar
             </button>
             <button type="submit" className={btnPrimary} disabled={saving}>
               {saving && <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" />}
-              {checkpoint ? 'Save the balance' : 'Set the balance'}
+              {checkpoint ? 'Salvar o saldo' : 'Definir saldo'}
             </button>
           </div>
         </div>

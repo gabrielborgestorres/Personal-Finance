@@ -25,8 +25,8 @@ export function TransferTable({ rows, selected, busy, errors, onToggle, onIgnore
     return (
       <EmptyState
         icon={ArrowLeftRight}
-        title="No unmatched transfers"
-        hint="Everything is reconciled."
+        title="Nenhuma transferência incomparável"
+        hint="Tudo está reconciliado."
       />
     );
   }
@@ -36,22 +36,22 @@ export function TransferTable({ rows, selected, busy, errors, onToggle, onIgnore
         <thead>
           <tr>
             <th scope="col" className={cx(thBase, 'w-10')}>
-              <span className="sr-only">Select</span>
+              <span className="sr-only">Seleccionar</span>
             </th>
             <th scope="col" className={thBase}>
-              Date
+              Data
             </th>
             <th scope="col" className={thBase}>
-              Account
+              Conta
             </th>
             <th scope="col" className={thBase}>
-              Description
+              Designação das mercadorias
             </th>
             <th scope="col" className={cx(thBase, 'text-right')}>
-              Amount
+              Valor
             </th>
             <th scope="col" className={thBase}>
-              <span className="sr-only">Actions</span>
+              <span className="sr-only">Ações</span>
             </th>
           </tr>
         </thead>
@@ -71,7 +71,7 @@ export function TransferTable({ rows, selected, busy, errors, onToggle, onIgnore
                     checked={isSelected}
                     disabled={isBusy || (!isSelected && selected.length >= 2)}
                     onChange={() => onToggle(row.id)}
-                    aria-label={`Select transfer ${row.description ?? row.id} for manual match`}
+                    aria-label={`Selecione transferência ${row.description ?? row.id} para correspondência manual`}
                   />
                 </td>
                 <td className={cx(tdBase, 'whitespace-nowrap align-middle text-ink-3')}>
@@ -91,17 +91,17 @@ export function TransferTable({ rows, selected, busy, errors, onToggle, onIgnore
                 <td className={cx(tdBase, 'whitespace-nowrap text-right align-middle font-semibold')}>
                   <MoneyText value={row.amount} tone />
                 </td>
-                <td className={cx(tdBase, 'text-right align-middle')}>
+                <td className={cx(tdBase, 'texto- direito alinha- meio')}>
                   <ConfirmButton
                     tone="secondary"
                     small
                     icon={Ban}
                     disabled={isBusy}
-                    ariaLabel={`Ignore ${row.description || 'transfer'}`}
-                    confirmLabel="Ignore this transfer? It won’t come back to this list."
+                    ariaLabel={`Ignorar ${row.description || 'transfer'}`}
+                    confirmLabel="Ignorar esta transferência? Ele não vai voltar para esta lista."
                     onConfirm={() => onIgnore(row)}
                   >
-                    Ignore
+                    Ignorar
                   </ConfirmButton>
                 </td>
               </tr>

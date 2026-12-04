@@ -32,6 +32,7 @@ class AskOut(BaseModel):
     link: str | None
     value: Decimal | None
     count: int
+    pending_review_count: int
     rows: list[dict[str, Any]]
 
 
@@ -67,5 +68,6 @@ def ask(
         link=result.link,
         value=result.value,
         count=result.count,
+        pending_review_count=result.pending_review_count,
         rows=result.rows,
     )

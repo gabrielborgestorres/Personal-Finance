@@ -42,19 +42,19 @@ describe('<SubscriptionsCard />', () => {
 
     renderWithProviders(<SubscriptionsCard />);
 
-    const card = await screen.findByRole('region', { name: 'Regular payments' });
-    expect(card).toHaveTextContent('3 regular payments, about £61.24 a month');
+    const card = await screen.findByRole('region', { name: 'Pagamentos regulares' });
+    expect(card).toHaveTextContent("3 pagamentos recorrentes, cerca de £ 61,24 por mês");
     const items = within(card).getAllByRole('listitem');
     expect(items).toHaveLength(4);
     expect(items[0]).toHaveTextContent('Netflix');
-    expect(items[0]).toHaveTextContent('went from £10.99 to £12.99 in September 2026');
-    expect(items[0]).toHaveTextContent('Monthly · next 7 Oct 2026');
-    expect(items[0]).toHaveTextContent('£12.99a month');
-    expect(items[1]).toHaveTextContent('New');
-    expect(items[2]).toHaveTextContent('£99.00 a year · next 15 Feb 2027');
-    expect(items[2]).toHaveTextContent('£8.25');
-    expect(items[3]).toHaveTextContent('Stopped');
-    expect(items[3]).toHaveTextContent('last seen 1 Mar 2026');
+    expect(items[0]).toHaveTextContent("passou de £ 10,99 para £ 12,99 em setembro de 2026");
+    expect(items[0]).toHaveTextContent("Monthly · next 07/10/2026");
+    expect(items[0]).toHaveTextContent("£ 12,99a month");
+    expect(items[1]).toHaveTextContent('Novo');
+    expect(items[2]).toHaveTextContent("£ 99,00 a year · next 15/02/2027");
+    expect(items[2]).toHaveTextContent("£ 8,25");
+    expect(items[3]).toHaveTextContent('Parado');
+    expect(items[3]).toHaveTextContent("last seen 01/03/2026");
   });
 
   it('puts bills first, each group with its own monthly total', async () => {
@@ -70,15 +70,15 @@ describe('<SubscriptionsCard />', () => {
 
     renderWithProviders(<SubscriptionsCard />);
 
-    const bills = await screen.findByRole('list', { name: 'Bills' });
+    const bills = await screen.findByRole('list', { name: 'Contas' });
     expect(within(bills).getAllByRole('listitem').map((li) => li.textContent)).toEqual([
       expect.stringContaining('Lender'),
       expect.stringContaining('Water Co'),
     ]);
-    expect(screen.getByRole('region', { name: 'Bills' })).toHaveTextContent('about £950.00 a month');
-    const subscriptions = screen.getByRole('list', { name: 'Subscriptions' });
+    expect(screen.getByRole('region', { name: 'Contas' })).toHaveTextContent("about £ 950,00 a month");
+    const subscriptions = screen.getByRole('list', { name: 'Assinaturas' });
     expect(within(subscriptions).getByText('Netflix')).toBeInTheDocument();
-    expect(screen.getByRole('region', { name: 'Subscriptions' })).toHaveTextContent('about £12.99 a month');
+    expect(screen.getByRole('region', { name: 'Assinaturas' })).toHaveTextContent("about £ 12,99 a month");
   });
 
   it('shows the top few with "Show all" for the rest', async () => {
@@ -107,6 +107,6 @@ describe('<SubscriptionsCard />', () => {
     mockFetch(() => jsonResponse({ detail: 'boom' }, 500));
     renderWithProviders(<SubscriptionsCard />);
     expect(await screen.findByRole('alert')).toHaveTextContent('boom');
-    expect(screen.getByRole('button', { name: 'Retry' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Tentar novamente' })).toBeInTheDocument();
   });
 });

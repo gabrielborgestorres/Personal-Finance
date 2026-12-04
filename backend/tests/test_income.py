@@ -175,3 +175,20 @@ def test_unallocated_debt_stops_at_a_checkpoint(client, secondary_headers, seede
     assert entry["created_by"] == SECONDARY
     assert balance.compute_balance(seeded_db, DEC, config).balance_out == D("20")
     assert settlement.compute_settlement(seeded_db, NOV, config).net_owed_by_secondary is None
+
+
+@requires_db
+def test_confirm_expected_income_records_adjusted_amount_once(client, primary_headers, secondary_headers):
+    entry = source(client, primary_headers, NOV, PRIMARY, "2500")
+    pathname = f"/income/{NOV}/sources/{entry['id']}/confirm"
+    body = {"received_on": f"{NOV}-13", "amount": "2350.75"}
+
+    send(client, "POST", pathname, secondary_headers, {**body, "received_on": f"{DEC}-13"}, expected=422)
+    first = send(client, "POST", pathname, secondary_headers, body, expected=201)
+    assert D(first["amount"]) == D("2350.75")
+    send(client, "POST", pathname, primary_headers, body, expected=409)
+    row = send(client, "GET", f"/income/{NOV}", primary_headers)["sources"][0]
+    assert D(row["expected"]) == D("2500")
+    assert D(row["actual"]) == D("2350.75")
+    assert D(row["outstanding"]) == D("149.25")
+    assert [r["id"] for r in row["receipts"]] == [first["id"]]

@@ -20,7 +20,7 @@ const ACCEPT = [
   'application/vnd.ms-excel',
 ].join(',');
 const ALLOWED = /\.(pdf|csv|xlsx|xls)$/i;
-export const SUPPORTED_FORMATS = 'PDF, CSV, XLSX or XLS';
+export const SUPPORTED_FORMATS = 'PDF, CSV, XLSX ou XLS';
 const FORMAT_CHIPS = ['PDF', 'CSV', 'XLSX', 'XLS'];
 
 function formatSize(bytes: number): string {
@@ -36,7 +36,7 @@ export function UploadDropzone({ file, onFile, disabled = false }: Props) {
   function accept(candidate: File | undefined) {
     if (!candidate) return;
     if (!ALLOWED.test(candidate.name)) {
-      setWarning(`Only ${SUPPORTED_FORMATS} statements are supported.`);
+      setWarning(`Apenas ${SUPPORTED_FORMATS} extratos são apoiadas.`);
       return;
     }
     setWarning(null);
@@ -89,10 +89,10 @@ export function UploadDropzone({ file, onFile, disabled = false }: Props) {
             <span className="whitespace-nowrap text-ink-3">({formatSize(file.size)})</span>
           </p>
         ) : (
-          <p className="mt-4 text-sm font-medium text-ink">{`Drag a ${SUPPORTED_FORMATS} statement here`}</p>
+          <p className="mt-4 text-sm font-medium text-ink">{`Arraste uma extrato ${SUPPORTED_FORMATS} aqui`}</p>
         )}
         {!file && (
-          <ul className="mt-2 flex flex-wrap justify-center gap-1.5" aria-label="Supported formats">
+          <ul className="mt-2 flex flex-wrap justify-center gap-1.5" aria-label="Formatos suportados">
             {FORMAT_CHIPS.map((f) => (
               <li key={f} className={chipSoft}>
                 {f}
@@ -118,7 +118,7 @@ export function UploadDropzone({ file, onFile, disabled = false }: Props) {
               'cursor-pointer peer-focus-visible:ring-2 peer-focus-visible:ring-brand peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-surface peer-disabled:cursor-not-allowed peer-disabled:opacity-50',
             )}
           >
-            {file ? 'Choose a different file' : 'Choose a file'}
+            {file ? 'Escolha um arquivo diferente' : 'Escolha um arquivo'}
           </label>
           {file && (
             <button
@@ -127,7 +127,7 @@ export function UploadDropzone({ file, onFile, disabled = false }: Props) {
               onClick={() => onFile(null)}
               disabled={disabled}
             >
-              Clear
+              Limpar
             </button>
           )}
         </div>

@@ -31,13 +31,13 @@ export function ClaimList({
   canDelete,
   deleteDisabled = false,
   errors = {},
-  emptyTitle = 'No claims yet',
+  emptyTitle = 'Nenhuma lançamento ainda',
   compact = false,
 }: Props) {
   const config = useConfig();
   const names = useNames();
   if (claims.length === 0) {
-    return <EmptyState icon={HandCoins} title={emptyTitle} hint="Log something you paid for and it will appear here." />;
+    return <EmptyState icon={HandCoins} title={emptyTitle} hint="Registre algo que você pagou e ele aparecerá aqui." />;
   }
 
   const paidByName = (id: string) =>
@@ -46,26 +46,26 @@ export function ClaimList({
   const deleteButton = (claim: ClaimOut) =>
     onDelete && (canDelete?.(claim) ?? true) ? (
       <ConfirmButton
-        confirmLabel="Delete this claim?"
+        confirmLabel="Apagar esta lançamento?"
         onConfirm={() => onDelete(claim)}
         tone="danger"
         icon={Trash2}
         iconOnly
         disabled={deleteDisabled}
-        ariaLabel={`Delete ${claim.merchant}`}
+        ariaLabel={`Excluir ${claim.merchant}`}
       >
-        Delete
+        Excluir
       </ConfirmButton>
     ) : null;
 
   const statusBadge = (claim: ClaimOut) =>
     claim.is_settled ? (
       <Badge tone="green" dot>
-        Settled
+        Resolvidos
       </Badge>
     ) : (
       <Badge tone="amber" dot>
-        Unsettled
+        Inajustado
       </Badge>
     );
 
@@ -111,13 +111,13 @@ export function ClaimList({
         <thead>
           <tr>
             <th scope="col" className={thBase}>
-              Claim
+              lançamento
             </th>
             <th scope="col" className={thBase}>
-              Paid by
+              Pagado por
             </th>
             <th scope="col" className={thBase}>
-              Split
+              Dividir
             </th>
             <th scope="col" className={cx(thBase, 'text-right')}>
               {names.primary}
@@ -126,13 +126,13 @@ export function ClaimList({
               {names.secondary}
             </th>
             <th scope="col" className={cx(thBase, 'text-right')}>
-              Amount
+              Valor
             </th>
             <th scope="col" className={thBase}>
-              Status
+              Situação
             </th>
             <th scope="col" className={thBase}>
-              <span className="sr-only">Actions</span>
+              <span className="sr-only">Ações</span>
             </th>
           </tr>
         </thead>
@@ -173,7 +173,7 @@ export function ClaimList({
                 <MoneyText value={claim.amount} />
               </td>
               <td className={cx(tdBase, 'align-middle')}>{statusBadge(claim)}</td>
-              <td className={cx(tdBase, 'text-right align-middle')}>{deleteButton(claim)}</td>
+              <td className={cx(tdBase, 'texto- direito alinha- meio')}>{deleteButton(claim)}</td>
             </tr>
           ))}
         </tbody>

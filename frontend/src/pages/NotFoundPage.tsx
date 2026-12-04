@@ -13,12 +13,12 @@ export function NotFoundPage() {
       <Card>
         <EmptyState
           icon={Compass}
-          title="Page not found"
-          hint="That page does not exist."
+          title="Página não encontrada"
+          hint="Essa página não existe."
           action={
             <Link to={home} className={btnPrimary}>
               <House className="h-4 w-4" aria-hidden="true" />
-              Go home
+              Voltar ao painel
             </Link>
           }
         />

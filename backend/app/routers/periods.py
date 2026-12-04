@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, Header, HTTPException, Query, status
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
@@ -71,6 +71,7 @@ def list_periods(db: Session = Depends(get_db)) -> list[PeriodOut]:
 @router.post("/{period_key}/close", response_model=PeriodOut)
 def close(
     period_key: str,
+    accept_language: str = Header(default=""),
     force: bool = Query(default=False),
     db: Session = Depends(get_db),
     config: AppConfig = Depends(get_effective_config),
@@ -92,7 +93,7 @@ def close(
         if any(record.row.claim_type == "shared_proportional"
                for record in settlement.attributed_expenses(db, period_key, config, basis)):
             raise HTTPException(status.HTTP_409_CONFLICT, "Confirm monthly actual income before closing this split")
-    auditor.run_audit(db, config, llm, period_key)
+    auditor.run_audit(db, config, llm, period_key, pt_br=accept_language.lower().startswith("pt"))
     settlement_snapshots.snapshot_settlement(db, period_key, config)
     period = close_period(db, period_key)
     db.commit()
