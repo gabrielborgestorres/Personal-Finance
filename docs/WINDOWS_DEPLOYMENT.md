@@ -1,5 +1,71 @@
 # Windows deployment and validation
 
+## Testar a branch em um projeto separado
+
+Abra o Docker Desktop e execute no PowerShell. O Git cria uma cópia de teste ao
+lado da pasta principal. Use uma pasta de teste nova se `settl-teste` já existir.
+
+```powershell
+Set-Location 'C:\Users\gabri\settl-dev'
+git fetch https://github.com/gabrielborgestorres/Personal-Finance.git refs/heads/feature/monthly-variable-income
+if ($LASTEXITCODE -ne 0) { throw 'Falha ao baixar a branch de teste.' }
+git worktree add --detach '..\settl-teste' FETCH_HEAD
+if ($LASTEXITCODE -ne 0) { throw 'Falha ao criar a pasta de teste.' }
+Set-Location '..\settl-teste'
+git rev-parse --short HEAD
+Copy-Item config.example.yaml config.yaml
+
+function New-SettlTestSecret {
+    $bytes = New-Object byte[] 32
+    $rng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
+    try { $rng.GetBytes($bytes) } finally { $rng.Dispose() }
+    return [BitConverter]::ToString($bytes).Replace('-', '').ToLowerInvariant()
+}
+
+@"
+DB_PASSWORD=$(New-SettlTestSecret)
+SECRET_KEY=$(New-SettlTestSecret)
+PRIMARY_PASSWORD=$(New-SettlTestSecret)
+SECONDARY_PASSWORD=$(New-SettlTestSecret)
+COMPOSE_PROFILES=
+LLM_PROVIDER=none
+EMBEDDING_PROVIDER=hash
+BACKUPS_ENABLED=false
+UPDATE_CHECK=false
+"@ | Set-Content -Encoding ascii .env
+
+@'
+services:
+  db:
+    ports: !override []
+  backend:
+    ports: !override []
+  frontend:
+    depends_on: !override
+      backend:
+        condition: service_started
+    ports: !override ["127.0.0.1:3080:80"]
+'@ | Set-Content -Encoding ascii docker-compose.override.yml
+
+$env:PWD = (Get-Location).Path
+docker compose -p settl-validation up --build -d --wait db backend frontend
+if ($LASTEXITCODE -ne 0) { throw 'Falha ao subir o ambiente de teste.' }
+Invoke-RestMethod 'http://127.0.0.1:3080/api/health'
+Start-Process 'http://127.0.0.1:3080'
+```
+
+O exemplo usa Docker Compose 2.24.4 ou mais recente. As duas senhas de teste
+estão em `PRIMARY_PASSWORD` e `SECONDARY_PASSWORD` no arquivo `.env` da pasta
+`settl-teste`. Em **Configurações → Casa**, escolha BRL e `R$` para testar em reais.
+
+Em **Renda**, cadastre três previsões no mês atual. Confirme uma pelo valor
+previsto. Para a segunda, informe um valor diferente em **Editar valor e confirmar**
+e confira se **Previsto** e **Recebido** mostram os valores corretos. Exclua a
+terceira. Entre com a outra senha e confira a mesma lista.
+
+Na pasta `settl-teste`, use `docker compose -p settl-validation down` para parar
+o projeto de teste. O comando preserva seus dados de teste.
+
 ## Check the local installation
 
 Open Docker Desktop with the WSL 2 engine. In PowerShell, inspect the checkout and Docker setup.
