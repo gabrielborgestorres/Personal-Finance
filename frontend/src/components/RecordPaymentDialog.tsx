@@ -149,7 +149,7 @@ export function RecordPaymentDialog({ period, balanceOut, ledgerPayments, onClos
                     setProblems((prev) => ({ ...prev, amount: undefined }));
                   }}
                 >
-                  A totalidade {formatMoney(fullAmount, symbol)}
+                  Valor total de {formatMoney(fullAmount, symbol)}
                 </button>
               ) : undefined
             }
@@ -206,8 +206,8 @@ export function RecordPaymentDialog({ period, balanceOut, ledgerPayments, onClos
           <div aria-live="polite">
             {duplicate && (
               <Notice tone="warning" role="note">
-                O livro de registros já tem um pagamento de acerto aprovado de {formatMoney(Math.abs(toNumber(duplicate.effect)), symbol)} on{' '}
-                {formatDate(duplicate.date)} ({accountLabel(config.accounts, duplicate.account_id)}). Se este é o mesmo pagamento, gravá-lo aqui contaria duas vezes.
+                Já existe um pagamento de acerto de {formatMoney(Math.abs(toNumber(duplicate.effect)), symbol)} em{' '}
+                {formatDate(duplicate.date)} ({accountLabel(config.accounts, duplicate.account_id)}). Confirme se o pagamento é diferente para evitar duplicidade.
               </Notice>
             )}
           </div>

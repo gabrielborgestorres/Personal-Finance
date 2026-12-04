@@ -560,7 +560,7 @@ export function RulesPanel() {
                             </div>
                           </td>
                           <td className={cx(tdBase, stackCell)}>
-                            <StackLabel>Montante (facultativo)</StackLabel>
+                            <StackLabel>Valor (opcional)</StackLabel>
                             {/* "From" above "to" so the table fits a laptop screen; side by side on a phone. */}
                             <div className="grid w-[5.25rem] gap-1.5 max-sm:w-full max-sm:grid-cols-2 2xl:w-[6rem]">
                               <input
@@ -568,10 +568,10 @@ export function RulesPanel() {
                                 inputMode="decimal"
                                 className={cx(inputBase, 'px-2.5 tabular', flag('amount_min').invalid && inputInvalid)}
                                 value={row.amount_min}
-                                placeholder="£ de"
+                                placeholder="Mínimo"
                                 autoComplete="off"
                                 disabled={busy}
-                                aria-label={`Montante mais reduzido para a regra ${n}`}
+                                aria-label={`Valor mínimo da regra ${n}`}
                                 aria-invalid={flag('amount_min').invalid}
                                 aria-describedby={flag('amount_min').describedBy}
                                 onChange={(e) => setRule(index, { amount_min: e.target.value })}
@@ -581,10 +581,10 @@ export function RulesPanel() {
                                 inputMode="decimal"
                                 className={cx(inputBase, 'px-2.5 tabular', flag('amount_max').invalid && inputInvalid)}
                                 value={row.amount_max}
-                                placeholder="£ to"
+                                placeholder="Máximo"
                                 autoComplete="off"
                                 disabled={busy}
-                                aria-label={`Montante mais elevado para a regra ${n}`}
+                                aria-label={`Valor máximo da regra ${n}`}
                                 aria-invalid={flag('amount_max').invalid}
                                 aria-describedby={flag('amount_max').describedBy}
                                 onChange={(e) => setRule(index, { amount_max: e.target.value })}
@@ -671,7 +671,7 @@ export function RulesPanel() {
                 }}
               />
               <label htmlFor={f('try-amount')} className="sr-only">
-                Montante (facultativo)
+                Valor (opcional)
               </label>
               <div className="w-40 shrink-0">
               <input

@@ -45,7 +45,7 @@ export function moneyTone(value: Money | number | null | undefined): string {
 /** Converts a typed amount to the canonical decimal string used by the API. */
 export function normaliseAmountInput(raw: string, strict = false): string | null {
   const cleaned = raw.trim().replace(/(?:R\$|US\$|[£€$]|\s)/g, '');
-  let canonical = cleaned;
+  let canonical: string;
   if (/^-?\d{1,3}(?:\.\d{3})+,\d+$/.test(cleaned)) {
     canonical = cleaned.replace(/\./g, '').replace(',', '.');
   } else if (/^-?\d{1,3}(?:,\d{3})+\.\d+$/.test(cleaned)) {
