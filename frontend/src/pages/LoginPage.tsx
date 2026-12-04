@@ -11,20 +11,20 @@ import { btnIcon, btnPrimary, cx, inputBase, inputInvalid, labelBase } from '../
 const FEATURES = [
   {
     icon: Upload,
-    title: 'Drop in a statement',
-    text: 'PDF, CSV or spreadsheet. AI reads every line, categorises it and learns your merchants as you go.',
+    title: 'Importe um extrato',
+    text: 'Use PDF, CSV ou planilha. A IA categoriza as transações e aprende com seus ajustes.',
     accent: 'bg-accent-macro/12 text-accent-macro',
   },
   {
     icon: Scale,
-    title: 'Split it fairly',
-    text: 'Shared costs divide by income or 50/50. One receipt can be part shared, part personal.',
+    title: 'Divida as despesas',
+    text: 'Divida as despesas proporcionais pela renda ou em 50/50. Uma transação pode misturar despesas compartilhadas e pessoais.',
     accent: 'bg-accent-micro/12 text-accent-micro',
   },
   {
     icon: ArrowLeftRight,
-    title: 'Settle once a month',
-    text: 'One number, every line behind it, and a record of what was settled.',
+    title: 'Faça o acerto mensal',
+    text: 'Veja o saldo, confira os lançamentos e mantenha o histórico do que foi acertado.',
     accent: 'bg-accent-liquidity/12 text-accent-liquidity',
   },
 ];
@@ -58,7 +58,7 @@ export function LoginPage() {
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
     if (!password) {
-      setError('Enter your password.');
+      setError('Informe sua senha.');
       return;
     }
     setBusy(true);
@@ -69,7 +69,7 @@ export function LoginPage() {
       if (next.role === 'secondary') navigate('/claim', { replace: true });
       else navigate(from && from !== '/login' ? from : '/', { replace: true });
     } catch (err) {
-      setError(isApiError(err, 401) ? 'That password was not recognised.' : errorMessage(err));
+      setError(isApiError(err, 401) ? 'Senha incorreta.' : errorMessage(err));
     } finally {
       setBusy(false);
     }
@@ -79,7 +79,7 @@ export function LoginPage() {
     <div className="min-h-screen lg:grid lg:grid-cols-[1.1fr_1fr]">
       {/* Brand panel */}
       <section
-        aria-label={`About ${PRODUCT_NAME}`}
+        aria-label={`Sobre o ${PRODUCT_NAME}`}
         className="relative hidden overflow-hidden bg-surface lg:flex lg:flex-col lg:justify-between lg:border-r lg:border-hairline lg:p-12"
       >
         <div
@@ -99,16 +99,16 @@ export function LoginPage() {
         <div className="relative max-w-md">
           <p className="inline-flex items-center gap-1.5 rounded-full border border-hairline bg-surface px-3 py-1 text-xs font-medium text-ink-2">
             <Sparkles className="h-3.5 w-3.5 text-accent-micro" aria-hidden="true" />
-            Self-hosted, private, built for two
+            Privado, instalado por você e pensado para duas pessoas
           </p>
           {/* A slogan, not a heading: the form's "Welcome back" is the page's single h1. */}
           <p className="mt-5 text-balance text-4xl font-semibold leading-[1.1] tracking-tight text-ink">
-            Shared money,
+            Finanças a dois,
             <br />
-            <span className="text-brand">settled by AI.</span>
+            <span className="text-brand">com divisão justa.</span>
           </p>
           <p className="mt-4 text-base text-ink-2">
-            {PRODUCT_NAME} reads your bank statements, splits what's shared and tells you who owes whom.
+            {PRODUCT_NAME} lê seus extratos, divide as despesas compartilhadas e calcula quem deve a quem.
           </p>
           <ul className="mt-10 space-y-6">
             {FEATURES.map((f) => {
@@ -127,7 +127,7 @@ export function LoginPage() {
             })}
           </ul>
         </div>
-        <p className="relative text-xs text-ink-3">Runs on your own machine. Nothing leaves it but the LLM calls you allow.</p>
+        <p className="relative text-xs text-ink-3">Roda no seu próprio computador. Apenas as chamadas de IA que você permitir saem dele.</p>
       </section>
 
       {/* Form panel */}
@@ -148,12 +148,12 @@ export function LoginPage() {
             aria-labelledby="login-title"
           >
             <h1 id="login-title" className="text-2xl font-semibold tracking-tight text-ink">
-              Welcome back
+              Boas-vindas
             </h1>
-            <p className="mt-1.5 text-sm text-ink-2">Enter the household password to continue.</p>
+            <p className="mt-1.5 text-sm text-ink-2">Informe a senha de uma das contas para continuar.</p>
 
             <label htmlFor="password" className={cx(labelBase, 'mt-6')}>
-              Password
+              Senha
             </label>
             <div className="relative mt-1.5">
               <input
@@ -173,7 +173,7 @@ export function LoginPage() {
                 type="button"
                 className={cx(btnIcon, 'absolute right-1.5 top-1/2 -translate-y-1/2')}
                 onClick={() => setShow((s) => !s)}
-                aria-label={show ? 'Hide password' : 'Show password'}
+                aria-label={show ? 'Ocultar senha' : 'Mostrar senha'}
                 aria-pressed={show}
               >
                 {show ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
@@ -183,10 +183,10 @@ export function LoginPage() {
             <ErrorMessage id="password-error" message={error} className="mt-3" />
 
             <button type="submit" className={cx(btnPrimary, 'mt-6 w-full py-2.5')} disabled={busy}>
-              {busy ? 'Signing in…' : 'Sign in'}
+              {busy ? 'Entrando…' : 'Entrar'}
             </button>
             <p className="mt-4 text-center text-xs text-ink-3">
-              One password each: yours opens everything, your partner's opens the claim form.
+              Cada pessoa tem uma senha. Ambas as contas têm o mesmo acesso.
             </p>
           </form>
         </div>

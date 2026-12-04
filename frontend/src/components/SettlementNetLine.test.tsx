@@ -17,8 +17,8 @@ describe('<SettlementNetLine />', () => {
     serve(settlement({ balance: settlementBalance({ carried_in: '266.50', balance_out: '312.40' }) }));
     renderWithProviders(<SettlementNetLine period="2026-03" />, { session: secondarySession });
 
-    expect(await screen.findByTestId('settlement-net-line')).toHaveTextContent('You owe Alex £312.40');
-    expect(screen.getByTestId('settlement-month-so-far')).toHaveTextContent('March 2026 so far: +£45.90 on what you owe');
+    expect(await screen.findByTestId('settlement-net-line')).toHaveTextContent("Você deve £ 312,40 a Alex");
+    expect(screen.getByTestId('settlement-month-so-far')).toHaveTextContent("março de 2026 so far: +£ 45,90 on what you owe");
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 
@@ -26,15 +26,15 @@ describe('<SettlementNetLine />', () => {
     serve(settlement({ balance: settlementBalance({ net: '-12.00', balance_out: '-12.00' }) }));
     renderWithProviders(<SettlementNetLine period="2026-03" />, { session: secondarySession });
 
-    expect(await screen.findByTestId('settlement-net-line')).toHaveTextContent('Alex owes you £12.00');
-    expect(screen.getByTestId('settlement-month-so-far')).toHaveTextContent('March 2026 so far: -£12.00');
+    expect(await screen.findByTestId('settlement-net-line')).toHaveTextContent("Alex deve £ 12,00 a você");
+    expect(screen.getByTestId('settlement-month-so-far')).toHaveTextContent("março de 2026 so far: -£ 12,00");
   });
 
   it('speaks to the primary user from their side', async () => {
     serve(settlement());
     renderWithProviders(<SettlementNetLine period="2026-03" />, { session: primarySession });
-    expect(await screen.findByTestId('settlement-net-line')).toHaveTextContent('Sam owes you £45.90');
-    expect(screen.getByTestId('settlement-month-so-far')).toHaveTextContent('on what Sam owes');
+    expect(await screen.findByTestId('settlement-net-line')).toHaveTextContent("Sam deve £ 45,90 a você");
+    expect(screen.getByTestId('settlement-month-so-far')).toHaveTextContent("on what Sam devedores");
   });
 
   it('says settled up once payments clear the balance, with a caution while lines are under review', async () => {
@@ -46,7 +46,7 @@ describe('<SettlementNetLine />', () => {
     );
     renderWithProviders(<SettlementNetLine period="2026-03" />, { session: secondarySession });
 
-    expect(await screen.findByTestId('settlement-net-line')).toHaveTextContent('Settled up');
+    expect(await screen.findByTestId('settlement-net-line')).toHaveTextContent('Acerto concluído');
     expect(screen.getByText(/still under review/)).toBeInTheDocument();
   });
 
@@ -62,8 +62,8 @@ describe('<SettlementNetLine />', () => {
     );
     renderWithProviders(<SettlementNetLine period="2026-03" />, { session: secondarySession });
 
-    expect(await screen.findByTestId('settlement-net-line')).toHaveTextContent('Nothing approved yet');
-    expect(screen.getByText('4 lines are waiting for review, so there is no figure yet.')).toBeInTheDocument();
-    expect(screen.queryByText('Settled up')).not.toBeInTheDocument();
+    expect(await screen.findByTestId('settlement-net-line')).toHaveTextContent('Nada aprovado ainda');
+    expect(screen.getByText("4 lines are à espera de revisão, so there is no figure yet.")).toBeInTheDocument();
+    expect(screen.queryByText('Acerto concluído')).not.toBeInTheDocument();
   });
 });

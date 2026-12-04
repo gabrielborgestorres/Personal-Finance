@@ -12,7 +12,7 @@ from app.services.ask import CannotAnswer, QuerySpec, anonymise_question, check,
 from app.services.llm import FakeLLMClient, NullLLMClient
 from app.services.redaction import Redactor
 from tests.conftest import requires_db
-from tests.factories import make_claim, make_transaction
+from tests.factories import make_claim, make_transaction, seed_monthly_income
 
 D = Decimal
 
@@ -113,6 +113,7 @@ def test_describe_filters_wording(config) -> None:
 
 @pytest.fixture
 def ledger(seeded_db, config):
+    seed_monthly_income(seeded_db, config, '2026-08')
     def line(day: str, amount: str, merchant: str, category: str, **extra):
         return make_transaction(
             seeded_db, config, transaction_date=date.fromisoformat(day), amount=amount,
@@ -209,7 +210,7 @@ def test_ask_endpoint(client, primary_headers, secondary_headers, ledger) -> Non
     assert client.post("/api/ask", headers=primary_headers, json={"question": "x"}).status_code == 502
     client.app.dependency_overrides[get_ask_llm] = lambda: NullLLMClient()
     assert client.post("/api/ask", headers=primary_headers, json={"question": "x"}).status_code == 409
-    assert client.post("/api/ask", headers=secondary_headers, json={"question": "x"}).status_code == 403
+    assert client.post("/api/ask", headers=secondary_headers, json={"question": "x"}).status_code == 409
     assert client.post("/api/ask", headers=primary_headers, json={"question": ""}).status_code == 422
 
 

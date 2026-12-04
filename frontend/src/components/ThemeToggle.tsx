@@ -4,9 +4,9 @@ import { applyTheme, nextTheme, readStoredTheme, storeTheme, type Theme } from '
 import { btnIcon, cx } from '../lib/ui';
 
 const LABELS: Record<Theme, string> = {
-  system: 'Theme: follows your system',
-  light: 'Theme: light',
-  dark: 'Theme: dark',
+  system: 'Tema: segue o seu sistema',
+  light: 'Tema: luz',
+  dark: 'Tema: escuro',
 };
 
 /** Cycles light → dark → system. The choice is remembered on this device. */
@@ -26,7 +26,7 @@ export function ThemeToggle({ className = '' }: { className?: string }) {
       type="button"
       className={cx(btnIcon, className)}
       onClick={cycle}
-      aria-label={`${LABELS[theme]}. Switch theme`}
+      aria-label={`${LABELS[theme]}. Mudar de tema`}
       title={LABELS[theme]}
     >
       <Icon className="h-4 w-4" aria-hidden="true" />

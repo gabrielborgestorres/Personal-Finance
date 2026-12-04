@@ -180,7 +180,7 @@ def compute_balance(
     period_key: str,
     config: AppConfig,
     cache: dict[str, SettlementSummary] | None = None,
-) -> SettlementBalance:
+) -> SettlementBalance | None:
     """The running balance for ``period_key`` (see the module docstring).
 
     ``cache`` maps period keys to :func:`settlement.compute_settlement` results already
@@ -217,12 +217,17 @@ def compute_balance(
         if month.checkpoint is not None:
             carried_in = ZERO
             balance_out = settlement._as_decimal(month.checkpoint.amount)
+        elif carried_in is None or net is None:
+            balance_out = None
         else:
             balance_out = carried_in + net - payments_ledger - month.payments_manual + month.adjustments
         if key == period_key:
             break
         running = balance_out
         key = next_period_key(key)
+
+    if balance_out is None or net is None or carried_in is None:
+        return None
 
     checkpoint_out = None
     if month.checkpoint is not None:

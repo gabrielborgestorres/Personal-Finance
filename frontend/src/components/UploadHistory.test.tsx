@@ -24,9 +24,9 @@ describe('statement period labels', () => {
       />,
     );
 
-    expect(screen.getByText('May–Jul 2026')).toBeInTheDocument();
-    expect(screen.getByText('July 2026')).toBeInTheDocument();
-    expect(screen.getByText('June 2026')).toBeInTheDocument();
+    expect(screen.getByText("mai–jul 2026")).toBeInTheDocument();
+    expect(screen.getByText("julho de 2026")).toBeInTheDocument();
+    expect(screen.getByText("junho de 2026")).toBeInTheDocument();
   });
 
   it('shows the span on the upload result card and links the review to the statement period', () => {
@@ -59,24 +59,24 @@ describe('deleting an upload', () => {
     await screen.findByText('amex-june.pdf');
 
     // Import July, which shows its summary and joins the list.
-    fireEvent.change(screen.getByLabelText(/choose a file/i), { target: { files: [new File(['x'], 'amex-july.pdf')] } });
-    await user.click(screen.getByRole('button', { name: 'Upload and import' }));
-    expect(await screen.findByText('Statement imported')).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText(/Escolha um arquivo/i), { target: { files: [new File(['x'], 'amex-july.pdf')] } });
+    await user.click(screen.getByRole('button', { name: 'Enviar e importar' }));
+    expect(await screen.findByText('Declaração importada')).toBeInTheDocument();
     expect(await screen.findByText('amex-july.pdf')).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: 'Delete upload amex-july.pdf' }));
+    await user.click(screen.getByRole('button', { name: "Excluir upload amex-july.pdf" }));
     // Nothing is sent until the inline confirmation.
     expect(calls.some((c) => c.method === 'DELETE')).toBe(false);
-    const confirm = screen.getByRole('group', { name: 'Delete this upload and the 12 lines it added?' });
-    await user.click(within(confirm).getByRole('button', { name: 'Confirm' }));
+    const confirm = screen.getByRole('group', { name: "Excluir this upload and the 12 lines it added?" });
+    await user.click(within(confirm).getByRole('button', { name: 'Confirmar' }));
 
     await waitFor(() => expect(calls.some((c) => c.method === 'DELETE')).toBe(true));
     expect(calls.find((c) => c.method === 'DELETE')?.url).toBe(`/api/statements/${JULY_ID}`);
     expect(await screen.findByRole('status')).toHaveTextContent(
-      'Deleted amex-july.pdf and the 12 lines it added. You can upload it again.',
+      "Deletado amex-july.pdf e o 12 lines adicionado. Você pode enviá-lo novamente.",
     );
     // Its import summary went with it; the June upload stays, and the list was fetched again.
-    expect(screen.queryByText('Statement imported')).not.toBeInTheDocument();
+    expect(screen.queryByText('Declaração importada')).not.toBeInTheDocument();
     expect(screen.queryByText('amex-july.pdf')).not.toBeInTheDocument();
     expect(screen.getByText('amex-june.pdf')).toBeInTheDocument();
     await waitFor(() =>
@@ -102,16 +102,16 @@ describe('deleting an upload', () => {
 
     renderWithProviders(<UploadPage />, { route: '/upload' });
     await screen.findByText('amex-june.pdf');
-    fireEvent.change(screen.getByLabelText(/choose a file/i), { target: { files: [new File(['x'], 'amex-july.pdf')] } });
-    await user.click(screen.getByRole('button', { name: 'Upload and import' }));
+    fireEvent.change(screen.getByLabelText(/Escolha um arquivo/i), { target: { files: [new File(['x'], 'amex-july.pdf')] } });
+    await user.click(screen.getByRole('button', { name: 'Enviar e importar' }));
     await screen.findByText('amex-july.pdf');
 
-    await user.click(screen.getByRole('button', { name: 'Delete upload amex-june.pdf' }));
-    const confirm = screen.getByRole('group', { name: 'Delete this upload and the 1 line it added?' });
-    await user.click(within(confirm).getByRole('button', { name: 'Confirm' }));
+    await user.click(screen.getByRole('button', { name: "Excluir upload amex-june.pdf" }));
+    const confirm = screen.getByRole('group', { name: "Excluir this upload and the 1 line it added?" });
+    await user.click(within(confirm).getByRole('button', { name: 'Confirmar' }));
 
     await waitFor(() => expect(screen.queryByText('amex-june.pdf')).not.toBeInTheDocument());
-    expect(screen.getByText('Statement imported')).toBeInTheDocument();
+    expect(screen.getByText('Declaração importada')).toBeInTheDocument();
     expect(screen.getByText('amex-july.pdf')).toBeInTheDocument();
   });
 
@@ -126,10 +126,10 @@ describe('deleting an upload', () => {
       />,
     );
 
-    const legacy = screen.getByRole('button', { name: 'Delete upload legacy.csv' });
+    const legacy = screen.getByRole('button', { name: "Excluir upload legacy.csv" });
     expect(legacy).toBeDisabled();
     expect(legacy).toHaveAttribute('title', NOT_DELETABLE_TITLE);
-    expect(screen.getByRole('button', { name: 'Delete upload amex-july.pdf' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: "Excluir upload amex-july.pdf" })).toBeEnabled();
   });
 
   it('shows the server’s refusal and keeps the row', async () => {
@@ -145,16 +145,16 @@ describe('deleting an upload', () => {
     renderWithProviders(
       <UploadHistory statements={[statement({ id: JULY_ID, filename: 'amex-july.pdf' })]} onDeleted={onDeleted} />,
     );
-    await user.click(screen.getByRole('button', { name: 'Delete upload amex-july.pdf' }));
-    await user.click(screen.getByRole('button', { name: 'Confirm' }));
+    await user.click(screen.getByRole('button', { name: "Excluir upload amex-july.pdf" }));
+    await user.click(screen.getByRole('button', { name: 'Confirmar' }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      'amex-july.pdf was not deleted: period 2026-08 is closed; reopen it first',
+      "amex-july.pdf não foi suprimido: period 2026-08 is closed; reopen it first",
     );
     expect(screen.getByText('amex-july.pdf')).toBeInTheDocument();
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
     expect(onDeleted).not.toHaveBeenCalled();
     // The row can be tried again once the period is reopened.
-    expect(screen.getByRole('button', { name: 'Delete upload amex-july.pdf' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: "Excluir upload amex-july.pdf" })).toBeEnabled();
   });
 });

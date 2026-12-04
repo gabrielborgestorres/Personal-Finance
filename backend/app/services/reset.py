@@ -28,6 +28,7 @@ from app.models import (
     Account,
     AppSetting,
     AuditReport,
+    IncomeSource,
     LedgerPeriod,
     MerchantMemory,
     PartnerClaim,
@@ -79,6 +80,7 @@ def reset(db: Session, scope: str, config: AppConfig) -> dict[str, int]:
     if everything:
         counts["claims"] = _delete(db, delete(PartnerClaim))
         _delete(db, delete(SettlementEntry))
+        _delete(db, delete(IncomeSource))
 
     # Every table filing under a period is empty now, apart from the claims and
     # settlement entries kept by a ``transactions`` reset: their periods stay.
@@ -87,6 +89,7 @@ def reset(db: Session, scope: str, config: AppConfig) -> dict[str, int]:
         periods = periods.where(
             ~exists().where(PartnerClaim.period_key == LedgerPeriod.period_key),
             ~exists().where(SettlementEntry.period_key == LedgerPeriod.period_key),
+            ~exists().where(IncomeSource.period_key == LedgerPeriod.period_key),
         )
     keys = list(db.scalars(periods))
     if keys:

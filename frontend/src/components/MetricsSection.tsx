@@ -87,11 +87,11 @@ export function MetricsSection({ period, view, refreshKey, periods = null, aside
             />
             <div className="min-w-0">
               <p className={cx(eyebrow, 'mb-2')}>
-                {monthly ? `Last ${trend.data?.length ?? TREND_PERIODS} months` : `${year} by month`}
+                {monthly ? `Últimos ${trend.data?.length ?? TREND_PERIODS} meses` : `${year} por mês`}
               </p>
               {trend.error && <ErrorMessage message={trend.error.message} onRetry={trend.reload} />}
               {trend.data ? (
-                <Suspense fallback={<LoadingState label="Loading chart" />}>
+                <Suspense fallback={<LoadingState label="A carregar o gráfico" />}>
                   <TrendChart data={trend.data} view={view} refunds={refunds} incomplete={incomplete} />
                 </Suspense>
               ) : (
@@ -100,11 +100,11 @@ export function MetricsSection({ period, view, refreshKey, periods = null, aside
             </div>
           </div>
         ) : (
-          !metrics.error && <LoadingState label="Loading metrics" />
+          !metrics.error && <LoadingState label="Carregando métricas" />
         )}
       </Card>
       <div className={cx('grid gap-4', aside ? 'lg:grid-cols-2' : undefined)}>
-        <Card title={view === 'liquidity' ? 'By account' : 'By category'} description={monthly ? 'This month' : `All of ${year}`}>
+        <Card title={view === 'liquidity' ? 'Por conta' : 'Por categoria'} description={monthly ? 'Este mês' : `Todos de ${year}`}>
           {figures ? (
             <CategoryBreakdown breakdown={figures.breakdown} accentClass={definition.accent.bg} />
           ) : (

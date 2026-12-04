@@ -28,8 +28,8 @@ export function NoteButton({ edit, hasNote, subject, closedTitle, className }: B
       type="button"
       ref={bindTrigger}
       className={cx(btnIconSmall, '-my-0.5', className)}
-      aria-label={hasNote ? `Edit the note on ${subject}` : `Add a note to ${subject}`}
-      title={closedTitle ?? (hasNote ? 'Edit note' : 'Add note')}
+      aria-label={hasNote ? `Edite a nota em ${subject}` : `Adicionar uma nota a ${subject}`}
+      title={closedTitle ?? (hasNote ? 'Editar nota' : 'Adicionar nota')}
       disabled={Boolean(closedTitle)}
       onClick={start}
     >
@@ -57,8 +57,8 @@ export function NoteLine({ edit, note, subject, className }: LineProps) {
         name="note"
         autoComplete="off"
         className={cx(inputCompact, 'mt-1 w-0 min-w-full max-w-[26rem] text-xs', className)}
-        aria-label={`Note on ${subject}`}
-        placeholder="What was this payment?"
+        aria-label={`Nota em ${subject}`}
+        placeholder="O que foi este pagamento?"
         value={edit.draft}
         maxLength={NOTE_MAX_LENGTH}
         autoFocus
@@ -72,7 +72,7 @@ export function NoteLine({ edit, note, subject, className }: LineProps) {
   return (
     <p className={cx('mt-1 flex w-0 min-w-full max-w-[26rem] items-start gap-1 text-xs text-ink-2', className)} title={note}>
       <StickyNote className="mt-px h-3 w-3 shrink-0" aria-hidden="true" />
-      <span className="sr-only">Note: </span>
+      <span className="sr-only">Nota: </span>
       <span className="line-clamp-2 min-w-0 break-words">{note}</span>
     </p>
   );

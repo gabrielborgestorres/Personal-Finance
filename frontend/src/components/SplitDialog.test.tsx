@@ -25,7 +25,7 @@ const splitParent = transaction({
 });
 
 function amountFor(n: number): HTMLInputElement {
-  return screen.getByLabelText(`Amount for part ${n}`) as HTMLInputElement;
+  return screen.getByLabelText(`Montante da parte ${n}`) as HTMLInputElement;
 }
 
 function remainderLine(): HTMLElement {
@@ -33,7 +33,7 @@ function remainderLine(): HTMLElement {
 }
 
 function saveButton(): HTMLElement {
-  return screen.getByRole('button', { name: 'Save split' });
+  return screen.getByRole('button', { name: 'Salvar a divisão' });
 }
 
 describe('<SplitDialog />', () => {
@@ -43,9 +43,9 @@ describe('<SplitDialog />', () => {
     mockFetch(() => undefined);
     renderWithProviders(<SplitDialog transaction={tx} onClose={onClose} onSaved={vi.fn()} />);
 
-    const picker = screen.getByRole('button', { name: 'Category for part 2' });
+    const picker = screen.getByRole('button', { name: "Categoria para parte 2" });
     await user.click(picker);
-    expect(screen.getByRole('combobox', { name: 'Search categories' })).toHaveFocus();
+    expect(screen.getByRole('combobox', { name: 'Categorias de pesquisa' })).toHaveFocus();
     await user.keyboard('{Escape}');
 
     expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
@@ -59,20 +59,20 @@ describe('<SplitDialog />', () => {
     mockFetch(() => undefined);
     renderWithProviders(<SplitDialog transaction={tx} onClose={vi.fn()} onSaved={vi.fn()} />);
 
-    const dialog = screen.getByRole('dialog', { name: 'Split Ocado' });
+    const dialog = screen.getByRole('dialog', { name: "Dividir Ocado" });
     expect(dialog).toHaveAttribute('aria-modal', 'true');
-    expect(dialog).toHaveTextContent('4 Mar 2026');
-    expect(dialog).toHaveTextContent('-£45.90');
+    expect(dialog).toHaveTextContent("04/03/2026");
+    expect(dialog).toHaveTextContent("-£ 45,90");
     expect(amountFor(1)).toHaveFocus();
     expect(amountFor(1)).toHaveValue('45.90');
     expect(amountFor(2)).toHaveValue('');
-    expect(categoryValue(screen.getByLabelText('Category for part 1'))).toBe('Groceries');
-    expect(claimTypeValue(screen.getByLabelText('Claim type for part 1'))).toBe('shared_proportional');
-    expect(categoryValue(screen.getByLabelText('Category for part 2'))).toBe('Groceries');
-    expect(claimTypeValue(screen.getByLabelText('Claim type for part 2'))).toBe('personal');
-    expect(remainderLine()).toHaveTextContent('£0.00 left to allocate');
+    expect(categoryValue(screen.getByLabelText("Categoria para parte 1"))).toBe('Groceries');
+    expect(claimTypeValue(screen.getByLabelText("Tipo de rateio para part 1"))).toBe('shared_proportional');
+    expect(categoryValue(screen.getByLabelText("Categoria para parte 2"))).toBe('Groceries');
+    expect(claimTypeValue(screen.getByLabelText("Tipo de rateio para part 2"))).toBe('personal');
+    expect(remainderLine()).toHaveTextContent("£ 0,00 esquerda para alocar");
     expect(saveButton()).toBeDisabled();
-    screen.getAllByRole('button', { name: /^Remove part/ }).forEach((b) => expect(b).toBeDisabled());
+    screen.getAllByRole('button', { name: /^Remover parte/ }).forEach((b) => expect(b).toBeDisabled());
     expect(document.body.style.overflow).toBe('hidden');
   });
 
@@ -83,16 +83,16 @@ describe('<SplitDialog />', () => {
 
     await user.clear(amountFor(1));
     await user.type(amountFor(1), '40');
-    expect(remainderLine()).toHaveTextContent('£5.90 still to allocate');
+    expect(remainderLine()).toHaveTextContent("£ 5,90 ainda a atribuir");
     expect(saveButton()).toBeDisabled();
 
     await user.type(amountFor(2), '10');
-    expect(remainderLine()).toHaveTextContent('£4.10 over the total');
+    expect(remainderLine()).toHaveTextContent("£ 4,10 sobre o total");
     expect(saveButton()).toBeDisabled();
 
     await user.clear(amountFor(2));
     await user.type(amountFor(2), '5.90');
-    expect(remainderLine()).toHaveTextContent('£0.00 left to allocate');
+    expect(remainderLine()).toHaveTextContent("£ 0,00 esquerda para alocar");
     expect(saveButton()).toBeEnabled();
 
     // A part that adds up but is not a number is still refused.
@@ -109,7 +109,7 @@ describe('<SplitDialog />', () => {
 
     await user.type(amountFor(2), 'abc');
     expect(amountFor(2)).toHaveAttribute('aria-invalid', 'true');
-    expect(amountFor(2)).toHaveAccessibleDescription('Enter an amount above 0, like 12.50');
+    expect(amountFor(2)).toHaveAccessibleDescription('Digite um valor acima de 0, como 12.50');
     expect(amountFor(1)).not.toHaveAttribute('aria-invalid');
     expect(saveButton()).toBeDisabled();
   });
@@ -121,17 +121,17 @@ describe('<SplitDialog />', () => {
 
     await user.clear(amountFor(1));
     await user.type(amountFor(1), '40');
-    await user.click(screen.getByRole('button', { name: 'Use remainder for part 2' }));
+    await user.click(screen.getByRole('button', { name: "Utilização restante para a parte 2" }));
 
     expect(amountFor(2)).toHaveValue('5.90');
-    expect(remainderLine()).toHaveTextContent('£0.00 left to allocate');
-    expect(screen.queryByRole('button', { name: /Use remainder/ })).not.toBeInTheDocument();
+    expect(remainderLine()).toHaveTextContent("£ 0,00 esquerda para alocar");
+    expect(screen.queryByRole('button', { name: /Usar o restante/ })).not.toBeInTheDocument();
 
     // Over-allocated: the remainder is negative, so only a row that stays positive offers it.
     await user.clear(amountFor(2));
     await user.type(amountFor(2), '10');
-    expect(remainderLine()).toHaveTextContent('£4.10 over the total');
-    await user.click(screen.getByRole('button', { name: 'Use remainder for part 1' }));
+    expect(remainderLine()).toHaveTextContent("£ 4,10 sobre o total");
+    await user.click(screen.getByRole('button', { name: "Utilização restante para a parte 1" }));
     expect(amountFor(1)).toHaveValue('35.90');
     expect(saveButton()).toBeEnabled();
   });
@@ -148,8 +148,8 @@ describe('<SplitDialog />', () => {
     await user.clear(amountFor(1));
     await user.type(amountFor(1), '30');
     await user.type(amountFor(2), '15.9');
-    await pickCategory(user, screen.getByLabelText('Category for part 2'), 'Dining');
-    await pickClaimType(user, screen.getByLabelText('Claim type for part 2'), 'secondary_personal');
+    await pickCategory(user, screen.getByLabelText("Categoria para parte 2"), 'Dining');
+    await pickClaimType(user, screen.getByLabelText("Tipo de rateio para part 2"), 'secondary_personal');
     await user.click(saveButton());
 
     await waitFor(() => expect(calls.some((c) => c.method === 'PUT')).toBe(true));
@@ -205,7 +205,7 @@ describe('<SplitDialog />', () => {
     await user.click(saveButton());
 
     expect(await screen.findByRole('alert')).toHaveTextContent('parts: amounts must sum to the parent amount');
-    expect(screen.getByRole('dialog', { name: 'Split Ocado' })).toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: "Dividir Ocado" })).toBeInTheDocument();
     expect(onSaved).not.toHaveBeenCalled();
     expect(saveButton()).toBeEnabled();
   });
@@ -217,7 +217,7 @@ describe('<SplitDialog />', () => {
 
     await user.click(saveButton());
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('This period is closed. It needs reopening from the dashboard before it can change.');
+    expect(await screen.findByRole('alert')).toHaveTextContent('Este mês está fechado. Reabra o período no painel para editar.');
   });
 
   it('closes on Escape, on Cancel and on the close button', async () => {
@@ -228,9 +228,9 @@ describe('<SplitDialog />', () => {
 
     await user.keyboard('{Escape}');
     expect(onClose).toHaveBeenCalledTimes(1);
-    await user.click(screen.getByRole('button', { name: 'Cancel' }));
+    await user.click(screen.getByRole('button', { name: 'Cancelar' }));
     expect(onClose).toHaveBeenCalledTimes(2);
-    await user.click(screen.getByRole('button', { name: 'Close' }));
+    await user.click(screen.getByRole('button', { name: 'Fechar' }));
     expect(onClose).toHaveBeenCalledTimes(3);
   });
 
@@ -240,9 +240,9 @@ describe('<SplitDialog />', () => {
 
     expect(amountFor(1)).toHaveValue('30.00');
     expect(amountFor(2)).toHaveValue('15.90');
-    expect(categoryValue(screen.getByLabelText('Category for part 2'))).toBe('Dining');
-    expect(claimTypeValue(screen.getByLabelText('Claim type for part 2'))).toBe('personal');
-    expect(remainderLine()).toHaveTextContent('£0.00 left to allocate');
+    expect(categoryValue(screen.getByLabelText("Categoria para parte 2"))).toBe('Dining');
+    expect(claimTypeValue(screen.getByLabelText("Tipo de rateio para part 2"))).toBe('personal');
+    expect(remainderLine()).toHaveTextContent("£ 0,00 esquerda para alocar");
     expect(saveButton()).toBeEnabled();
   });
 
@@ -257,9 +257,9 @@ describe('<SplitDialog />', () => {
       />,
     );
 
-    expect(categoryValue(screen.getByLabelText('Category for part 1'))).toBe('Dining');
-    expect(claimTypeValue(screen.getByLabelText('Claim type for part 1'))).toBe('shared_equal');
-    expect(categoryValue(screen.getByLabelText('Category for part 2'))).toBe('Dining');
+    expect(categoryValue(screen.getByLabelText("Categoria para parte 1"))).toBe('Dining');
+    expect(claimTypeValue(screen.getByLabelText("Tipo de rateio para part 1"))).toBe('shared_equal');
+    expect(categoryValue(screen.getByLabelText("Categoria para parte 2"))).toBe('Dining');
   });
 
   it('adds and removes parts between two and twenty', async () => {
@@ -267,17 +267,17 @@ describe('<SplitDialog />', () => {
     mockFetch(() => undefined);
     renderWithProviders(<SplitDialog transaction={tx} onClose={vi.fn()} onSaved={vi.fn()} />);
 
-    const add = screen.getByRole('button', { name: 'Add part' });
+    const add = screen.getByRole('button', { name: 'Adicionar parte' });
     await user.click(add);
-    expect(screen.getAllByLabelText(/^Amount for part/)).toHaveLength(3);
-    expect(screen.getByRole('button', { name: 'Remove part 3' })).toBeEnabled();
+    expect(screen.getAllByLabelText(/^Montante da parte/)).toHaveLength(3);
+    expect(screen.getByRole('button', { name: "Remover part 3" })).toBeEnabled();
 
-    await user.click(screen.getByRole('button', { name: 'Remove part 3' }));
-    expect(screen.getAllByLabelText(/^Amount for part/)).toHaveLength(2);
-    expect(screen.getByRole('button', { name: 'Remove part 2' })).toBeDisabled();
+    await user.click(screen.getByRole('button', { name: "Remover part 3" }));
+    expect(screen.getAllByLabelText(/^Montante da parte/)).toHaveLength(2);
+    expect(screen.getByRole('button', { name: "Remover part 2" })).toBeDisabled();
 
     for (let n = 2; n < 20; n += 1) await user.click(add);
-    expect(screen.getAllByLabelText(/^Amount for part/)).toHaveLength(20);
+    expect(screen.getAllByLabelText(/^Montante da parte/)).toHaveLength(20);
     expect(add).toBeDisabled();
   });
 });

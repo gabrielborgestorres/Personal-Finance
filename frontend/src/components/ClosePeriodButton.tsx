@@ -50,7 +50,7 @@ export function ClosePeriodButton({ period, periodKey, onChanged }: Props) {
       onChanged();
     } catch (err) {
       if (!force && isApiError(err, 409)) {
-        setConflict(err.message || 'Some transactions are still pending review.');
+        setConflict(err.message || 'Algumas transações ainda estão pendentes de revisão.');
       } else {
         setError(errorMessage(err));
       }
@@ -72,8 +72,8 @@ export function ClosePeriodButton({ period, periodKey, onChanged }: Props) {
   return (
     <div ref={wrapRef} className="flex flex-col items-end gap-2">
       {isClosed ? (
-        <ConfirmButton confirmLabel="Reopen this period?" onConfirm={reopen} tone="secondary" small icon={Unlock}>
-          Reopen period
+        <ConfirmButton confirmLabel="Reabrir este período?" onConfirm={reopen} tone="secondary" small icon={Unlock}>
+          Reabrir mês
         </ConfirmButton>
       ) : conflict ? (
         <Notice
@@ -83,7 +83,7 @@ export function ClosePeriodButton({ period, periodKey, onChanged }: Props) {
           actions={
             <>
               <button type="button" className={cx(btnDanger, btnSmall)} onClick={() => close(true)} disabled={busy}>
-                {busy ? 'Closing…' : 'Force close'}
+                {busy ? 'A fechar…' : 'Forçar a fechar'}
               </button>
               <button
                 ref={cancelRef}
@@ -92,7 +92,7 @@ export function ClosePeriodButton({ period, periodKey, onChanged }: Props) {
                 onClick={() => setConflict(null)}
                 disabled={busy}
               >
-                Cancel
+                Cancelar
               </button>
             </>
           }
@@ -101,14 +101,14 @@ export function ClosePeriodButton({ period, periodKey, onChanged }: Props) {
         </Notice>
       ) : (
         <ConfirmButton
-          confirmLabel={`Close ${periodLabel(periodKey)}? Its lines lock and the month's summary and settlement are recorded. You can reopen it later.`}
+          confirmLabel={`Fechar ${periodLabel(periodKey)}? Suas linhas de bloqueio e resumo do mês e acerto são gravadas. Você pode reabri-lo mais tarde.`}
           onConfirm={() => close(false)}
           tone="secondary"
           small
           disabled={busy}
           icon={Lock}
         >
-          Close period
+          Fechar mês
         </ConfirmButton>
       )}
       <ErrorMessage message={error} onDismiss={() => setError(null)} />

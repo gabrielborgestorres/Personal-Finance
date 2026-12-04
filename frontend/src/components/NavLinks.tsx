@@ -2,6 +2,7 @@ import {
   Brain,
   CirclePlus,
   HandCoins,
+  Wallet,
   LayoutDashboard,
   Receipt,
   Settings,
@@ -40,40 +41,40 @@ const REVIEW_PATH = '/review';
 */
 const NAV_GROUPS: NavGroup[] = [
   {
-    label: 'Money',
+    label: 'Finanças',
     items: [
-      { to: '/', label: 'Dashboard', roles: ['primary'], icon: LayoutDashboard },
+      { to: '/', label: 'Painel', roles: ['primary', 'secondary'], icon: LayoutDashboard },
+      { to: '/income', label: 'Renda', roles: ['primary', 'secondary'], icon: Wallet },
       {
         to: '/transactions',
-        label: 'Transactions',
-        roles: ['primary'],
+        label: 'Transações',
+        roles: ['primary', 'secondary'],
         icon: Receipt,
         children: [
-          { to: REVIEW_PATH, label: 'Review', roles: ['primary'] },
-          { to: '/upload', label: 'Upload statement', roles: ['primary'] },
-          { to: '/transfers', label: 'Transfers', roles: ['primary'] },
+          { to: REVIEW_PATH, label: 'Revisão', roles: ['primary', 'secondary'] },
+          { to: '/upload', label: 'Importar extrato', roles: ['primary', 'secondary'] },
+          { to: '/transfers', label: 'Transferências', roles: ['primary', 'secondary'] },
         ],
       },
     ],
   },
   {
-    label: 'Partner',
+    label: 'Duas pessoas',
     items: [
       {
         to: '/claims',
-        label: 'Claims',
-        roles: ['primary'],
+        label: 'Despesas avulsas',
+        roles: ['primary', 'secondary'],
         icon: HandCoins,
-        // The partner sees only this page; with its parent hidden it stands on its own, with this icon.
-        children: [{ to: '/claim', label: 'Log a claim', roles: ['primary', 'secondary'], icon: CirclePlus }],
+        children: [{ to: '/claim', label: 'Registrar despesa', roles: ['primary', 'secondary'], icon: CirclePlus }],
       },
     ],
   },
   {
-    label: 'Setup',
+    label: 'Configuração',
     items: [
-      { to: '/memory', label: 'Merchant memory', roles: ['primary'], icon: Brain },
-      { to: '/settings', label: 'Settings', roles: ['primary'], icon: Settings },
+      { to: '/memory', label: 'Memória de estabelecimentos', roles: ['primary', 'secondary'], icon: Brain },
+      { to: '/settings', label: 'Configurações', roles: ['primary', 'secondary'], icon: Settings },
     ],
   },
 ];
@@ -110,7 +111,6 @@ export function NavLinks({ role, onNavigate, reviewPeriod = null, reviewCount = 
   const { pathname } = useLocation();
   const idBase = useId();
   const groups = visibleGroups(role);
-  // One group (the partner's single page) needs no heading.
   const labelled = groups.length > 1;
 
   function badge(item: NavItem) {
@@ -120,10 +120,10 @@ export function NavLinks({ role, onNavigate, reviewPeriod = null, reviewCount = 
         {' '}
         <span
           className="ml-auto rounded-full bg-warning/15 px-1.5 py-px text-2xs font-semibold leading-4 tabular text-warning-ink"
-          title={`${plural(reviewCount, 'line')} waiting for review${reviewMonths.length > 0 ? ` in ${monthsPhrase(reviewMonths)}` : ''}`}
+          title={`${plural(reviewCount, 'linha', 'linhas')} à espera de revisão${reviewMonths.length > 0 ? ` em ${monthsPhrase(reviewMonths)}` : ''}`}
         >
           <span aria-hidden="true">{reviewCount}</span>
-          <span className="sr-only">{`(${plural(reviewCount, 'line')} to review)`}</span>
+          <span className="sr-only">{`(${plural(reviewCount, 'linha', 'linhas')} para revisar)`}</span>
         </span>
       </>
     );

@@ -37,9 +37,9 @@ describe('<ApprovalQueue />', () => {
     expect(calls[0].headers.Authorization).toBe('Bearer primary-token');
     expect(within(rowFor('Ocado')).getByText('LLM')).toBeInTheDocument();
     expect(within(rowFor('Ocado')).getByText('62%')).toBeInTheDocument();
-    expect(screen.getByText('2 transactions pending review')).toBeInTheDocument();
+    expect(screen.getByText("2 transações para revisar")).toBeInTheDocument();
     // Every column is named, so the transfer box has a heading.
-    expect(screen.getByRole('columnheader', { name: 'Transfer' })).toHaveAttribute('title', 'Internal transfer: money moving between your own accounts');
+    expect(screen.getByRole('columnheader', { name: 'Transferência' })).toHaveAttribute('title', 'Transferência interna: dinheiro que circula entre as suas próprias contas');
   });
 
   it('scrolls a wide queue inside a positioned wrapper so it cannot widen the page on a phone', async () => {
@@ -54,9 +54,9 @@ describe('<ApprovalQueue />', () => {
     // The rows' screen-reader-only labels are absolutely positioned, so the scroller must be their
     // containing block (relative) for its overflow clip to apply to them; the card never grows either.
     expect(screen.getByRole('table').parentElement).toHaveClass('relative', 'overflow-x-auto');
-    expect(screen.getByRole('region', { name: 'Approval queue' })).toHaveClass('min-w-0');
+    expect(screen.getByRole('region', { name: 'Fila de aprovação' })).toHaveClass('min-w-0');
     // The row controls are named with aria-label, so no visually hidden label can escape the clip.
-    expect(screen.getByRole('button', { name: 'Category for Ocado' })).toHaveAttribute('aria-label', 'Category for Ocado');
+    expect(screen.getByRole('button', { name: "Categoria para Ocado" })).toHaveAttribute('aria-label', "Categoria para Ocado");
   });
 
   it('names every row control after its merchant for screen readers, keeping the visible label short', async () => {
@@ -68,16 +68,16 @@ describe('<ApprovalQueue />', () => {
     renderWithProviders(<ApprovalQueue period="2026-03" />);
     await screen.findByRole('button', { name: 'Ocado' });
 
-    const approve = screen.getByRole('button', { name: 'Approve Ocado' });
-    expect(approve).toHaveTextContent('Approve');
-    expect(screen.getByRole('button', { name: 'Approve Uber' })).toBeInTheDocument();
-    expect(screen.getByRole('checkbox', { name: 'Select Ocado' })).toBeInTheDocument();
-    expect(screen.getByRole('checkbox', { name: 'Mark Ocado as a transfer' })).not.toBeChecked();
-    expect(screen.getByRole('button', { name: 'Split Ocado' })).toBeInTheDocument();
-    expect(screen.getByRole('columnheader', { name: 'Transfer' })).toBeInTheDocument();
+    const approve = screen.getByRole('button', { name: "Aprovar Ocado" });
+    expect(approve).toHaveTextContent('Aprovar');
+    expect(screen.getByRole('button', { name: "Aprovar Uber" })).toBeInTheDocument();
+    expect(screen.getByRole('checkbox', { name: "Selecionar Ocado" })).toBeInTheDocument();
+    expect(screen.getByRole('checkbox', { name: "Marcar Ocado como transferência" })).not.toBeChecked();
+    expect(screen.getByRole('button', { name: "Dividir Ocado" })).toBeInTheDocument();
+    expect(screen.getByRole('columnheader', { name: 'Transferência' })).toBeInTheDocument();
     // The category button carries its full name as a tooltip, since long names can be clipped.
-    expect(screen.getByLabelText('Category for Uber')).toHaveAttribute('title', 'Transport › Taxi');
-    expect(screen.getByRole('radiogroup', { name: 'Claim type for Uber' })).toBeInTheDocument();
+    expect(screen.getByLabelText("Categoria para Uber")).toHaveAttribute('title', 'Transport › Taxi');
+    expect(screen.getByRole('radiogroup', { name: "Tipo de rateio para Uber" })).toBeInTheDocument();
   });
 
   it('offers no empty "Uncategorised" or "Not set" option that the backend would ignore', async () => {
@@ -90,19 +90,19 @@ describe('<ApprovalQueue />', () => {
     await screen.findByRole('button', { name: 'Ocado' });
 
     const user = userEvent.setup();
-    const category = screen.getByRole('button', { name: 'Category for Ocado' });
+    const category = screen.getByRole('button', { name: "Categoria para Ocado" });
     // The literal backend value is what is selected, labelled in British English.
     expect(categoryValue(category)).toBe('Uncategorized');
-    expect(category).toHaveTextContent('Uncategorised');
+    expect(category).toHaveTextContent('Sem categoria');
     await user.click(category);
-    const values = within(screen.getByRole('listbox', { name: 'Categories' }))
+    const values = within(screen.getByRole('listbox', { name: 'Categorias' }))
       .getAllByRole('option')
       .map((o) => o.dataset.value);
     expect(values).not.toContain('');
     expect(values).toContain('Uncategorized');
     await user.keyboard('{Escape}');
 
-    const claim = screen.getByRole('radiogroup', { name: 'Claim type for Ocado' });
+    const claim = screen.getByRole('radiogroup', { name: "Tipo de rateio para Ocado" });
     const claims = within(claim)
       .getAllByRole('radio')
       .map((r) => r.dataset.value);
@@ -123,9 +123,9 @@ describe('<ApprovalQueue />', () => {
     renderWithProviders(<ApprovalQueue period="2026-03" />);
     await screen.findByRole('button', { name: 'Ocado' });
 
-    await pickCategory(user, screen.getByLabelText('Category for Ocado'), 'Groceries');
-    await pickClaimType(user, screen.getByLabelText('Claim type for Ocado'), 'shared_equal');
-    await user.click(screen.getByRole('button', { name: 'Approve Ocado' }));
+    await pickCategory(user, screen.getByLabelText("Categoria para Ocado"), 'Groceries');
+    await pickClaimType(user, screen.getByLabelText("Tipo de rateio para Ocado"), 'shared_equal');
+    await user.click(screen.getByRole('button', { name: "Aprovar Ocado" }));
 
     await waitFor(() => expect(calls.some((c) => c.method === 'POST')).toBe(true));
     const approve = calls.find((c) => c.method === 'POST');
@@ -149,13 +149,13 @@ describe('<ApprovalQueue />', () => {
 
     renderWithProviders(<ApprovalQueue period="2026-03" />);
     await screen.findByRole('button', { name: 'Uber' });
-    await user.click(screen.getByRole('button', { name: 'Approve Uber' }));
+    await user.click(screen.getByRole('button', { name: "Aprovar Uber" }));
 
     await waitFor(() => expect(calls.some((c) => c.method === 'POST')).toBe(true));
     expect(calls.find((c) => c.method === 'POST')?.body).toEqual({ remember: true });
     // The focused Approve button left with its row: focus moves to the queue heading and the result is announced.
-    expect(screen.getByRole('heading', { name: 'Approval queue' })).toHaveFocus();
-    expect(await screen.findByText('Approved Uber')).toHaveAttribute('role', 'status');
+    expect(screen.getByRole('heading', { name: 'Fila de aprovação' })).toHaveFocus();
+    expect(await screen.findByText("Aprovado Uber")).toHaveAttribute('role', 'status');
   });
 
   it('restores the row with the user’s edits and a closed-period message when approval returns 409', async () => {
@@ -169,15 +169,15 @@ describe('<ApprovalQueue />', () => {
     renderWithProviders(<ApprovalQueue period="2026-03" />);
     await screen.findByRole('button', { name: 'Uber' });
 
-    await pickCategory(user, screen.getByLabelText('Category for Uber'), 'Dining');
-    await pickClaimType(user, screen.getByLabelText('Claim type for Uber'), 'shared_equal');
-    await user.click(screen.getByRole('button', { name: 'Approve Uber' }));
+    await pickCategory(user, screen.getByLabelText("Categoria para Uber"), 'Dining');
+    await pickClaimType(user, screen.getByLabelText("Tipo de rateio para Uber"), 'shared_equal');
+    await user.click(screen.getByRole('button', { name: "Aprovar Uber" }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent(PERIOD_CLOSED_MESSAGE);
     expect(screen.getByRole('button', { name: 'Uber' })).toBeInTheDocument();
     // The restored row still shows what the user chose, not the original classification.
-    expect(categoryValue(screen.getByLabelText('Category for Uber'))).toBe('Dining');
-    expect(claimTypeValue(screen.getByLabelText('Claim type for Uber'))).toBe('shared_equal');
+    expect(categoryValue(screen.getByLabelText("Categoria para Uber"))).toBe('Dining');
+    expect(claimTypeValue(screen.getByLabelText("Tipo de rateio para Uber"))).toBe('shared_equal');
   });
 
   it('ticks the transfer box as soon as a line is filed under Transfers › Internal', async () => {
@@ -196,13 +196,13 @@ describe('<ApprovalQueue />', () => {
       config: { ...fixtureConfig, categories: [...fixtureConfig.categories, 'Transfers:Internal'] },
     });
     await screen.findByRole('button', { name: 'Uber' });
-    await pickCategory(user, screen.getByLabelText('Category for Uber'), 'Transfers:Internal');
+    await pickCategory(user, screen.getByLabelText("Categoria para Uber"), 'Transfers:Internal');
 
     await waitFor(() => expect(calls.some((c) => c.method === 'PATCH')).toBe(true));
     expect(calls.find((c) => c.method === 'PATCH')?.body).toEqual({ is_internal_transfer: true });
-    expect(await screen.findByLabelText('Mark Uber as a transfer')).toBeChecked();
+    expect(await screen.findByLabelText("Marcar Uber como transferência")).toBeChecked();
     // The category choice itself still waits for Approve.
-    expect(categoryValue(screen.getByLabelText('Category for Uber'))).toBe('Transfers:Internal');
+    expect(categoryValue(screen.getByLabelText("Categoria para Uber"))).toBe('Transfers:Internal');
   });
 
   it('marks a line as a transfer with the same PATCH as the transactions page and keeps it in the queue', async () => {
@@ -222,8 +222,8 @@ describe('<ApprovalQueue />', () => {
     renderWithProviders(<ApprovalQueue period="2026-03" onChanged={onChanged} />);
     await screen.findByRole('button', { name: 'Uber' });
     // An unsaved category choice gives way to the server's answer.
-    await pickCategory(user, screen.getByLabelText('Category for Uber'), 'Dining');
-    await user.click(screen.getByLabelText('Mark Uber as a transfer'));
+    await pickCategory(user, screen.getByLabelText("Categoria para Uber"), 'Dining');
+    await user.click(screen.getByLabelText("Marcar Uber como transferência"));
 
     await waitFor(() => expect(calls.some((c) => c.method === 'PATCH')).toBe(true));
     const patch = calls.find((c) => c.method === 'PATCH');
@@ -232,12 +232,12 @@ describe('<ApprovalQueue />', () => {
     // Marking a transfer is not an approval, so nothing is posted and the row stays.
     expect(calls.some((c) => c.method === 'POST')).toBe(false);
 
-    await waitFor(() => expect(screen.getByLabelText('Mark Uber as a transfer')).toBeChecked());
+    await waitFor(() => expect(screen.getByLabelText("Marcar Uber como transferência")).toBeChecked());
     expect(screen.getByRole('button', { name: 'Uber' })).toBeInTheDocument();
-    expect(screen.getByText('2 transactions pending review')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Split Uber' })).toBeDisabled();
-    expect(claimTypeValue(screen.getByLabelText('Claim type for Uber'))).toBe('personal');
-    expect(categoryValue(screen.getByLabelText('Category for Uber'))).toBe('Transfers:Internal');
+    expect(screen.getByText("2 transações para revisar")).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: "Dividir Uber" })).toBeDisabled();
+    expect(claimTypeValue(screen.getByLabelText("Tipo de rateio para Uber"))).toBe('personal');
+    expect(categoryValue(screen.getByLabelText("Categoria para Uber"))).toBe('Transfers:Internal');
     expect(onChanged).toHaveBeenCalledTimes(1);
   });
 
@@ -251,11 +251,11 @@ describe('<ApprovalQueue />', () => {
 
     renderWithProviders(<ApprovalQueue period="2026-03" />);
     await screen.findByRole('button', { name: 'Ocado' });
-    await user.click(screen.getByLabelText('Mark Ocado as a transfer'));
+    await user.click(screen.getByLabelText("Marcar Ocado como transferência"));
 
     expect(await screen.findByRole('alert')).toHaveTextContent(PERIOD_CLOSED_MESSAGE);
-    expect(screen.getByLabelText('Mark Ocado as a transfer')).not.toBeChecked();
-    expect(screen.getByLabelText('Mark Ocado as a transfer')).toBeEnabled();
+    expect(screen.getByLabelText("Marcar Ocado como transferência")).not.toBeChecked();
+    expect(screen.getByLabelText("Marcar Ocado como transferência")).toBeEnabled();
   });
 
   it('approves everything selected via the batch endpoint', async () => {
@@ -271,16 +271,16 @@ describe('<ApprovalQueue />', () => {
     renderWithProviders(<ApprovalQueue period="2026-03" />);
     await screen.findByRole('button', { name: 'Ocado' });
 
-    await user.click(screen.getByLabelText('Select all pending transactions'));
-    await user.click(screen.getByRole('button', { name: 'Approve selected (2)' }));
+    await user.click(screen.getByLabelText('Selecionar todas as transações pendentes'));
+    await user.click(screen.getByRole('button', { name: "Aprovar seleção (2)" }));
 
     await waitFor(() => expect(calls.some((c) => c.url === '/api/transactions/approve-batch')).toBe(true));
     expect(calls.find((c) => c.url === '/api/transactions/approve-batch')?.body).toEqual({
       ids: [ID_OCADO, ID_UBER],
       remember: true,
     });
-    expect(await screen.findByText('Nothing to review. All caught up.')).toBeInTheDocument();
-    expect(await screen.findByText('2 transactions approved')).toHaveAttribute('role', 'status');
+    expect(await screen.findByText('Não há nada para rever.')).toBeInTheDocument();
+    expect(await screen.findByText("2 transactions aprovado")).toHaveAttribute('role', 'status');
   });
 
   it('disables every approval control and explains why when the period is closed', async () => {
@@ -293,13 +293,13 @@ describe('<ApprovalQueue />', () => {
     await screen.findByRole('button', { name: 'Ocado' });
 
     // The queue's own (empty) announcement region is a status too; the notice is the one with text.
-    expect(screen.getAllByRole('status').some((el) => /this period is closed/i.test(el.textContent ?? ''))).toBe(true);
+    expect(screen.getAllByRole('status').some((el) => /Este período está encerrado\./i.test(el.textContent ?? ''))).toBe(true);
     screen.getAllByRole('button', { name: /^Approve (Ocado|Uber)$/ }).forEach((b) => expect(b).toBeDisabled());
     screen.getAllByRole('button', { name: /^Split / }).forEach((b) => expect(b).toBeDisabled());
     screen.getAllByRole('checkbox', { name: /as a transfer$/ }).forEach((c) => expect(c).toBeDisabled());
-    expect(screen.getByRole('button', { name: /approve selected/i })).toBeDisabled();
-    expect(screen.getByLabelText('Category for Ocado')).toBeDisabled();
-    expect(screen.getByLabelText('Select all pending transactions')).toBeDisabled();
+    expect(screen.getByRole('button', { name: /Aprovar selecionado/i })).toBeDisabled();
+    expect(screen.getByLabelText("Categoria para Ocado")).toBeDisabled();
+    expect(screen.getByLabelText('Selecionar todas as transações pendentes')).toBeDisabled();
   });
 
   it('splits a pending transaction from the queue, seeded from the row’s draft, and removes it once saved', async () => {
@@ -325,19 +325,19 @@ describe('<ApprovalQueue />', () => {
     await screen.findByRole('button', { name: 'Ocado' });
 
     // The row's unsaved dropdown choices become the first part's defaults.
-    await pickCategory(user, screen.getByLabelText('Category for Ocado'), 'Groceries');
-    await pickClaimType(user, screen.getByLabelText('Claim type for Ocado'), 'shared_equal');
-    await user.click(within(rowFor('Ocado')).getByRole('button', { name: 'Split Ocado' }));
+    await pickCategory(user, screen.getByLabelText("Categoria para Ocado"), 'Groceries');
+    await pickClaimType(user, screen.getByLabelText("Tipo de rateio para Ocado"), 'shared_equal');
+    await user.click(within(rowFor('Ocado')).getByRole('button', { name: "Dividir Ocado" }));
 
-    const dialog = await screen.findByRole('dialog', { name: 'Split Ocado' });
-    expect(categoryValue(within(dialog).getByLabelText('Category for part 1'))).toBe('Groceries');
-    expect(claimTypeValue(within(dialog).getByLabelText('Claim type for part 1'))).toBe('shared_equal');
+    const dialog = await screen.findByRole('dialog', { name: "Dividir Ocado" });
+    expect(categoryValue(within(dialog).getByLabelText("Categoria para parte 1"))).toBe('Groceries');
+    expect(claimTypeValue(within(dialog).getByLabelText("Tipo de rateio para part 1"))).toBe('shared_equal');
 
-    await user.clear(within(dialog).getByLabelText('Amount for part 1'));
-    await user.type(within(dialog).getByLabelText('Amount for part 1'), '30');
-    await user.type(within(dialog).getByLabelText('Amount for part 2'), '15.90');
-    await pickCategory(user, within(dialog).getByLabelText('Category for part 2'), 'Dining');
-    await user.click(within(dialog).getByRole('button', { name: 'Save split' }));
+    await user.clear(within(dialog).getByLabelText("Montante da parte 1"));
+    await user.type(within(dialog).getByLabelText("Montante da parte 1"), '30');
+    await user.type(within(dialog).getByLabelText("Montante da parte 2"), '15.90');
+    await pickCategory(user, within(dialog).getByLabelText("Categoria para parte 2"), 'Dining');
+    await user.click(within(dialog).getByRole('button', { name: 'Salvar a divisão' }));
 
     await waitFor(() => expect(calls.some((c) => c.method === 'PUT')).toBe(true));
     const put = calls.find((c) => c.method === 'PUT');
@@ -355,10 +355,10 @@ describe('<ApprovalQueue />', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     expect(screen.queryByRole('button', { name: 'Ocado' })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Uber' })).toBeInTheDocument();
-    expect(screen.getByText('1 transaction pending review')).toBeInTheDocument();
+    expect(screen.getByText("1 transaction pendente reexame")).toBeInTheDocument();
     expect(onChanged).toHaveBeenCalledTimes(1);
-    expect(screen.getByText('Split saved and approved')).toHaveAttribute('role', 'status');
-    expect(screen.getByRole('heading', { name: 'Approval queue' })).toHaveFocus();
+    expect(screen.getByText('Divisão salva e aprovada')).toHaveAttribute('role', 'status');
+    expect(screen.getByRole('heading', { name: 'Fila de aprovação' })).toHaveFocus();
   });
 
   it('keeps the row and the dialog open when the split is refused', async () => {
@@ -371,17 +371,17 @@ describe('<ApprovalQueue />', () => {
 
     renderWithProviders(<ApprovalQueue period="2026-03" />);
     await screen.findByRole('button', { name: 'Uber' });
-    await user.click(within(rowFor('Uber')).getByRole('button', { name: 'Split Uber' }));
+    await user.click(within(rowFor('Uber')).getByRole('button', { name: "Dividir Uber" }));
 
-    const dialog = await screen.findByRole('dialog', { name: 'Split Uber' });
-    await user.clear(within(dialog).getByLabelText('Amount for part 1'));
-    await user.type(within(dialog).getByLabelText('Amount for part 1'), '8');
-    await user.type(within(dialog).getByLabelText('Amount for part 2'), '4');
-    await user.click(within(dialog).getByRole('button', { name: 'Save split' }));
+    const dialog = await screen.findByRole('dialog', { name: "Dividir Uber" });
+    await user.clear(within(dialog).getByLabelText("Montante da parte 1"));
+    await user.type(within(dialog).getByLabelText("Montante da parte 1"), '8');
+    await user.type(within(dialog).getByLabelText("Montante da parte 2"), '4');
+    await user.click(within(dialog).getByRole('button', { name: 'Salvar a divisão' }));
 
     expect(await within(dialog).findByRole('alert')).toHaveTextContent(PERIOD_CLOSED_MESSAGE);
     expect(screen.getByRole('button', { name: 'Uber' })).toBeInTheDocument();
-    expect(screen.getByText('2 transactions pending review')).toBeInTheDocument();
+    expect(screen.getByText("2 transações para revisar")).toBeInTheDocument();
   });
 });
 
@@ -404,8 +404,8 @@ describe('<ApprovalQueue /> account filter', () => {
 
     expect(await screen.findByRole('button', { name: 'Uber' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Ocado' })).not.toBeInTheDocument();
-    expect(screen.getByText('1 transaction pending review on HSBC Premier ··4471, of 2 this month')).toBeInTheDocument();
-    const filter = screen.getByLabelText('Show lines from');
+    expect(screen.getByText("1 transação em revisão pendente em HSBC Premier ··4471, de 2 este mês")).toBeInTheDocument();
+    const filter = screen.getByLabelText('Mostrar as linhas de');
     expect(within(filter).getAllByRole('option').map((o) => o.textContent)).toEqual([
       'All accounts (2)',
       'Amex Platinum ··7715 (1)',
@@ -421,8 +421,8 @@ describe('<ApprovalQueue /> account filter', () => {
     renderWithProviders(<ApprovalQueue period="2026-03" account="acc_checking_hsbc" onAccountChange={vi.fn()} />);
     await screen.findByRole('button', { name: 'Uber' });
 
-    await user.click(screen.getByRole('checkbox', { name: 'Select all pending transactions' }));
-    await user.click(screen.getByRole('button', { name: 'Approve selected (1)' }));
+    await user.click(screen.getByRole('checkbox', { name: 'Selecionar todas as transações pendentes' }));
+    await user.click(screen.getByRole('button', { name: "Aprovar seleção (1)" }));
 
     await waitFor(() => expect(calls.some((c) => c.url === '/api/transactions/approve-batch')).toBe(true));
     const batch = calls.find((c) => c.url === '/api/transactions/approve-batch');
@@ -439,9 +439,9 @@ describe('<ApprovalQueue /> account filter', () => {
     const onAccountChange = vi.fn();
     renderWithProviders(<ApprovalQueue period="2026-03" account="acc_checking_hsbc" onAccountChange={onAccountChange} />);
 
-    expect(await screen.findByText('Nothing waiting on HSBC Premier ··4471.')).toBeInTheDocument();
-    expect(screen.getByText('1 line from other accounts still waits this month.')).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Show all accounts' }));
+    expect(await screen.findByText("Nada à espera do HSBC Premier ··4471.")).toBeInTheDocument();
+    expect(screen.getByText("1 linha de outras contas para revisar este mês.")).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Mostrar todas as contas' }));
     expect(onAccountChange).toHaveBeenCalledWith('');
   });
 
@@ -451,7 +451,7 @@ describe('<ApprovalQueue /> account filter', () => {
     );
     renderWithProviders(<ApprovalQueue period="2026-03" onAccountChange={vi.fn()} />);
     await screen.findByRole('button', { name: 'Ocado' });
-    expect(screen.queryByLabelText('Show lines from')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('Mostrar as linhas de')).not.toBeInTheDocument();
   });
 });
 
@@ -471,8 +471,8 @@ describe('renaming and noting a line on Review', () => {
     });
 
     renderWithProviders(<ApprovalQueue period="2026-03" />);
-    await user.click(await screen.findByRole('button', { name: 'Rename Ocado' }));
-    const input = screen.getByRole('textbox', { name: 'New name for Ocado' });
+    await user.click(await screen.findByRole('button', { name: "Renomear Ocado" }));
+    const input = screen.getByRole('textbox', { name: "Novo nome para Ocado" });
     expect(input).toHaveValue('Ocado');
     expect(input).toHaveFocus();
     await user.clear(input);
@@ -481,10 +481,10 @@ describe('renaming and noting a line on Review', () => {
     await waitFor(() => expect(patchCalls(calls)).toHaveLength(1));
     expect(patchCalls(calls)[0]).toMatchObject({ url: `/api/transactions/${ID_OCADO}`, body: { cleaned_merchant: 'Ocado Retail' } });
     expect(await screen.findByRole('button', { name: 'Ocado Retail' })).toBeInTheDocument();
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Rename Ocado Retail' })).toHaveFocus());
+    await waitFor(() => expect(screen.getByRole('button', { name: "Renomear Ocado Retail" })).toHaveFocus());
     // Renaming is not approving: nothing was posted and the line is still waiting.
     expect(calls.some((c) => c.method === 'POST')).toBe(false);
-    expect(screen.getByText('2 transactions pending review')).toBeInTheDocument();
+    expect(screen.getByText("2 transações para revisar")).toBeInTheDocument();
     // Clicking the name still shows the full raw line.
     const name = screen.getByRole('button', { name: 'Ocado Retail' });
     expect(name).toHaveAttribute('aria-expanded', 'false');
@@ -500,11 +500,11 @@ describe('renaming and noting a line on Review', () => {
     });
 
     renderWithProviders(<ApprovalQueue period="2026-03" />);
-    await user.click(await screen.findByRole('button', { name: 'Rename Uber' }));
-    await user.type(screen.getByRole('textbox', { name: 'New name for Uber' }), ' Eats{Escape}');
+    await user.click(await screen.findByRole('button', { name: "Renomear Uber" }));
+    await user.type(screen.getByRole('textbox', { name: "Novo nome para Uber" }), ' Eats{Escape}');
 
     expect(screen.getByRole('button', { name: 'Uber' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Rename Uber' })).toHaveFocus();
+    expect(screen.getByRole('button', { name: "Renomear Uber" })).toHaveFocus();
     expect(patchCalls(calls)).toEqual([]);
   });
 
@@ -522,9 +522,9 @@ describe('renaming and noting a line on Review', () => {
     renderWithProviders(<ApprovalQueue period="2026-03" />);
     await screen.findByRole('button', { name: 'Ocado' });
     // A category draft is not sent with the note, and survives it.
-    await pickCategory(user, screen.getByLabelText('Category for Ocado'), 'Groceries');
-    await user.click(screen.getByRole('button', { name: 'Add a note to Ocado' }));
-    const input = screen.getByRole('textbox', { name: 'Note on Ocado' });
+    await pickCategory(user, screen.getByLabelText("Categoria para Ocado"), 'Groceries');
+    await user.click(screen.getByRole('button', { name: "Adicionar uma nota a Ocado" }));
+    const input = screen.getByRole('textbox', { name: "Nota em Ocado" });
     expect(input).toHaveFocus();
     await user.type(input, `  ${note}  {Enter}`);
 
@@ -533,10 +533,10 @@ describe('renaming and noting a line on Review', () => {
     const shown = await screen.findByTitle(note);
     expect(shown).toHaveTextContent(note);
     expect(shown).toHaveClass('w-0', 'min-w-full');
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Edit the note on Ocado' })).toHaveFocus());
+    await waitFor(() => expect(screen.getByRole('button', { name: "Edite a nota em Ocado" })).toHaveFocus());
     expect(calls.some((c) => c.method === 'POST')).toBe(false);
-    expect(categoryValue(screen.getByLabelText('Category for Ocado'))).toBe('Groceries');
-    expect(screen.getByText('2 transactions pending review')).toBeInTheDocument();
+    expect(categoryValue(screen.getByLabelText("Categoria para Ocado"))).toBe('Groceries');
+    expect(screen.getByText("2 transações para revisar")).toBeInTheDocument();
   });
 
   it('edits and clears a note, saving on blur', async () => {
@@ -554,23 +554,23 @@ describe('renaming and noting a line on Review', () => {
 
     renderWithProviders(<ApprovalQueue period="2026-03" />);
     expect(await screen.findByTitle('Old note')).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Edit the note on Ocado' }));
-    const input = screen.getByRole('textbox', { name: 'Note on Ocado' });
+    await user.click(screen.getByRole('button', { name: "Edite a nota em Ocado" }));
+    const input = screen.getByRole('textbox', { name: "Nota em Ocado" });
     expect(input).toHaveValue('Old note');
     await user.clear(input);
     await user.type(input, 'New note');
-    await user.click(screen.getByRole('heading', { name: 'Approval queue' }));
+    await user.click(screen.getByRole('heading', { name: 'Fila de aprovação' }));
 
     await waitFor(() => expect(patchCalls(calls)).toHaveLength(1));
     expect(patchCalls(calls)[0].body).toEqual({ note: 'New note' });
     expect(await screen.findByTitle('New note')).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: 'Edit the note on Ocado' }));
-    await user.clear(screen.getByRole('textbox', { name: 'Note on Ocado' }));
+    await user.click(screen.getByRole('button', { name: "Edite a nota em Ocado" }));
+    await user.clear(screen.getByRole('textbox', { name: "Nota em Ocado" }));
     await user.keyboard('{Enter}');
     await waitFor(() => expect(patchCalls(calls)).toHaveLength(2));
     expect(patchCalls(calls)[1].body).toEqual({ note: '' });
-    expect(await screen.findByRole('button', { name: 'Add a note to Ocado' })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: "Adicionar uma nota a Ocado" })).toBeInTheDocument();
     expect(screen.queryByTitle('New note')).not.toBeInTheDocument();
   });
 
@@ -583,13 +583,13 @@ describe('renaming and noting a line on Review', () => {
     });
 
     renderWithProviders(<ApprovalQueue period="2026-03" />);
-    await user.click(await screen.findByRole('button', { name: 'Add a note to Uber' }));
-    await user.type(screen.getByRole('textbox', { name: 'Note on Uber' }), 'Too long{Enter}');
+    await user.click(await screen.findByRole('button', { name: "Adicionar uma nota a Uber" }));
+    await user.type(screen.getByRole('textbox', { name: "Nota em Uber" }), 'Too long{Enter}');
 
     expect(await within(rowFor('Uber').nextElementSibling as HTMLElement).findByRole('alert')).toHaveTextContent(
       'note must be at most 500 characters (got 501)',
     );
-    expect(screen.getByRole('button', { name: 'Add a note to Uber' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: "Adicionar uma nota a Uber" })).toBeInTheDocument();
   });
 
   it('disables the rename and the note in a closed period', async () => {
@@ -600,7 +600,7 @@ describe('renaming and noting a line on Review', () => {
 
     renderWithProviders(<ApprovalQueue period="2026-03" closed />);
     await screen.findByRole('button', { name: 'Ocado' });
-    expect(screen.getByRole('button', { name: 'Rename Ocado' })).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Add a note to Ocado' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: "Renomear Ocado" })).toBeDisabled();
+    expect(screen.getByRole('button', { name: "Adicionar uma nota a Ocado" })).toBeDisabled();
   });
 });

@@ -21,9 +21,9 @@ describe('formatPercent', () => {
   });
 
   it('formats numbers and numeric strings with the requested precision', () => {
-    expect(formatPercent(55.56)).toBe('55.6%');
-    expect(formatPercent('44.4444', 2)).toBe('44.44%');
-    expect(formatPercent(0)).toBe('0.0%');
+    expect(formatPercent(55.56)).toBe("55,6%");
+    expect(formatPercent('44.4444', 2)).toBe("44,44%");
+    expect(formatPercent(0)).toBe("0,0%");
   });
 });
 
@@ -36,8 +36,8 @@ describe('formatSignedPercent', () => {
 
   it('prefixes increases with + and decreases with -', () => {
     expect(formatSignedPercent(12.34, 0)).toBe('+12%');
-    expect(formatSignedPercent('-5')).toBe('-5.0%');
-    expect(formatSignedPercent(0)).toBe('0.0%');
+    expect(formatSignedPercent('-5')).toBe("-5,0%");
+    expect(formatSignedPercent(0)).toBe("0,0%");
   });
 });
 
@@ -71,10 +71,10 @@ describe('accountLabel', () => {
 
   it('falls back to institution and account type when there is no label', () => {
     const unlabelled = fixtureConfig.accounts.map((a) => ({ ...a, label: null }));
-    expect(accountLabel(unlabelled, 'acc_checking_hsbc')).toBe('HSBC Current ··4471');
-    expect(accountLabel(unlabelled, 'acc_cc_amex_supp')).toBe('Amex Supplementary card ··3348');
+    expect(accountLabel(unlabelled, 'acc_checking_hsbc')).toBe('HSBC Conta corrente ··4471');
+    expect(accountLabel(unlabelled, 'acc_cc_amex_supp')).toBe('Amex Cartão adicional ··3348');
     const blank = fixtureConfig.accounts.map((a) => ({ ...a, label: a.id === 'acc_cc_amex' ? '  ' : null }));
-    expect(accountLabel(blank, 'acc_cc_amex')).toBe('Amex Credit card ··7715');
+    expect(accountLabel(blank, 'acc_cc_amex')).toBe('Amex Cartão de crédito ··7715');
   });
 
   it('shows the raw id for an unknown account and a dash for none', () => {
@@ -94,15 +94,15 @@ describe('categoryOptions', () => {
     ]);
   });
 
-  it('labels the literal in British English without changing the value', () => {
-    expect(categoryLabel('Uncategorized')).toBe('Uncategorised');
-    expect(categoryLabel('Groceries')).toBe('Groceries');
+  it('translates built-in categories without changing their identifiers', () => {
+    expect(categoryLabel('Uncategorized')).toBe('Sem categoria');
+    expect(categoryLabel('Groceries')).toBe('Mercado');
   });
 
   it('reads a grouped name as "Group › Name"', () => {
-    expect(categoryLabel('Bills:Water')).toBe('Bills › Water');
-    expect(categoryLabel('Housing: Mortgage')).toBe('Housing › Mortgage');
-    expect(categoryLabel('Transport:Taxi:Night')).toBe('Transport › Taxi › Night');
+    expect(categoryLabel('Bills:Water')).toBe('Contas › Água');
+    expect(categoryLabel('Housing: Mortgage')).toBe('Moradia › Financiamento imobiliário');
+    expect(categoryLabel('Transport:Taxi:Night')).toBe('Transporte › Táxi › Night');
     // A leading colon is not a group.
     expect(categoryLabel(':Odd')).toBe(':Odd');
   });
@@ -111,8 +111,8 @@ describe('categoryOptions', () => {
 describe('formatBytes', () => {
   it('uses decimal units with one decimal place', () => {
     expect(formatBytes(512)).toBe('512 B');
-    expect(formatBytes(31_460)).toBe('31.5 KB');
-    expect(formatBytes(2_100_000)).toBe('2.1 MB');
-    expect(formatBytes(3_400_000_000)).toBe('3.4 GB');
+    expect(formatBytes(31_460)).toBe("31,5 KB");
+    expect(formatBytes(2_100_000)).toBe("2,1 MB");
+    expect(formatBytes(3_400_000_000)).toBe("3,4 GB");
   });
 });

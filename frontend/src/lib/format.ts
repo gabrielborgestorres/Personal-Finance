@@ -13,16 +13,35 @@ export function categoryOptions(configured: string[], current: string | null | u
 /** Between a category's group and its name on screen ("Bills › Water"). */
 export const CATEGORY_SEPARATOR = ' › ';
 
-/**
- * How a category reads on screen: "Bills:Water" -> "Bills › Water", a bare
- * name as it is, and "Uncategorized" (the backend literal) the British way.
- */
+const CATEGORY_NAMES: Record<string, string> = {
+  Bills: 'Contas', 'Bills:Water': 'Água', 'Bills:Energy': 'Energia', 'Bills:Internet': 'Internet',
+  'Bills:CouncilTax': 'Imposto municipal', 'Bills:Phone': 'Telefone',
+  Housing: 'Moradia', 'Housing:Rent': 'Aluguel', 'Housing:Mortgage': 'Financiamento imobiliário',
+  'Housing:ServiceCharges': 'Condomínio', 'Housing:Maintenance': 'Manutenção',
+  Insurance: 'Seguros', 'Insurance:Life': 'Vida', 'Insurance:Home': 'Residencial',
+  'Insurance:Travel': 'Viagem', Groceries: 'Mercado', Dining: 'Restaurantes', Coffee: 'Café',
+  Entertainment: 'Lazer', Subscriptions: 'Assinaturas', 'Subscriptions:Software': 'Software',
+  'Subscriptions:Entertainment': 'Entretenimento', 'Subscriptions:Cloud': 'Nuvem',
+  Health: 'Saúde', 'Health:Gym': 'Academia', 'Health:Medical': 'Consultas', 'Health:Pharmacy': 'Farmácia',
+  Transport: 'Transporte', 'Transport:Public': 'Público', 'Transport:Taxi': 'Táxi', 'Transport:Fuel': 'Combustível',
+  Travel: 'Viagens', 'Travel:Flights': 'Voos', 'Travel:Hotels': 'Hotéis',
+  Shopping: 'Compras', 'Shopping:Clothing': 'Roupas', 'Shopping:Home': 'Casa',
+  'Shopping:Electronics': 'Eletrônicos', 'Shopping:Gifts': 'Presentes',
+  Personal: 'Pessoal', 'Personal:Care': 'Cuidados pessoais', Education: 'Educação',
+  Income: 'Renda', 'Income:Salary': 'Salário', 'Income:Other': 'Outras rendas',
+  Fees: 'Tarifas', 'Fees:Bank': 'Bancárias', 'Fees:Interest': 'Juros',
+  Cash: 'Dinheiro', 'Cash:Withdrawal': 'Saque', Transfers: 'Transferências',
+  'Transfers:Internal': 'Interna', 'Transfers:Settlement': 'Acerto',
+  'Transfers:Investment': 'Investimento', 'Transfers:CreditCardPayment': 'Pagamento de fatura',
+};
+
+/** Translate the display labels while keeping category identifiers unchanged. */
 export function categoryLabel(category: string): string {
-  if (category === UNCATEGORIZED) return 'Uncategorised';
-  if (category.indexOf(':') <= 0) return category;
-  return category
-    .split(':')
-    .map((part) => part.trim())
+  if (category === UNCATEGORIZED) return 'Sem categoria';
+  const [group, ...leaf] = category.split(':').map((part) => part.trim());
+  if (category.indexOf(':') === 0) return category;
+  const parts = [group, ...leaf];
+  return parts.map((part, index) => CATEGORY_NAMES[parts.slice(0, index + 1).join(':')] ?? part)
     .join(CATEGORY_SEPARATOR);
 }
 
@@ -47,14 +66,14 @@ export function ratioToPercent(ratio: string | number | null | undefined): numbe
 export function formatPercent(value: number | string | null | undefined, digits = 1): string {
   const n = toFiniteNumber(value);
   if (Number.isNaN(n)) return '—';
-  return `${n.toFixed(digits)}%`;
+  return `${n.toLocaleString('pt-BR', { minimumFractionDigits: digits, maximumFractionDigits: digits })}%`;
 }
 
 /** Signed percentage with a leading + for increases; an em dash when there is no value. */
 export function formatSignedPercent(value: number | string | null | undefined, digits = 1): string {
   const n = toFiniteNumber(value);
   if (Number.isNaN(n)) return '—';
-  const text = `${Math.abs(n).toFixed(digits)}%`;
+  const text = formatPercent(Math.abs(n), digits);
   if (n > 0) return `+${text}`;
   if (n < 0) return `-${text}`;
   return text;
@@ -80,17 +99,17 @@ export const ACCOUNT_TYPES: AccountType[] = ['checking', 'savings', 'credit', 'c
 
 /** Short form, used after the institution inside row chips ("HSBC Current ··4471"). */
 const ACCOUNT_TYPE_LABELS: Record<string, string> = {
-  checking: 'Current',
-  credit: 'Credit card',
-  credit_supplementary: 'Supplementary card',
-  investment_cash: 'Investment',
-  savings: 'Savings',
+  checking: 'Conta corrente',
+  credit: 'Cartão de crédito',
+  credit_supplementary: 'Cartão adicional',
+  investment_cash: 'Investimento',
+  savings: 'Poupança',
 };
 
 /** Full form, used on its own in the Accounts table and the type picker. */
 const ACCOUNT_TYPE_NAMES: Record<string, string> = {
   ...ACCOUNT_TYPE_LABELS,
-  checking: 'Current account',
+  checking: 'Conta corrente',
 };
 
 export function accountTypeLabel(type: string): string {
@@ -124,15 +143,15 @@ export function claimTypeLabel(
 ): string {
   switch (claimType) {
     case 'shared_proportional':
-      return 'Split by income';
+      return 'Proporcional à renda';
     case 'shared_equal':
       return '50/50';
     case 'primary_personal':
-      return `${names.primary}'s personal item`;
+      return `Despesa pessoal de ${names.primary}`;
     case 'secondary_personal':
-      return `${names.secondary}'s personal item`;
+      return `Despesa pessoal de ${names.secondary}`;
     case 'personal':
-      return 'Personal (not shared)';
+      return 'Pessoal (sem rateio)';
     case null:
     case undefined:
     case '':
@@ -175,22 +194,22 @@ export function claimTypeEffect(
   const { payer, holder } = context;
   switch (claimType) {
     case 'shared_proportional':
-      return 'Shared by both of you, split in proportion to income.';
+      return 'As duas pessoas dividem a despesa em proporção à renda.';
     case 'shared_equal':
-      return 'Shared by both of you, half each.';
+      return 'Metade da despesa para cada pessoa.';
     case 'personal':
-      if (!holder) return "The card holder's own spending. Nothing to settle, unless someone else pays that card's bill.";
+      if (!holder) return "Não há nada a resolver, a não ser que alguém pague a conta do cartão.";
       if (payer && payer !== holder) {
-        return `${names[holder]}'s own spending. ${names[payer]} pays this card's bill, so ${names[holder]} pays ${names[payer]} back in full.`;
+        return `Despesa pessoal de ${names[holder]}. Como ${names[payer]} paga a fatura, ${names[holder]} reembolsa todo o valor a ${names[payer]}.`;
       }
-      return `${names[holder]}'s own spending on ${names[holder]}'s card. Nothing to settle.`;
+      return `Despesa pessoal de ${names[holder]} no cartão de ${names[holder]}. Sem valor a acertar.`;
     case 'primary_personal':
     case 'secondary_personal': {
       const who: Person = claimType === 'primary_personal' ? 'primary' : 'secondary';
       const them = other(who);
-      if (!payer) return `Only ${names[who]}'s, whoever paid. If ${names[them]} paid, ${names[who]} pays ${names[them]} back in full.`;
-      if (payer === who) return `Only ${names[who]}'s, and ${names[who]} paid. Nothing to settle.`;
-      return `Only ${names[who]}'s, but ${names[them]} paid. ${names[who]} pays ${names[them]} back in full.`;
+      if (!payer) return `Despesa de ${names[who]}. Se ${names[them]} pagou, ${names[who]} reembolsa todo o valor a ${names[them]}.`;
+      if (payer === who) return `Despesa de ${names[who]}, paga por ${names[who]}. Sem valor a acertar.`;
+      return `Despesa de ${names[who]}, mas ${names[them]} pagou. ${names[who]} reembolsa todo o valor a ${names[them]}.`;
     }
     default:
       return '';
@@ -200,11 +219,11 @@ export function claimTypeEffect(
 export function reviewStatusLabel(status: string): string {
   switch (status) {
     case 'pending_review':
-      return 'Pending review';
+      return 'Aguardando revisão';
     case 'auto_approved':
-      return 'Auto-approved';
+      return 'Aprovada automaticamente';
     case 'manual_approved':
-      return 'Approved';
+      return 'Aprovada';
     default:
       return status.replace(/_/g, ' ');
   }
@@ -238,5 +257,5 @@ export function formatBytes(bytes: number): string {
     value /= 1000;
     unit += 1;
   }
-  return `${value.toFixed(1)} ${units[unit]}`;
+  return `${value.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} ${units[unit]}`;
 }

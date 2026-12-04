@@ -240,5 +240,5 @@ def test_suggestions_validation_and_roles(client, primary_headers, secondary_hea
         assert client.get(url, params={"merchant": "X", "limit": limit}, headers=primary_headers).status_code == 422
     for limit in (1, 10):
         assert client.get(url, params={"merchant": "X", "limit": limit}, headers=primary_headers).status_code == 200
-    assert client.get(url, params={"merchant": "X"}, headers=secondary_headers).status_code == 403
+    assert client.get(url, params={"merchant": "X"}, headers=secondary_headers).status_code == 200
     assert client.get(url, params={"merchant": "X"}).status_code == 401

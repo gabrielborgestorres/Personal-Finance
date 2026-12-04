@@ -76,7 +76,7 @@ describe('claimDateProblem', () => {
     expect(claimDateProblem('2026-03-05', '2026-09-25', '2025-09-25')).toBeNull();
     expect(claimDateProblem('', '2026-09-25', '2025-09-25')).toBe(MISSING_DATE_MESSAGE);
     expect(isDateProblem(FUTURE_DATE_MESSAGE)).toBe(true);
-    expect(isDateProblem('Enter an amount greater than zero.')).toBe(false);
+    expect(isDateProblem('Informe um valor maior que zero.')).toBe(false);
     expect(isDateProblem(null)).toBe(false);
   });
 
@@ -98,51 +98,51 @@ describe('isLargeClaim', () => {
 });
 
 describe('labels', () => {
-  it('formats periods and dates the British way', () => {
-    expect(periodLabel('2026-03')).toBe('March 2026');
-    expect(formatDate('2026-04-01')).toBe('1 Apr 2026');
+  it('formats periods and dates in Brazilian Portuguese', () => {
+    expect(periodLabel('2026-03')).toBe("março de 2026");
+    expect(formatDate('2026-04-01')).toBe("01/04/2026");
     expect(formatDate(null)).toBe('—');
   });
 
   it('spans the months a statement covers, or names the one month in full', () => {
-    expect(periodRangeLabel('2026-05', '2026-07', '2026-07')).toBe('May–Jul 2026');
-    expect(periodRangeLabel('2025-11', '2026-01', '2026-01')).toBe('Nov 2025–Jan 2026');
-    expect(periodRangeLabel('2026-07', '2026-05', '2026-07')).toBe('May–Jul 2026');
-    expect(periodRangeLabel('2026-07', '2026-07', '2026-07')).toBe('July 2026');
-    expect(periodRangeLabel(null, null, '2026-07')).toBe('July 2026');
-    expect(periodRangeLabel('2026-07', null, '2026-06')).toBe('June 2026');
-    expect(periodRangeLabel('bad', '2026-07', '2026-06')).toBe('June 2026');
+    expect(periodRangeLabel('2026-05', '2026-07', '2026-07')).toBe("mai–jul 2026");
+    expect(periodRangeLabel('2025-11', '2026-01', '2026-01')).toBe("nov 2025–jan 2026");
+    expect(periodRangeLabel('2026-07', '2026-05', '2026-07')).toBe("mai–jul 2026");
+    expect(periodRangeLabel('2026-07', '2026-07', '2026-07')).toBe("julho de 2026");
+    expect(periodRangeLabel(null, null, '2026-07')).toBe("julho de 2026");
+    expect(periodRangeLabel('2026-07', null, '2026-06')).toBe("junho de 2026");
+    expect(periodRangeLabel('bad', '2026-07', '2026-06')).toBe("junho de 2026");
   });
 });
 
 describe('month names in sentences', () => {
   it('drops the year for the current one and keeps it otherwise', () => {
-    expect(monthName('2026-07', september)).toBe('July');
-    expect(monthName('2025-12', september)).toBe('December 2025');
+    expect(monthName('2026-07', september)).toBe('julho');
+    expect(monthName('2025-12', september)).toBe("dezembro de 2025");
     expect(monthName('bad', september)).toBe('bad');
   });
 
-  it('joins with commas and a final "and", no Oxford comma', () => {
+  it('joins with commas and a final "e"', () => {
     expect(joinWithAnd([])).toBe('');
-    expect(joinWithAnd(['July'])).toBe('July');
-    expect(joinWithAnd(['July', 'August'])).toBe('July and August');
-    expect(joinWithAnd(['June', 'July', 'August'])).toBe('June, July and August');
+    expect(joinWithAnd(['julho'])).toBe('julho');
+    expect(joinWithAnd(['julho', 'agosto'])).toBe("julho e agosto");
+    expect(joinWithAnd(['junho', 'julho', 'agosto'])).toBe("junho, julho e agosto");
   });
 
   it('lists months in calendar order whatever order they come in', () => {
-    expect(monthsPhrase(['2026-08', '2026-07'], september)).toBe('July and August');
-    expect(monthsPhrase(['2026-01', '2025-12'], september)).toBe('December 2025 and January');
+    expect(monthsPhrase(['2026-08', '2026-07'], september)).toBe("julho e agosto");
+    expect(monthsPhrase(['2026-01', '2025-12'], september)).toBe("dezembro de 2025 e janeiro");
   });
 });
 
 describe('timeAgo', () => {
   const now = new Date('2026-09-29T12:00:00Z');
   it('reads like a sentence, and falls back to the date after a month', () => {
-    expect(timeAgo('2026-09-29T11:59:30Z', now)).toBe('just now');
-    expect(timeAgo('2026-09-29T11:59:00Z', now)).toBe('1 minute ago');
-    expect(timeAgo('2026-09-29T06:00:00Z', now)).toBe('6 hours ago');
-    expect(timeAgo('2026-09-27T12:00:00Z', now)).toBe('2 days ago');
-    expect(timeAgo('2026-07-01T12:00:00Z', now)).toBe('on 1 Jul 2026');
+    expect(timeAgo('2026-09-29T11:59:30Z', now)).toBe("agora mesmo");
+    expect(timeAgo('2026-09-29T11:59:00Z', now)).toBe("há 1 minuto");
+    expect(timeAgo('2026-09-29T06:00:00Z', now)).toBe("há 6 horas");
+    expect(timeAgo('2026-09-27T12:00:00Z', now)).toBe("há 2 dias");
+    expect(timeAgo('2026-07-01T12:00:00Z', now)).toBe("em 01/07/2026");
     expect(timeAgo(null, now)).toBe('—');
   });
 });

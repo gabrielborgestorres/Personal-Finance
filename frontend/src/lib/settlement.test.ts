@@ -47,35 +47,35 @@ function nothingApproved(overrides: Partial<SettlementOut> = {}): SettlementOut 
 
 describe('settlementHeadline and balanceHeadline', () => {
   it('phrase a positive balance as the secondary owing the primary', () => {
-    expect(settlementHeadline('45.90', names, '£')).toBe('Sam owes Alex £45.90');
-    expect(balanceHeadline('312.40', names, '£')).toBe('Sam owes Alex £312.40');
+    expect(settlementHeadline('45.90', names, '£')).toBe("Sam deve £ 45,90 a Alex");
+    expect(balanceHeadline('312.40', names, '£')).toBe("Sam deve £ 312,40 a Alex");
   });
 
   it('phrase a negative balance the other way round with the absolute amount', () => {
-    expect(settlementHeadline('-12.00', names, '£')).toBe('Alex owes Sam £12.00');
-    expect(balanceHeadline('-1234.5', names, '£')).toBe('Alex owes Sam £1,234.50');
+    expect(settlementHeadline('-12.00', names, '£')).toBe("Alex deve £ 12,00 a Sam");
+    expect(balanceHeadline('-1234.5', names, '£')).toBe("Alex deve £ 1.234,50 a Sam");
   });
 
   it('say settled up at zero (including negative zero and sub-penny noise)', () => {
-    expect(balanceHeadline('0.00', names, '£')).toBe('Settled up');
-    expect(balanceHeadline('-0.00', names, '£')).toBe('Settled up');
-    expect(balanceHeadline('0.001', names, '£')).toBe('Settled up');
+    expect(balanceHeadline('0.00', names, '£')).toBe('Acerto concluído');
+    expect(balanceHeadline('-0.00', names, '£')).toBe('Acerto concluído');
+    expect(balanceHeadline('0.001', names, '£')).toBe('Acerto concluído');
   });
 });
 
 describe('viewerBalanceHeadline', () => {
   it('speaks to the secondary as "you"', () => {
-    expect(viewerBalanceHeadline('312.40', names, 'secondary', '£')).toBe('You owe Alex £312.40');
-    expect(viewerBalanceHeadline('-12.00', names, 'secondary', '£')).toBe('Alex owes you £12.00');
+    expect(viewerBalanceHeadline('312.40', names, 'secondary', '£')).toBe("Você deve £ 312,40 a Alex");
+    expect(viewerBalanceHeadline('-12.00', names, 'secondary', '£')).toBe("Alex deve £ 12,00 a você");
   });
 
   it('speaks to the primary as "you"', () => {
-    expect(viewerBalanceHeadline('312.40', names, 'primary', '£')).toBe('Sam owes you £312.40');
-    expect(viewerBalanceHeadline('-12.00', names, 'primary', '£')).toBe('You owe Sam £12.00');
+    expect(viewerBalanceHeadline('312.40', names, 'primary', '£')).toBe("Sam deve £ 312,40 a você");
+    expect(viewerBalanceHeadline('-12.00', names, 'primary', '£')).toBe("Você deve £ 12,00 a Sam");
   });
 
   it('says settled up at zero', () => {
-    expect(viewerBalanceHeadline('0.00', names, 'secondary', '£')).toBe('Settled up');
+    expect(viewerBalanceHeadline('0.00', names, 'secondary', '£')).toBe('Acerto concluído');
   });
 });
 
@@ -83,16 +83,16 @@ describe('workingSummary', () => {
   it('names the direction of each figure in words', () => {
     const balance = settlementBalance({ carried_in: '266.50', net: '-20.00', payments_ledger: '100.00', balance_out: '146.50' });
     expect(workingSummary(balance, names, '£')).toBe(
-      'Carried in £266.50 owed by Sam · this month £20.00 owed by Alex · Sam paid £100.00',
+      "Saldo anterior de £ 266,50 a pagar por Sam · Este mês £ 20,00 a pagar por Alex · Sam pagou £ 100,00",
     );
   });
 
   it('adds adjustments only when there are some, and nets payments in both directions', () => {
     const balance = settlementBalance({ payments_ledger: '50.00', payments_manual: '-80.00', adjustments: '5.00' });
     expect(workingSummary(balance, names, '£')).toBe(
-      'Carried in £0.00 · this month £45.90 owed by Sam · Alex paid £30.00 · adjusted £5.00 in Alex’s favour',
+      "Saldo anterior de £ 0,00 · Este mês £ 45,90 a pagar por Sam · Alex pagou £ 30,00 · adjusted £ 5,00 in Alex’s favour",
     );
-    expect(owedByPhrase('0', names, '£')).toBe('£0.00');
+    expect(owedByPhrase('0', names, '£')).toBe("£ 0,00");
   });
 });
 
@@ -108,7 +108,7 @@ describe('workingSummary for a month with an agreed balance', () => {
       drifted: false,
     };
     expect(workingSummary(settlementBalance({ balance_out: '-30.00', checkpoint }), names, '£')).toBe(
-      'Balance set on 31 Mar 2026: £30.00 owed by Alex',
+      "Saldo fixado em 31/03/2026: £ 30,00 a pagar por Alex",
     );
   });
 });
@@ -116,15 +116,15 @@ describe('workingSummary for a month with an agreed balance', () => {
 describe('amountProblem', () => {
   it('accepts positive amounts with up to two decimals', () => {
     expect(amountProblem('45.9')).toBeNull();
-    expect(amountProblem('£1,234.50')).toBeNull();
+    expect(amountProblem("£ 1.234,50")).toBeNull();
   });
 
   it('refuses blanks, zero, words and a third decimal place', () => {
-    expect(amountProblem('')).toBe('Enter an amount above zero.');
-    expect(amountProblem('0')).toBe('Enter an amount above zero.');
+    expect(amountProblem('')).toBe('Informe um valor maior que zero.');
+    expect(amountProblem('0')).toBe('Informe um valor maior que zero.');
     expect(amountProblem('abc')).toMatch(/as a number/);
     expect(amountProblem('-5')).toMatch(/as a number/);
-    expect(amountProblem('10.005')).toBe('Use at most two decimal places.');
+    expect(amountProblem('10.005')).toBe('Usar no máximo duas casas decimais.');
   });
 });
 
@@ -142,16 +142,16 @@ describe('checkpoint drift', () => {
 
   it('describes what has been approved since the balance was set, and in whose favour', () => {
     expect(checkpointDrifted(checkpoint)).toBe(true);
-    expect(driftMessage(checkpoint, 'March 2026', names, '£')).toBe(
-      '£20.00 approved in March 2026 since the balance was set (in Alex’s favour)',
+    expect(driftMessage(checkpoint, "março de 2026", names, '£')).toBe(
+      "£ 20,00 aprovado em março de 2026 desde que o saldo foi fixado (em favor de Alex)",
     );
-    expect(driftMessage({ ...checkpoint, drift: '-4.00' }, 'March 2026', names, '£')).toMatch(/£4\.00 .*in Sam’s favour/);
+    expect(driftMessage({ ...checkpoint, drift: '-4.00' }, "março de 2026", names, '£')).toMatch(/£4\.00 .*in Sam’s favour/);
   });
 
   it('is silent without a checkpoint, when not drifted, or within rounding', () => {
     expect(checkpointDrifted(null)).toBe(false);
-    expect(driftMessage({ ...checkpoint, drifted: false }, 'March 2026', names, '£')).toBeNull();
-    expect(driftMessage({ ...checkpoint, drift: '0.001' }, 'March 2026', names, '£')).toBeNull();
+    expect(driftMessage({ ...checkpoint, drifted: false }, "março de 2026", names, '£')).toBeNull();
+    expect(driftMessage({ ...checkpoint, drift: '0.001' }, "março de 2026", names, '£')).toBeNull();
   });
 
   it('suggests the agreed balance with the drift folded in', () => {

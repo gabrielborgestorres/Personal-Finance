@@ -41,19 +41,19 @@ describe('<InvestmentCard />', () => {
     expect(calls[0].headers.Authorization).toBe('Bearer primary-token');
 
     const hsbc = within(table).getByText('HSBC Premier ··4471').closest('tr') as HTMLElement;
-    expect(within(hsbc).getByText('£1,000.00')).toBeInTheDocument();
-    expect(within(hsbc).getByText('£250.00')).toBeInTheDocument();
-    expect(within(hsbc).getByText('£750.00')).toBeInTheDocument();
-    expect(within(hsbc).getByText('+£50.00')).toHaveClass('text-good-ink');
+    expect(within(hsbc).getByText("£ 1.000,00")).toBeInTheDocument();
+    expect(within(hsbc).getByText("£ 250,00")).toBeInTheDocument();
+    expect(within(hsbc).getByText("£ 750,00")).toBeInTheDocument();
+    expect(within(hsbc).getByText("+£ 50,00")).toHaveClass('text-good-ink');
 
     // An account the config does not know is still shown, by id.
     const broker = within(table).getByText('acc_unknown_broker').closest('tr') as HTMLElement;
-    expect(within(broker).getByText('-£12.25')).toHaveClass('text-critical-ink');
+    expect(within(broker).getByText("-£ 12,25")).toHaveClass('text-critical-ink');
 
     const totals = within(table).getByRole('row', { name: /total/i });
-    expect(within(totals).getByText('£3,500.50')).toBeInTheDocument();
-    expect(within(totals).getByText('£3,250.50')).toBeInTheDocument();
-    expect(within(totals).getByText('+£37.75')).toBeInTheDocument();
+    expect(within(totals).getByText("£ 3.500,50")).toBeInTheDocument();
+    expect(within(totals).getByText("£ 3.250,50")).toBeInTheDocument();
+    expect(within(totals).getByText("+£ 37,75")).toBeInTheDocument();
   });
 
   it('shows an empty state when there are no investment accounts', async () => {
@@ -73,7 +73,7 @@ describe('<InvestmentCard />', () => {
     renderWithProviders(<InvestmentCard />);
 
     expect(await screen.findByTestId('no-investments')).toHaveTextContent('No investment accounts yet');
-    expect(screen.getByRole('link', { name: 'Settings, Accounts' })).toHaveAttribute('href', '/settings?tab=accounts');
+    expect(screen.getByRole('link', { name: 'Configurações, Contas' })).toHaveAttribute('href', '/settings?tab=accounts');
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
   });
 
@@ -88,9 +88,9 @@ describe('<InvestmentCard />', () => {
     renderWithProviders(<InvestmentCard />);
 
     const line = await screen.findByTestId('investment-single');
-    expect(screen.getByText('HSBC Premier ··4471 · all time')).toBeInTheDocument();
-    expect(within(line).getByText('£1,000.00')).toBeInTheDocument();
-    expect(within(line).getByText('+£50.00')).toHaveClass('text-good-ink');
+    expect(screen.getByText("HSBC Premier ··4471 · todos os tempos")).toBeInTheDocument();
+    expect(within(line).getByText("£ 1.000,00")).toBeInTheDocument();
+    expect(within(line).getByText("+£ 50,00")).toHaveClass('text-good-ink');
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
   });
 
@@ -98,6 +98,6 @@ describe('<InvestmentCard />', () => {
     mockFetch(() => jsonResponse({ detail: 'boom' }, 500));
     renderWithProviders(<InvestmentCard />);
     expect(await screen.findByRole('alert')).toHaveTextContent('boom');
-    expect(screen.getByRole('button', { name: 'Retry' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Tentar novamente' })).toBeInTheDocument();
   });
 });

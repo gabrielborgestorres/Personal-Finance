@@ -67,7 +67,7 @@ export function ConfirmPrompt({
         title={label}
       >
         <Check className="h-3.5 w-3.5" aria-hidden="true" />
-        {busy ? 'Working…' : 'Confirm'}
+        {busy ? 'Aguarde…' : 'Confirmar'}
       </button>
       {iconOnly ? (
         <button
@@ -76,15 +76,15 @@ export function ConfirmPrompt({
           className={btnIcon}
           disabled={busy}
           onClick={onCancel}
-          aria-label="Cancel"
-          title="Cancel"
+          aria-label="Cancelar"
+          title="Cancelar"
         >
           <X className="h-4 w-4" aria-hidden="true" />
         </button>
       ) : (
         <button ref={cancelRef} type="button" className={cx(btnSecondary, size)} disabled={busy} onClick={onCancel}>
           <X className="h-3.5 w-3.5" aria-hidden="true" />
-          Cancel
+          Cancelar
         </button>
       )}
     </span>

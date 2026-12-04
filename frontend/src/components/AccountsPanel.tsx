@@ -15,11 +15,11 @@ import { ErrorMessage } from './ErrorMessage';
 import { LoadingState } from './LoadingState';
 
 /** Transaction counts grouped the British way: 12,345. */
-const COUNT_FORMAT = new Intl.NumberFormat('en-GB', { maximumFractionDigits: 0 });
+const COUNT_FORMAT = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 });
 
 type Dialog = { mode: 'create' } | { mode: 'edit'; account: AccountOut };
 
-export const HAS_TRANSACTIONS_TITLE = 'Has transactions; archive it instead';
+export const HAS_TRANSACTIONS_TITLE = 'Tem transações; arquive- as em vez disso';
 
 /** The Accounts tab of Settings: the table of accounts with add, edit, archive and delete. */
 export function AccountsPanel() {
@@ -53,7 +53,7 @@ export function AccountsPanel() {
       await reloadConfig();
       setSyncError(null);
     } catch (err) {
-      setSyncError(`Saved, but the account lists elsewhere could not be refreshed: ${errorMessage(err)}`);
+      setSyncError(`Salvo, mas as listas de contas não puderam ser atualizadas: ${errorMessage(err)}`);
     }
   }
 
@@ -94,7 +94,7 @@ export function AccountsPanel() {
   const addButton = (
     <button type="button" className={btnPrimary} onClick={() => setDialog({ mode: 'create' })}>
       <Plus className="h-4 w-4" aria-hidden="true" />
-      Add account
+      Adicionar conta
     </button>
   );
 
@@ -103,8 +103,8 @@ export function AccountsPanel() {
       <Card
         flush
         icon={Landmark}
-        title="Accounts"
-        description={`The accounts your statements come from. ${PRODUCT_NAME} maps each upload to an account by the digits printed on it.`}
+        title="Contas"
+        description={`As contas suas extratos vêm de. ${PRODUCT_NAME} mapas cada upload para uma conta pelos dígitos impressos nele.`}
         actions={
           <>
             {accounts.loading && <LoadingState inline />}
@@ -124,19 +124,19 @@ export function AccountsPanel() {
         )}
         {!accounts.data && !accounts.error && (
           <div className="px-5 py-5 sm:px-6">
-            <LoadingState label="Loading accounts" rows={4} />
+            <LoadingState label="Carregando contas" rows={4} />
           </div>
         )}
         {accounts.data &&
           (accounts.data.length === 0 ? (
             <EmptyState
               icon={Landmark}
-              title="No accounts yet"
-              hint="Add the accounts your statements come from; uploads are matched to them by institution and the digits on the statement."
+              title="Nenhuma conta cadastrada"
+              hint="Adicione as contas de onde seus extratos vêm; os uploads são correspondentes a eles por instituição e os dígitos do extrato."
               action={
                 <button type="button" className={btnPrimary} onClick={() => setDialog({ mode: 'create' })}>
                   <Plus className="h-4 w-4" aria-hidden="true" />
-                  Add your first account
+                  Adicionar a sua primeira conta
                 </button>
               }
             />
@@ -146,34 +146,34 @@ export function AccountsPanel() {
                 <thead>
                   <tr>
                     <th scope="col" className={thBase}>
-                      Account
+                      Conta
                     </th>
                     <th scope="col" className={thBase}>
-                      Institution
+                      Instituição
                     </th>
                     <th scope="col" className={thBase}>
-                      Type
+                      Tipo
                     </th>
                     <th scope="col" className={thBase}>
-                      Owner
+                      Titular
                     </th>
                     <th scope="col" className={thBase}>
-                      Last four
+                      Últimos 4 dígitos
                     </th>
                     <th scope="col" className={thBase}>
-                      Default claim type
+                      Tipo de rateio padrão
                     </th>
                     <th scope="col" className={thBase}>
-                      Billed to
+                      Fatura paga por
                     </th>
                     <th scope="col" className={cx(thBase, 'text-right')}>
-                      Transactions
+                      Transações
                     </th>
                     <th scope="col" className={thBase}>
-                      Status
+                      Situação
                     </th>
                     <th scope="col" className={thBase}>
-                      <span className="sr-only">Actions</span>
+                      <span className="sr-only">Ações</span>
                     </th>
                   </tr>
                 </thead>
@@ -207,11 +207,11 @@ export function AccountsPanel() {
                         <td className={tdBase}>
                           {account.is_active ? (
                             <Badge tone="green" dot>
-                              Active
+                              Ativa
                             </Badge>
                           ) : (
                             <Badge tone="neutral" dot>
-                              Archived
+                              Arquivada
                             </Badge>
                           )}
                         </td>
@@ -220,8 +220,8 @@ export function AccountsPanel() {
                             <button
                               type="button"
                               className={btnIcon}
-                              aria-label={`Edit ${name}`}
-                              title="Edit"
+                              aria-label={`Editar ${name}`}
+                              title="Editar"
                               onClick={() => setDialog({ mode: 'edit', account })}
                             >
                               <Pencil className="h-4 w-4" aria-hidden="true" />
@@ -230,8 +230,8 @@ export function AccountsPanel() {
                               <button
                                 type="button"
                                 className={btnIcon}
-                                aria-label={`Archive ${name}`}
-                                title="Archive"
+                                aria-label={`Arquivar ${name}`}
+                                title="Arquivar"
                                 onClick={() => setActive(account, false)}
                               >
                                 <Archive className="h-4 w-4" aria-hidden="true" />
@@ -240,15 +240,15 @@ export function AccountsPanel() {
                               <button
                                 type="button"
                                 className={btnIcon}
-                                aria-label={`Restore ${name}`}
-                                title="Restore"
+                                aria-label={`Restaurar ${name}`}
+                                title="Restaurar"
                                 onClick={() => setActive(account, true)}
                               >
                                 <ArchiveRestore className="h-4 w-4" aria-hidden="true" />
                               </button>
                             )}
                             <ConfirmButton
-                              confirmLabel={`Delete ${name}?`}
+                              confirmLabel={`Excluir ${name}?`}
                               onConfirm={() => remove(account)}
                               tone="danger"
                               icon={Trash2}
@@ -256,7 +256,7 @@ export function AccountsPanel() {
                               disabled={hasTransactions}
                               title={hasTransactions ? HAS_TRANSACTIONS_TITLE : undefined}
                             >
-                              {`Delete ${name}`}
+                              {`Excluir ${name}`}
                             </ConfirmButton>
                           </div>
                         </td>

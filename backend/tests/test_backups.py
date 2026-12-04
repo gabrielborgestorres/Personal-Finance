@@ -354,7 +354,7 @@ def test_system_payload_reports_backups(api, primary_headers):
 
 
 @requires_db
-def test_backup_endpoints_are_primary_only(api, secondary_headers):
+def test_backup_endpoints_require_login(api):
     name = "settl-20260929-120000-manual.dump"
     _touch(api.backup_dir, name)
     for method, url in [
@@ -363,7 +363,7 @@ def test_backup_endpoints_are_primary_only(api, secondary_headers):
         ("GET", f"/api/system/backups/{name}"),
         ("DELETE", f"/api/system/backups/{name}"),
     ]:
-        assert api.request(method, url, headers=secondary_headers).status_code == 403, url
+        assert api.request(method, url).status_code == 401, url
     assert api.get("/api/system/backups").status_code == 401
     assert (api.backup_dir / name).exists()
 

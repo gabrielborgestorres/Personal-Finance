@@ -91,6 +91,7 @@ class AskResult:
     link: str | None
     value: Decimal | None = None
     count: int = 0
+    pending_review_count: int = 0
     rows: list[dict[str, Any]] = field(default_factory=list)
     """Grouped totals (``{label, amount, count}``) or listed lines (``{date, merchant, amount, category}``)."""
 
@@ -415,10 +416,12 @@ def _money(config: AppConfig, value: Decimal) -> str:
 def _settlement(db: Session, config: AppConfig, spec: QuerySpec) -> AskResult:
     period = spec.settlement_period or ""
     summary = settlement.compute_settlement(db, period, config)
-    net = Decimal(summary.net_owed_by_secondary)
     primary, secondary = config.users.primary.display_name, config.users.secondary.display_name
     label = _month_label(period)
-    if net > 0:
+    net = summary.net_owed_by_secondary
+    if net is None:
+        answer = f"Monthly income is needed to calculate the proportional settlement for {label}."
+    elif net > 0:
         answer = f"{secondary} owed {primary} {_money(config, net)} for {label}."
     elif net < 0:
         answer = f"{primary} owed {secondary} {_money(config, -net)} for {label}."
@@ -432,6 +435,7 @@ def _settlement(db: Session, config: AppConfig, spec: QuerySpec) -> AskResult:
         query=spec,
         link=f"/?period={period}",
         value=net,
+        pending_review_count=summary.pending_review_count,
     )
 
 

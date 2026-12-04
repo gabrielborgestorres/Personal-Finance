@@ -73,8 +73,8 @@ services:
       - LLM_PROVIDER=${LLM_PROVIDER:-litellm}
       - EMBEDDING_PROVIDER=${EMBEDDING_PROVIDER:-litellm}
       # Settings -> System: compare the running code with GitHub and talk to the updater.
-      - UPDATER_URL=http://updater:9000
-      - UPDATE_CHECK=${UPDATE_CHECK:-true}
+      - UPDATER_URL=${UPDATER_URL:-}
+      - UPDATE_CHECK=${UPDATE_CHECK:-false}
       - UPDATE_REPO=${UPDATE_REPO:-mattiaborsoi/personal-finance}
       - UPDATE_BRANCH=${UPDATE_BRANCH:-main}
       # Settings -> System -> Backups: nightly pg_dump files, kept in the "backups" volume.
@@ -111,13 +111,14 @@ services:
       # has a public interface, e.g. "192.168.1.10:80:80".
       - "80:80"
 
-  # Optional self-update sidecar (Settings -> System -> "Update now"). It pulls the
+  # Opt-in self-update sidecar (Settings -> System -> "Update now"). It pulls the
   # branch from GitHub and rebuilds the app containers through the host's Docker
   # socket, which is root-equivalent on the host: remove this service if you would
   # rather update by hand with `git pull && docker compose up -d --build`.
   # The repository is mounted at its host path so Compose's relative bind mounts
   # still resolve when the updater runs `docker compose` on your behalf.
   updater:
+    profiles: ["fork-updater"]
     build: ./updater
     restart: always
     logging: *default-logging

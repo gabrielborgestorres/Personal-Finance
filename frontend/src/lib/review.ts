@@ -44,7 +44,7 @@ export function pendingSummary(periods: ReadonlyArray<PeriodOut> | null, now: Da
   const months = pendingMonths(periods);
   if (months.length === 0) return '';
   const total = months.reduce((sum, m) => sum + m.count, 0);
-  return `${plural(total, 'line')} waiting for review in ${monthsPhrase(
+  return `${plural(total, 'linha', 'linhas')} à espera de revisão em ${monthsPhrase(
     months.map((m) => m.period),
     now,
   )}`;

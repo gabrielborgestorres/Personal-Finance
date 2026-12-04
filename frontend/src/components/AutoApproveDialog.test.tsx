@@ -39,23 +39,23 @@ describe('<AutoApproveDialog />', () => {
     const user = userEvent.setup();
     renderWithProviders(<AutoApproveDialog period="2026-08" onClose={() => {}} onApproved={() => {}} />, { config });
 
-    expect(await screen.findByText('2 lines from merchants you know can be approved')).toBeInTheDocument();
+    expect(await screen.findByText("2 linhas de estabelecimentos conhecidos podem ser aprovadas")).toBeInTheDocument();
     expect(body(calls[0])).toEqual({ period: '2026-08', dry_run: true });
     expect(screen.getByText(/New merchants 2 · Filed different ways 1/)).toBeInTheDocument();
-    expect(screen.getByRole('radio', { name: 'This month' })).toBeChecked();
+    expect(screen.getByRole('radio', { name: 'Este mês' })).toBeChecked();
 
-    const toggle = screen.getByRole('button', { name: 'Show the 2 lines' });
+    const toggle = screen.getByRole('button', { name: "Mostrar o 2 lines" });
     expect(toggle).toHaveAttribute('aria-expanded', 'false');
-    expect(screen.queryByRole('list', { name: 'Lines to approve' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('list', { name: 'Linhas a aprovar' })).not.toBeInTheDocument();
     await user.click(toggle);
-    const list = screen.getByRole('list', { name: 'Lines to approve' });
+    const list = screen.getByRole('list', { name: 'Linhas a aprovar' });
     const items = within(list).getAllByRole('listitem');
     expect(items).toHaveLength(2);
     expect(items[1]).toHaveTextContent('Iron Works Gym');
-    expect(items[1]).toHaveTextContent('£40.00');
+    expect(items[1]).toHaveTextContent("£ 40,00");
     expect(items[1]).toHaveTextContent('🩺 Health › Gym · Personal (not shared)');
     expect(items[0]).toHaveTextContent('🛒 Groceries · Split by income');
-    expect(screen.getByRole('button', { name: 'Hide the lines' })).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('button', { name: 'Esconder as linhas' })).toHaveAttribute('aria-expanded', 'true');
   });
 
   it('asks again for every month when the scope changes', async () => {
@@ -65,13 +65,13 @@ describe('<AutoApproveDialog />', () => {
     });
     const user = userEvent.setup();
     renderWithProviders(<AutoApproveDialog period="2026-08" onClose={() => {}} onApproved={() => {}} />, { config });
-    await screen.findByText('2 lines from merchants you know can be approved');
+    await screen.findByText("2 linhas de estabelecimentos conhecidos podem ser aprovadas");
 
-    await user.click(screen.getByRole('radio', { name: 'All months with lines waiting' }));
-    expect(await screen.findByText('812 lines from merchants you know can be approved')).toBeInTheDocument();
+    await user.click(screen.getByRole('radio', { name: 'Todos os meses com filas à espera' }));
+    expect(await screen.findByText("812 linhas de estabelecimentos conhecidos podem ser aprovadas")).toBeInTheDocument();
     expect(body(calls[1])).toEqual({ period: null, dry_run: true });
-    expect(screen.getByText(/New merchants 330 · Filed different ways 51 · Unusual amount 9 · Other sign 3/)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Approve 812 lines' })).toBeEnabled();
+    expect(screen.getByText(/Novos estabelecimentos 330 · Filed different ways 51 · Unusual amount 9 · Other sign 3/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: "Aprovar 812 lines" })).toBeEnabled();
   });
 
   it('runs for the chosen scope on confirm and hands back the result', async () => {
@@ -83,7 +83,7 @@ describe('<AutoApproveDialog />', () => {
     const onApproved = vi.fn();
     const user = userEvent.setup();
     renderWithProviders(<AutoApproveDialog period="2026-08" onClose={() => {}} onApproved={onApproved} />, { config });
-    await user.click(await screen.findByRole('button', { name: 'Approve 2 lines' }));
+    await user.click(await screen.findByRole('button', { name: "Aprovar 2 linhas" }));
     await waitFor(() => expect(onApproved).toHaveBeenCalledWith(done));
     expect(body(calls[1])).toEqual({ period: '2026-08', dry_run: false });
   });
@@ -102,11 +102,11 @@ describe('<AutoApproveDialog />', () => {
     renderWithProviders(<AutoApproveDialog period="2026-08" onClose={() => {}} onApproved={onApproved} />, { config });
 
     const alert = await screen.findByRole('alert');
-    expect(screen.getByRole('button', { name: 'Approve' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Aprovar' })).toBeDisabled();
     previewFails = false;
-    await user.click(within(alert).getByRole('button', { name: 'Retry' }));
-    await user.click(await screen.findByRole('button', { name: 'Approve 2 lines' }));
-    expect(await screen.findByRole('alert')).toHaveTextContent(/closed/i);
+    await user.click(within(alert).getByRole('button', { name: 'Tentar novamente' }));
+    await user.click(await screen.findByRole('button', { name: "Aprovar 2 linhas" }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(/Fechado/i);
     expect(onApproved).not.toHaveBeenCalled();
     expect(screen.getByRole('dialog')).toBeInTheDocument();
   });
@@ -130,14 +130,14 @@ describe('<ApprovalQueue /> approve known merchants', () => {
     const user = userEvent.setup();
     renderWithProviders(<ApprovalQueue period="2026-08" onChanged={onChanged} />, { config });
 
-    await user.click(await screen.findByRole('button', { name: 'Approve known merchants' }));
-    const dialog = await screen.findByRole('dialog', { name: 'Approve known merchants' });
-    await user.click(await within(dialog).findByRole('button', { name: 'Approve 2 lines' }));
+    await user.click(await screen.findByRole('button', { name: 'Aprovar estabelecimentos conhecidos' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Aprovar estabelecimentos conhecidos' });
+    await user.click(await within(dialog).findByRole('button', { name: "Aprovar 2 linhas" }));
 
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
-    expect(screen.getByText('2 lines from merchants you know were approved')).toBeInTheDocument();
+    expect(screen.getByText("2 lines from merchants you know were aprovado")).toBeInTheDocument();
     expect(onChanged).toHaveBeenCalled();
-    expect(await screen.findByText('Nothing to review. All caught up.')).toBeInTheDocument();
+    expect(await screen.findByText('Não há nada para rever.')).toBeInTheDocument();
     expect(listed).toBe(2);
   });
 });

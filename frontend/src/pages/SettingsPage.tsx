@@ -15,12 +15,12 @@ import { LEAVE_UNSAVED_PROMPT, UnsavedChangesContext, type UnsavedChangesGuard }
 type SettingsTab = 'accounts' | 'household' | 'categories' | 'rules' | 'ai' | 'system';
 
 const TABS: ReadonlyArray<TabItem<SettingsTab>> = [
-  { id: 'accounts', label: 'Accounts', icon: Landmark },
-  { id: 'household', label: 'Household', icon: Users },
-  { id: 'categories', label: 'Categories', icon: Tags },
-  { id: 'rules', label: 'Rules', icon: ListChecks },
-  { id: 'ai', label: 'AI', icon: Sparkles },
-  { id: 'system', label: 'System', icon: Cog },
+  { id: 'accounts', label: 'Contas', icon: Landmark },
+  { id: 'household', label: 'Casa', icon: Users },
+  { id: 'categories', label: 'Categorias', icon: Tags },
+  { id: 'rules', label: 'Regras', icon: ListChecks },
+  { id: 'ai', label: 'IA', icon: Sparkles },
+  { id: 'system', label: 'Sistema', icon: Cog },
 ];
 
 /** The URL holds the active tab (`?tab=accounts|household|categories|rules|ai|system`); anything else means Accounts. */
@@ -69,10 +69,10 @@ export function SettingsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Settings"
-        description={`Your accounts, household, categories and rules, how ${PRODUCT_NAME} uses AI, and the version that is running.`}
+        title="Configurações"
+        description={`Suas contas, casa, categorias e regras, como ${PRODUCT_NAME} usa IA, e a versão que está em execução.`}
       />
-      <Tabs tabs={TABS} active={tab} label="Settings sections" onChange={switchTab}>
+      <Tabs tabs={TABS} active={tab} label="Seções de configurações" onChange={switchTab}>
         <UnsavedChangesContext.Provider value={guard}>{panelFor(tab)}</UnsavedChangesContext.Provider>
       </Tabs>
     </div>

@@ -1,4 +1,4 @@
-import { isApiError, type ApplyRulesResponse, type ClaimType, type Rule, type RulesOut, type RulesUpdate } from '../api';
+import { describeDetail, isApiError, type ApplyRulesResponse, type ClaimType, type Rule, type RulesOut, type RulesUpdate } from '../api';
 import { categoryLabel, claimTypeLabel, plural } from './format';
 import { parseWhole } from './household';
 
@@ -49,13 +49,13 @@ export function nextRowKey(): number {
 export const WINDOW_MIN = 0;
 export const WINDOW_MAX = 60;
 
-export const BLANK_PATTERN_MESSAGE = 'Enter a pattern.';
-export const MISSING_ACCOUNT_MESSAGE = 'Choose the account the money goes to.';
-export const WINDOW_MESSAGE = `Enter a whole number of days between ${WINDOW_MIN} and ${WINDOW_MAX}.`;
-export const TOLERANCE_MESSAGE = 'Enter an amount of 0 or more, e.g. 0.01.';
-export const AMOUNT_BOUND_MESSAGE = 'Enter an amount of 0 or more with at most 2 decimals, e.g. 40.00, or leave it blank.';
-export const AMOUNT_ORDER_MESSAGE = 'The largest amount must not be less than the smallest.';
-export const TRY_AMOUNT_MESSAGE = 'Enter an amount with at most 2 decimals, e.g. 40.00, or leave it blank.';
+export const BLANK_PATTERN_MESSAGE = 'Digite um padrão.';
+export const MISSING_ACCOUNT_MESSAGE = 'Escolha a conta para a qual o dinheiro vai.';
+export const WINDOW_MESSAGE = `Digite um número inteiro de dias entre ${WINDOW_MIN} e ${WINDOW_MAX}.`;
+export const TOLERANCE_MESSAGE = 'Informe uma valor igual ou superior a 0, p. ex. 0,01.';
+export const AMOUNT_BOUND_MESSAGE = 'Informe uma valor igual ou superior a 0 com, no máximo, 2 casas decimais, por exemplo, 40.00, ou deixe-a em branco.';
+export const AMOUNT_ORDER_MESSAGE = 'O maior valor não deve ser inferior ao menor.';
+export const TRY_AMOUNT_MESSAGE = 'Informe uma quantia com, no máximo, 2 casas decimais, por exemplo, 40.00, ou deixe-a em branco.';
 
 /**
  * A rule's amount bound as typed ("40", "£40.5", " 1,250.00 ") in the wire's
@@ -283,7 +283,7 @@ export function rulesFormChanged(form: RulesForm, saved: RulesOut): boolean {
 
 /** "Matches rule 3 → Bills:Water, Split by income", for the tester; `index` counts from 0 as the server does. */
 export function matchText(index: number, rule: Rule, names: { primary: string; secondary: string }): string {
-  return `Matches rule ${index + 1} → ${categoryLabel(rule.category)}, ${claimTypeLabel(rule.claim_type, names)}`;
+  return `Corresponde à regra ${index + 1} → ${categoryLabel(rule.category)}, ${claimTypeLabel(rule.claim_type, names)}`;
 }
 
 /**
@@ -335,13 +335,14 @@ export function offendingItem(err: unknown): OffendingItem | null {
     }
     return null;
   }
-  const row = /^\s*(rule|payment pattern)\s+(\d+)\s*:/i.exec(err.message);
+  const message = describeDetail(err.detail) || err.message;
+  const row = /^\s*(rule|payment pattern)\s+(\d+)\s*:/i.exec(message);
   if (row) {
     const index = Number(row[2]) - 1;
-    return row[1].toLowerCase() === 'rule' ? { kind: 'rule', index, field: ruleFieldFor(err.message) } : { kind: 'pattern', index };
+    return row[1].toLowerCase() === 'rule' ? { kind: 'rule', index, field: ruleFieldFor(message) } : { kind: 'pattern', index };
   }
-  if (/match_window_days|match window/i.test(err.message)) return { kind: 'match_window_days' };
-  if (/amount_tolerance|amount tolerance/i.test(err.message)) return { kind: 'amount_tolerance' };
+  if (/match_window_days|match window/i.test(message)) return { kind: 'match_window_days' };
+  if (/amount_tolerance|amount tolerance/i.test(message)) return { kind: 'amount_tolerance' };
   return null;
 }
 
@@ -360,25 +361,25 @@ export function problemsForError(err: unknown, message: string): RulesProblems |
 // Apply to waiting lines
 // ---------------------------------------------------------------------------
 
-export const NOTHING_TO_APPLY_MESSAGE = 'No waiting line matches your rules, so nothing would change.';
+export const NOTHING_TO_APPLY_MESSAGE = 'Nenhuma linha pendente corresponde às suas regras.';
 
 /** What a dry run of "Apply to waiting lines" found, in one sentence. */
 export function applyPreviewSentence(result: ApplyRulesResponse): string {
   if (result.matched === 0) return NOTHING_TO_APPLY_MESSAGE;
-  const verb = result.matched === 1 ? 'matches' : 'match';
-  const change = result.changed === 0 ? 'none would change' : `${result.changed} would change`;
-  return `${plural(result.matched, 'waiting line')} ${verb} your rules; ${change} (${result.approved} approved).`;
+  const verb = result.matched === 1 ? 'corresponde' : 'correspondem';
+  const change = result.changed === 0 ? 'sem alterações de categoria' : `${result.changed} mudariam de categoria`;
+  return `${plural(result.matched, 'linha pendente', 'linhas pendentes')} ${verb} às suas regras. ${result.approved} seriam aprovadas, ${change}.`;
 }
 
 /** What a run of "Apply to waiting lines" did, announced on the Rules tab. */
 export function appliedSentence(result: ApplyRulesResponse): string {
   if (result.approved === 0) return NOTHING_TO_APPLY_MESSAGE;
-  const refiled = result.changed === 0 ? 'none refiled' : `${result.changed} refiled`;
-  return `Rules applied: ${plural(result.approved, 'waiting line')} approved, ${refiled}.`;
+  const refiled = result.changed === 0 ? 'nenhuma mudou de categoria' : `${result.changed} mudaram de categoria`;
+  return `Regras aplicadas: ${plural(result.approved, 'linha pendente', 'linhas pendentes')} aprovadas. ${refiled}.`;
 }
 
 /** After a save, when the saved rules match lines already waiting for review. */
 export function waitingMatchMessage(count: number): string {
-  const rest = count === 1 ? 'matches them but keeps its earlier guess' : 'match them but keep their earlier guess';
-  return `${plural(count, 'line')} already waiting for review ${rest} until you apply the rules.`;
+  const rest = count === 1 ? 'corresponde às novas regras' : 'correspondem às novas regras';
+  return `${plural(count, 'linha', 'linhas')} aguardando revisão ${rest}. Aplique as regras para atualizar a classificação.`;
 }

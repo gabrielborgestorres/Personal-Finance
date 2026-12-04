@@ -8,7 +8,7 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, Upl
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.auth import require_primary
+from app.auth import require_any_role
 from app.config import AppConfig, Settings
 from app.database import get_db
 from app.deps import get_effective_config, get_settings
@@ -22,7 +22,7 @@ from app.services.parsers.base import ParseError
 from app.services.periods import PeriodClosedError
 from app.services.providers import get_embedder, get_extraction_llm, get_llm
 
-router = APIRouter(prefix="/statements", tags=["statements"], dependencies=[Depends(require_primary)])
+router = APIRouter(prefix="/statements", tags=["statements"], dependencies=[Depends(require_any_role)])
 
 ALLOWED_SUFFIXES = {".pdf", ".csv", ".xlsx", ".xls"}
 MAX_UPLOAD_BYTES = 25 * 1024 * 1024

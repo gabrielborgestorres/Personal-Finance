@@ -71,11 +71,11 @@ function optionLabels(select: HTMLElement): string[] {
 
 async function renderPanel() {
   renderWithProviders(<AiPanel />);
-  return screen.findByRole('switch', { name: 'Use AI' });
+  return screen.findByRole('switch', { name: 'Usar IA' });
 }
 
-const saveButton = () => screen.getByRole('button', { name: 'Save changes' });
-const testButton = () => screen.getByRole('button', { name: 'Test connection' });
+const saveButton = () => screen.getByRole('button', { name: 'Salvar alterações' });
+const testButton = () => screen.getByRole('button', { name: 'Conexão de teste' });
 
 describe('<AiPanel />', () => {
   it('shows the saved setup: the switch, the badge, the tiles, each job’s model and the thresholds', async () => {
@@ -85,47 +85,47 @@ describe('<AiPanel />', () => {
 
     expect(calls[0].headers.Authorization).toBe('Bearer primary-token');
     expect(toggle).toBeChecked();
-    const ai = screen.getByRole('region', { name: 'AI' });
-    expect(within(ai).getByText('On')).toBeInTheDocument();
+    const ai = screen.getByRole('region', { name: 'IA' });
+    expect(within(ai).getByText('Ativada')).toBeInTheDocument();
     expect(ai).toHaveTextContent('When off, Settl uses only your rules and the merchants it has already learnt.');
-    expect(within(ai).getByText('Proxy reachable')).toBeInTheDocument();
-    expect(within(ai).getByText('Yes')).toBeInTheDocument();
+    expect(within(ai).getByText('Proxy acessível')).toBeInTheDocument();
+    expect(within(ai).getByText('Sim')).toBeInTheDocument();
     expect(within(ai).getByText('http://litellm:4000')).toBeInTheDocument();
-    expect(within(ai).getByText('Models available')).toBeInTheDocument();
+    expect(within(ai).getByText('Modelos disponíveis')).toBeInTheDocument();
     expect(within(ai).getByText('4')).toBeInTheDocument();
-    expect(within(ai).getByText('Learnt merchants')).toBeInTheDocument();
+    expect(within(ai).getByText('Mercadores aprendidos')).toBeInTheDocument();
     expect(within(ai).getByText('8')).toBeInTheDocument();
     expect(within(ai).queryByText(/Nothing saved yet/)).not.toBeInTheDocument();
 
     expect(screen.getByRole('radio', { name: BUNDLED_PROXY_LABEL })).toBeChecked();
     expect(screen.getByRole('radio', { name: EXTERNAL_PROXY_LABEL })).not.toBeChecked();
-    expect(screen.queryByLabelText('Proxy URL')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('URL do Proxy')).not.toBeInTheDocument();
 
     // Chat jobs offer the chat models and the one the proxy says nothing about; never the embedding model.
-    const chat = screen.getByLabelText('Categorising transactions');
+    const chat = screen.getByLabelText('Categorizar as transações');
     expect(chat).toHaveValue('default-chat');
     expect(optionLabels(chat)).toEqual([
       'Anthropic · claude-opus-5 (default-chat)',
       'Anthropic · claude-haiku-4-5 (cheap-chat)',
       'local-anything',
     ]);
-    expect(screen.getByLabelText('Reading awkward PDFs')).toHaveValue('default-chat');
-    expect(screen.getByLabelText('Monthly summary')).toHaveValue('default-chat');
-    const embedding = screen.getByLabelText('Merchant memory');
+    expect(screen.getByLabelText('Lendo PDFs difíceis')).toHaveValue('default-chat');
+    expect(screen.getByLabelText('Resumo mensal')).toHaveValue('default-chat');
+    const embedding = screen.getByLabelText('Memória de estabelecimentos');
     expect(embedding).toHaveValue('default-embedding');
     expect(optionLabels(embedding)).toEqual(['OpenAI · text-embedding-3-small (default-embedding)', 'local-anything']);
-    expect(screen.getByRole('checkbox', { name: 'Offline, no AI' })).not.toBeChecked();
+    expect(screen.getByRole('checkbox', { name: 'Desligado, sem IA' })).not.toBeChecked();
 
-    expect(screen.getByText('Show fine-tuning')).toBeInTheDocument();
-    expect(screen.getByLabelText('Memory confidence')).toHaveValue('82');
+    expect(screen.getByText('Mostrar afinação')).toBeInTheDocument();
+    expect(screen.getByLabelText('Confiança na memória')).toHaveValue('82');
     expect(screen.getByText('82%')).toBeInTheDocument();
-    expect(screen.getByLabelText('Examples shown to the AI')).toHaveValue(3);
-    expect(screen.getByLabelText('Flag a bill when it moves more than')).toHaveValue(15);
-    expect(screen.getByLabelText('Months of history to compare')).toHaveValue(3);
+    expect(screen.getByLabelText('Exemplos mostrados para a IA')).toHaveValue(3);
+    expect(screen.getByLabelText('Marcar uma conta quando ela se move mais do que')).toHaveValue(15);
+    expect(screen.getByLabelText('Meses de história a comparar')).toHaveValue(3);
 
     expect(saveButton()).toBeDisabled();
     expect(testButton()).toBeEnabled();
-    expect(screen.getByText(/API keys never appear here/)).toHaveTextContent('docker compose up -d litellm');
+    expect(screen.getByText(/API keys never appear here/)).toHaveTextContent("docker compor-se -d litellm");
   });
 
   it('keeps a model the proxy no longer lists in its dropdown, and says when nothing has been saved yet', async () => {
@@ -133,10 +133,10 @@ describe('<AiPanel />', () => {
 
     await renderPanel();
 
-    const audit = screen.getByLabelText('Monthly summary');
+    const audit = screen.getByLabelText('Resumo mensal');
     expect(audit).toHaveValue('old-audit');
-    expect(optionLabels(audit)[0]).toBe('old-audit (not listed by the proxy)');
-    expect(screen.getByRole('region', { name: 'AI' })).toHaveTextContent('Nothing saved yet: these are the defaults from config.yaml and .env.');
+    expect(optionLabels(audit)[0]).toBe("old-audit (não listado pelo proxy)");
+    expect(screen.getByRole('region', { name: 'IA' })).toHaveTextContent('As configurações padrão vêm dos arquivos config.yaml e .env.');
   });
 
   it('switching AI off disables the three chat selects and Save sends only enabled:false', async () => {
@@ -147,11 +147,11 @@ describe('<AiPanel />', () => {
     await user.click(toggle);
 
     expect(toggle).not.toBeChecked();
-    expect(within(screen.getByRole('region', { name: 'AI' })).getByText('Off')).toBeInTheDocument();
-    expect(screen.getByLabelText('Categorising transactions')).toBeDisabled();
-    expect(screen.getByLabelText('Reading awkward PDFs')).toBeDisabled();
-    expect(screen.getByLabelText('Monthly summary')).toBeDisabled();
-    expect(screen.getByLabelText('Merchant memory')).toBeEnabled();
+    expect(within(screen.getByRole('region', { name: 'IA' })).getByText('Desativada')).toBeInTheDocument();
+    expect(screen.getByLabelText('Categorizar as transações')).toBeDisabled();
+    expect(screen.getByLabelText('Lendo PDFs difíceis')).toBeDisabled();
+    expect(screen.getByLabelText('Resumo mensal')).toBeDisabled();
+    expect(screen.getByLabelText('Memória de estabelecimentos')).toBeEnabled();
 
     expect(saveButton()).toBeEnabled();
     await user.click(saveButton());
@@ -160,7 +160,7 @@ describe('<AiPanel />', () => {
     expect(byMethod(calls, 'PUT')[0].body).toEqual({ enabled: false });
     expect(await screen.findByRole('status')).toHaveTextContent(SAVED_MESSAGE);
     expect(saveButton()).toBeDisabled();
-    expect(screen.getByLabelText('Categorising transactions')).toBeDisabled();
+    expect(screen.getByLabelText('Categorizar as transações')).toBeDisabled();
   });
 
   it('choosing a different chat model sends only that model', async () => {
@@ -168,13 +168,13 @@ describe('<AiPanel />', () => {
     const { calls } = mockAi(aiSettings());
 
     await renderPanel();
-    await user.selectOptions(screen.getByLabelText('Categorising transactions'), 'cheap-chat');
+    await user.selectOptions(screen.getByLabelText('Categorizar as transações'), 'cheap-chat');
     await user.click(saveButton());
 
     await waitFor(() => expect(byMethod(calls, 'PUT')).toHaveLength(1));
     expect(byMethod(calls, 'PUT')[0].body).toEqual({ models: { chat: 'cheap-chat' } });
     expect(await screen.findByRole('status')).toHaveTextContent(SAVED_MESSAGE);
-    expect(screen.getByLabelText('Categorising transactions')).toHaveValue('cheap-chat');
+    expect(screen.getByLabelText('Categorizar as transações')).toHaveValue('cheap-chat');
   });
 
   it('guards a change of embedding model behind clearing the merchant memory', async () => {
@@ -182,7 +182,7 @@ describe('<AiPanel />', () => {
     const { calls } = mockAi(aiSettings());
 
     await renderPanel();
-    await user.selectOptions(screen.getByLabelText('Merchant memory'), 'local-anything');
+    await user.selectOptions(screen.getByLabelText('Memória de estabelecimentos'), 'local-anything');
 
     expect(
       screen.getByText(
@@ -190,7 +190,7 @@ describe('<AiPanel />', () => {
       ),
     ).toBeInTheDocument();
     // Save stays pressable; without the box ticked it points at the box instead of sending.
-    const clear = screen.getByRole('checkbox', { name: 'Clear the merchant memory and switch' });
+    const clear = screen.getByRole('checkbox', { name: 'Limpar a memória mercante e alternar' });
     await user.click(saveButton());
     expect(clear).toHaveFocus();
     expect(byMethod(calls, 'PUT')).toHaveLength(0);
@@ -203,7 +203,7 @@ describe('<AiPanel />', () => {
     expect(byMethod(calls, 'PUT')[0].body).toEqual({ models: { embedding: 'local-anything' }, clear_memory: true });
     expect(await screen.findByRole('status')).toHaveTextContent(SAVED_MESSAGE);
     expect(screen.queryByText(/resets the merchant memory/)).not.toBeInTheDocument();
-    expect(within(screen.getByRole('region', { name: 'AI' })).getByText('0')).toBeInTheDocument();
+    expect(within(screen.getByRole('region', { name: 'IA' })).getByText('0')).toBeInTheDocument();
   });
 
   it('switches the merchant memory offline with embedding_provider:hash and hides the model select', async () => {
@@ -211,9 +211,9 @@ describe('<AiPanel />', () => {
     const { calls } = mockAi(aiSettings({ memory_rows: 0 }));
 
     await renderPanel();
-    await user.click(screen.getByRole('checkbox', { name: 'Offline, no AI' }));
+    await user.click(screen.getByRole('checkbox', { name: 'Desligado, sem IA' }));
 
-    expect(screen.queryByLabelText('Merchant memory')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('Memória de estabelecimentos')).not.toBeInTheDocument();
     // Nothing is remembered yet, so there is nothing to warn about.
     expect(screen.queryByText(/resets the merchant memory/)).not.toBeInTheDocument();
     await user.click(saveButton());
@@ -221,7 +221,7 @@ describe('<AiPanel />', () => {
     await waitFor(() => expect(byMethod(calls, 'PUT')).toHaveLength(1));
     expect(byMethod(calls, 'PUT')[0].body).toEqual({ embedding_provider: 'hash' });
     expect(await screen.findByRole('status')).toHaveTextContent(SAVED_MESSAGE);
-    expect(screen.getByRole('checkbox', { name: 'Offline, no AI' })).toBeChecked();
+    expect(screen.getByRole('checkbox', { name: 'Desligado, sem IA' })).toBeChecked();
   });
 
   it('shows the server’s 409 detail and then offers to clear the memory', async () => {
@@ -240,7 +240,7 @@ describe('<AiPanel />', () => {
     });
 
     await renderPanel();
-    await user.selectOptions(screen.getByLabelText('Merchant memory'), 'local-anything');
+    await user.selectOptions(screen.getByLabelText('Memória de estabelecimentos'), 'local-anything');
     expect(screen.queryByText(/resets the merchant memory/)).not.toBeInTheDocument();
     await user.click(saveButton());
 
@@ -248,10 +248,10 @@ describe('<AiPanel />', () => {
     expect(refused).toBe(true);
     expect(screen.getByText(/resets the merchant memory/)).toBeInTheDocument();
     await user.click(saveButton());
-    expect(screen.getByRole('checkbox', { name: 'Clear the merchant memory and switch' })).toHaveFocus();
+    expect(screen.getByRole('checkbox', { name: 'Limpar a memória mercante e alternar' })).toHaveFocus();
     expect(byMethod(calls, 'PUT')).toHaveLength(1);
 
-    await user.click(screen.getByRole('checkbox', { name: 'Clear the merchant memory and switch' }));
+    await user.click(screen.getByRole('checkbox', { name: 'Limpar a memória mercante e alternar' }));
     await user.click(saveButton());
 
     await waitFor(() => expect(byMethod(calls, 'PUT')).toHaveLength(2));
@@ -271,10 +271,10 @@ describe('<AiPanel />', () => {
     const { calls } = mockAi(aiSettings(), result);
 
     await renderPanel();
-    await user.selectOptions(screen.getByLabelText('Categorising transactions'), 'cheap-chat');
+    await user.selectOptions(screen.getByLabelText('Categorizar as transações'), 'cheap-chat');
     await user.click(testButton());
 
-    const list = await screen.findByRole('list', { name: 'Connection test results' });
+    const list = await screen.findByRole('list', { name: 'Resultados do teste de conexão' });
     expect(byMethod(calls, 'POST', '/api/ai/test')).toHaveLength(1);
     expect(byMethod(calls, 'POST', '/api/ai/test')[0].body).toEqual({
       enabled: true,
@@ -291,10 +291,10 @@ describe('<AiPanel />', () => {
     expect(items[0]).toHaveTextContent('Categorising · cheap-chat · 412 ms');
     expect(within(items[0]).getByRole('img', { name: 'OK' })).toBeInTheDocument();
     expect(items[1]).toHaveTextContent('Reading PDFs · off');
-    expect(within(items[1]).getByRole('img', { name: 'Off' })).toBeInTheDocument();
+    expect(within(items[1]).getByRole('img', { name: 'Desativada' })).toBeInTheDocument();
     expect(items[2]).toHaveTextContent('Monthly summary · default-chat');
     expect(items[2]).toHaveTextContent('model not found: default-chat');
-    expect(within(items[2]).getByRole('img', { name: 'Failed' })).toBeInTheDocument();
+    expect(within(items[2]).getByRole('img', { name: 'Falhou' })).toBeInTheDocument();
     expect(items[3]).toHaveTextContent('Merchant memory · default-embedding · 180 ms · 1536 dimensions');
     expect(within(items[3]).getByRole('img', { name: 'OK' })).toBeInTheDocument();
     expect(testButton()).toBeEnabled();
@@ -313,7 +313,7 @@ describe('<AiPanel />', () => {
     await user.click(testButton());
 
     expect(await screen.findByRole('alert')).toHaveTextContent('proxy timed out');
-    expect(screen.queryByRole('list', { name: 'Connection test results' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('list', { name: 'Resultados do teste de conexão' })).not.toBeInTheDocument();
   });
 
   it('falls back to typed model names when the proxy cannot be reached', async () => {
@@ -325,13 +325,13 @@ describe('<AiPanel />', () => {
     await renderPanel();
 
     expect(screen.getByText(MODEL_LIST_UNAVAILABLE_MESSAGE)).toBeInTheDocument();
-    const ai = screen.getByRole('region', { name: 'AI' });
-    expect(within(ai).getByText('No')).toBeInTheDocument();
+    const ai = screen.getByRole('region', { name: 'IA' });
+    expect(within(ai).getByText('Não')).toBeInTheDocument();
     expect(within(ai).getByText('0')).toBeInTheDocument();
-    const chat = screen.getByLabelText('Categorising transactions');
+    const chat = screen.getByLabelText('Categorizar as transações');
     expect(chat).toHaveAttribute('type', 'text');
     expect(chat).toHaveValue('default-chat');
-    expect(screen.getByLabelText('Merchant memory')).toHaveAttribute('type', 'text');
+    expect(screen.getByLabelText('Memória de estabelecimentos')).toHaveAttribute('type', 'text');
     expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
 
     await user.clear(chat);
@@ -353,24 +353,24 @@ describe('<AiPanel />', () => {
     const { calls } = mockAi(aiSettings());
 
     await renderPanel();
-    await user.click(screen.getByText('Show fine-tuning'));
-    expect(screen.getByText('Hide fine-tuning')).toBeInTheDocument();
+    await user.click(screen.getByText('Mostrar afinação'));
+    expect(screen.getByText('Esconder afinação')).toBeInTheDocument();
 
-    const confidence = screen.getByLabelText('Memory confidence');
+    const confidence = screen.getByLabelText('Confiança na memória');
     expect(confidence).toHaveAttribute('type', 'range');
     expect(confidence).toHaveAttribute('min', '50');
     expect(confidence).toHaveAttribute('max', '99');
     fireEvent.change(confidence, { target: { value: '90' } });
     expect(screen.getByText('90%')).toBeInTheDocument();
 
-    const deviation = screen.getByLabelText('Flag a bill when it moves more than');
+    const deviation = screen.getByLabelText('Marcar uma conta quando ela se move mais do que');
     await user.clear(deviation);
     await user.type(deviation, '25');
 
-    const examples = screen.getByLabelText('Examples shown to the AI');
+    const examples = screen.getByLabelText('Exemplos mostrados para a IA');
     await user.clear(examples);
     await user.type(examples, '50');
-    expect(screen.getByText('Enter a whole number between 1 and 10.')).toBeInTheDocument();
+    expect(screen.getByText("Informe um número inteiro entre 1 e 10.")).toBeInTheDocument();
     expect(examples).toHaveAttribute('aria-invalid', 'true');
     expect(testButton()).toBeDisabled();
     await user.click(saveButton());
@@ -379,7 +379,7 @@ describe('<AiPanel />', () => {
 
     await user.clear(examples);
     await user.type(examples, '5');
-    expect(screen.queryByText('Enter a whole number between 1 and 10.')).not.toBeInTheDocument();
+    expect(screen.queryByText("Informe um número inteiro entre 1 e 10.")).not.toBeInTheDocument();
     expect(screen.getByText('5 examples')).toBeInTheDocument();
     await user.click(saveButton());
 
@@ -388,7 +388,7 @@ describe('<AiPanel />', () => {
       thresholds: { similarity_threshold: 0.9, top_k: 5, deviation_threshold: 0.25 },
     });
     expect(await screen.findByRole('status')).toHaveTextContent(SAVED_MESSAGE);
-    expect(screen.getByLabelText('Memory confidence')).toHaveValue('90');
+    expect(screen.getByLabelText('Confiança na memória')).toHaveValue('90');
     expect(saveButton()).toBeDisabled();
   });
 
@@ -399,18 +399,18 @@ describe('<AiPanel />', () => {
     await renderPanel();
     await user.click(screen.getByRole('radio', { name: EXTERNAL_PROXY_LABEL }));
 
-    const url = screen.getByLabelText('Proxy URL');
+    const url = screen.getByLabelText('URL do Proxy');
     expect(url).toHaveValue('');
     expect(url).toHaveAttribute('placeholder', PROXY_URL_PLACEHOLDER);
     expect(screen.getByText(/Use host\.docker\.internal for a LiteLLM running on the same machine/)).toBeInTheDocument();
-    const key = screen.getByLabelText('API key');
+    const key = screen.getByLabelText('Chave da API');
     expect(key).toHaveAttribute('type', 'password');
     expect(key).toHaveValue('');
-    expect(key).toHaveAttribute('placeholder', 'Leave blank to keep the saved key');
-    expect(screen.getByText('Key set')).toBeInTheDocument();
+    expect(key).toHaveAttribute('placeholder', 'Deixe em branco para manter a chave gravada');
+    expect(screen.getByText('Conjunto de teclas')).toBeInTheDocument();
     // The models on screen came from the bundled proxy, so they are typed until the new one is saved.
     expect(screen.getByText(STALE_MODEL_LIST_MESSAGE)).toBeInTheDocument();
-    expect(screen.getByLabelText('Categorising transactions')).toHaveAttribute('type', 'text');
+    expect(screen.getByLabelText('Categorizar as transações')).toHaveAttribute('type', 'text');
     // Without a URL there is nothing to save yet, but no complaint before Save is pressed.
     expect(testButton()).toBeDisabled();
     expect(url).not.toHaveAttribute('aria-invalid');
@@ -428,11 +428,11 @@ describe('<AiPanel />', () => {
     expect(byMethod(calls, 'PUT')[0].body).toEqual({ proxy: { mode: 'external', url: EXTERNAL_URL, api_key: 'sk-test' } });
     expect(await screen.findByRole('status')).toHaveTextContent(SAVED_MESSAGE);
     expect(screen.getByRole('radio', { name: EXTERNAL_PROXY_LABEL })).toBeChecked();
-    expect(screen.getByLabelText('Proxy URL')).toHaveValue(EXTERNAL_URL);
-    expect(screen.getByLabelText('API key')).toHaveValue('');
+    expect(screen.getByLabelText('URL do Proxy')).toHaveValue(EXTERNAL_URL);
+    expect(screen.getByLabelText('Chave da API')).toHaveValue('');
     expect(screen.queryByText(STALE_MODEL_LIST_MESSAGE)).not.toBeInTheDocument();
-    expect(screen.getByLabelText('Categorising transactions').tagName).toBe('SELECT');
-    expect(within(screen.getByRole('region', { name: 'AI' })).getByText(EXTERNAL_URL)).toBeInTheDocument();
+    expect(screen.getByLabelText('Categorizar as transações').tagName).toBe('SELECT');
+    expect(within(screen.getByRole('region', { name: 'IA' })).getByText(EXTERNAL_URL)).toBeInTheDocument();
     expect(saveButton()).toBeDisabled();
   });
 
@@ -446,21 +446,21 @@ describe('<AiPanel />', () => {
 
     await renderPanel();
     expect(screen.getByRole('radio', { name: EXTERNAL_PROXY_LABEL })).toBeChecked();
-    expect(screen.getByLabelText('Proxy URL')).toHaveValue(EXTERNAL_URL);
-    expect(screen.getByLabelText('API key')).toHaveAttribute('placeholder', 'Master key of your proxy…');
-    expect(screen.getByText('No key')).toBeInTheDocument();
+    expect(screen.getByLabelText('URL do Proxy')).toHaveValue(EXTERNAL_URL);
+    expect(screen.getByLabelText('Chave da API')).toHaveAttribute('placeholder', 'Chave principal do seu proxy…');
+    expect(screen.getByText('Nenhuma chave')).toBeInTheDocument();
     expect(screen.queryByText(STALE_MODEL_LIST_MESSAGE)).not.toBeInTheDocument();
 
     // A key on its own.
-    await user.type(screen.getByLabelText('API key'), 'sk-new');
+    await user.type(screen.getByLabelText('Chave da API'), 'sk-new');
     await user.click(saveButton());
     await waitFor(() => expect(byMethod(calls, 'PUT')).toHaveLength(1));
     expect(byMethod(calls, 'PUT')[0].body).toEqual({ proxy: { api_key: 'sk-new' } });
-    expect(await screen.findByText('Key set')).toBeInTheDocument();
+    expect(await screen.findByText('Conjunto de teclas')).toBeInTheDocument();
 
     // Back to the bundled container: only the mode goes, never the URL or an empty key.
     await user.click(screen.getByRole('radio', { name: BUNDLED_PROXY_LABEL }));
-    expect(screen.queryByLabelText('Proxy URL')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('URL do Proxy')).not.toBeInTheDocument();
     expect(screen.getByText(STALE_MODEL_LIST_MESSAGE)).toBeInTheDocument();
     await user.click(saveButton());
     await waitFor(() => expect(byMethod(calls, 'PUT')).toHaveLength(2));
@@ -483,9 +483,9 @@ describe('<AiPanel />', () => {
     expect(screen.getByRole('radio', { name: BUNDLED_PROXY_LABEL })).toHaveAccessibleDescription(
       'The container that ships with Settl (docker compose, profile bundled-litellm), at http://litellm:4000. Provider keys go in .env.',
     );
-    expect(screen.getByLabelText('Proxy URL')).toHaveValue(EXTERNAL_URL);
+    expect(screen.getByLabelText('URL do Proxy')).toHaveValue(EXTERNAL_URL);
     // No bundled container to restart, so no advice to do so.
-    expect(screen.queryByText(/docker compose up -d litellm/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/docker compor-se -d litellm/)).not.toBeInTheDocument();
     expect(screen.getByText(/Provider API keys never appear here/)).toHaveTextContent("Settl only holds the proxy's key");
     expect(saveButton()).toBeDisabled();
   });
@@ -507,7 +507,7 @@ describe('<AiPanel />', () => {
     expect(screen.queryByText(/not answering/)).not.toBeInTheDocument();
     expect(screen.queryByText(MODEL_LIST_UNAVAILABLE_MESSAGE)).not.toBeInTheDocument();
     // The model fields stay on screen, as typed names since there is no list to offer.
-    expect(screen.getByLabelText('Categorising transactions')).toHaveAttribute('type', 'text');
+    expect(screen.getByLabelText('Categorizar as transações')).toHaveAttribute('type', 'text');
 
     await user.click(toggle);
     expect(screen.queryByText(AI_OFF_PROXY_MESSAGE)).not.toBeInTheDocument();
@@ -532,7 +532,7 @@ describe('<AiPanel />', () => {
 
     // Switching to the other option pre-fills the URL .env suggests; the warning is about the bundled one only.
     await user.click(screen.getByRole('radio', { name: EXTERNAL_PROXY_LABEL }));
-    expect(screen.getByLabelText('Proxy URL')).toHaveValue(EXTERNAL_URL);
+    expect(screen.getByLabelText('URL do Proxy')).toHaveValue(EXTERNAL_URL);
     expect(screen.queryByText(/not answering/)).not.toBeInTheDocument();
     await user.click(saveButton());
 
@@ -547,13 +547,13 @@ describe('<AiPanel />', () => {
 
     await renderPanel();
 
-    const offline = screen.getByRole('checkbox', { name: 'Offline, no AI' });
+    const offline = screen.getByRole('checkbox', { name: 'Desligado, sem IA' });
     expect(offline).toBeChecked();
     expect(offline).toBeDisabled();
     expect(offline).toHaveAccessibleDescription(NO_EMBEDDING_MODEL_MESSAGE);
-    expect(screen.queryByLabelText('Merchant memory')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('Memória de estabelecimentos')).not.toBeInTheDocument();
     // The chat jobs are unaffected.
-    await user.selectOptions(screen.getByLabelText('Categorising transactions'), 'cheap-chat');
+    await user.selectOptions(screen.getByLabelText('Categorizar as transações'), 'cheap-chat');
     await user.click(saveButton());
     await waitFor(() => expect(byMethod(calls, 'PUT')).toHaveLength(1));
     expect(byMethod(calls, 'PUT')[0].body).toEqual({ models: { chat: 'cheap-chat' } });
@@ -567,8 +567,8 @@ describe('<AiPanel />', () => {
     await renderPanel();
 
     expect(screen.getByText(NO_EMBEDDING_MODEL_MESSAGE)).toBeInTheDocument();
-    expect(optionLabels(screen.getByLabelText('Merchant memory'))).toEqual(['default-embedding (not listed by the proxy)']);
-    const offline = screen.getByRole('checkbox', { name: 'Offline, no AI' });
+    expect(optionLabels(screen.getByLabelText('Memória de estabelecimentos'))).toEqual(['default-embedding (not listed by the proxy)']);
+    const offline = screen.getByRole('checkbox', { name: 'Desligado, sem IA' });
     expect(offline).toBeEnabled();
     await user.click(offline);
     expect(offline).toBeDisabled();
@@ -588,7 +588,7 @@ describe('<AiPanel />', () => {
 
     await renderPanel();
     await user.click(screen.getByRole('radio', { name: EXTERNAL_PROXY_LABEL }));
-    const url = screen.getByLabelText('Proxy URL');
+    const url = screen.getByLabelText('URL do Proxy');
     await user.type(url, 'litellm:4000');
 
     expect(screen.getByText(PROXY_URL_SCHEME_MESSAGE)).toBeInTheDocument();
@@ -606,7 +606,7 @@ describe('<AiPanel />', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(detail);
     expect(byMethod(calls, 'PUT')[0].body).toEqual({ proxy: { mode: 'external', url: 'http://10.0.0.5:4000' } });
     // What was typed is still there to correct.
-    expect(screen.getByLabelText('Proxy URL')).toHaveValue('http://10.0.0.5:4000');
+    expect(screen.getByLabelText('URL do Proxy')).toHaveValue('http://10.0.0.5:4000');
     expect(saveButton()).toBeEnabled();
   });
 
@@ -622,11 +622,11 @@ describe('<AiPanel />', () => {
 
     await renderPanel();
     await user.click(screen.getByRole('radio', { name: EXTERNAL_PROXY_LABEL }));
-    await user.type(screen.getByLabelText('Proxy URL'), EXTERNAL_URL);
-    await user.type(screen.getByLabelText('API key'), 'sk-test');
+    await user.type(screen.getByLabelText('URL do Proxy'), EXTERNAL_URL);
+    await user.type(screen.getByLabelText('Chave da API'), 'sk-test');
     await user.click(testButton());
 
-    const list = await screen.findByRole('list', { name: 'Connection test results' });
+    const list = await screen.findByRole('list', { name: 'Resultados do teste de conexão' });
     expect(byMethod(calls, 'POST', '/api/ai/test')[0].body).toMatchObject({
       proxy: { mode: 'external', url: EXTERNAL_URL, api_key: 'sk-test' },
     });
@@ -634,7 +634,7 @@ describe('<AiPanel />', () => {
     const embedding = within(list).getAllByRole('listitem')[3];
     expect(embedding).toHaveTextContent('Merchant memory · default-embedding · 150 ms · 768 dimensions');
     expect(embedding).toHaveTextContent('returned 768 dimensions, expected 1536');
-    expect(within(embedding).getByRole('img', { name: 'Failed' })).toBeInTheDocument();
+    expect(within(embedding).getByRole('img', { name: 'Falhou' })).toBeInTheDocument();
   });
 
   it('shows a load error with a retry that fetches again', async () => {
@@ -650,9 +650,9 @@ describe('<AiPanel />', () => {
     renderWithProviders(<AiPanel />);
 
     expect(await screen.findByRole('alert')).toHaveTextContent('database unavailable');
-    await user.click(screen.getByRole('button', { name: 'Retry' }));
+    await user.click(screen.getByRole('button', { name: 'Tentar novamente' }));
 
-    expect(await screen.findByRole('switch', { name: 'Use AI' })).toBeChecked();
+    expect(await screen.findByRole('switch', { name: 'Usar IA' })).toBeChecked();
     expect(byMethod(calls, 'GET')).toHaveLength(2);
   });
 });
@@ -662,7 +662,7 @@ describe('<AiPanel /> privacy, figures and learnt layouts', () => {
     const user = userEvent.setup();
     const { calls } = mockAi(aiSettings({ redact_words: ['Acme Corp'] }));
     await renderPanel();
-    const field = screen.getByLabelText('Also redact these words');
+    const field = screen.getByLabelText('Também redigir estas palavras');
     expect(field).toHaveValue('Acme Corp');
     expect(screen.getByText(REDACT_HELP)).toBeInTheDocument();
     await user.clear(field);
@@ -690,13 +690,13 @@ describe('<AiPanel /> privacy, figures and learnt layouts', () => {
       }),
     );
     await renderPanel();
-    const card = screen.getByRole('region', { name: 'How the AI is doing' });
-    expect(within(card).getByText('Suggestions accepted')).toBeInTheDocument();
+    const card = screen.getByRole('region', { name: 'Como está a IA?' });
+    expect(within(card).getByText('Sugestões aceites')).toBeInTheDocument();
     expect(within(card).getByText('90%')).toBeInTheDocument();
-    expect(card).toHaveTextContent('72 of 80 approved lines kept as suggested');
+    expect(card).toHaveTextContent("72 de 80 approved lines mantidos como sugerido");
     expect(within(card).getByText('120')).toBeInTheDocument();
     expect(within(card).getByText('16')).toBeInTheDocument();
-    const usage = within(card).getByRole('list', { name: 'Usage per job this month' });
+    const usage = within(card).getByRole('list', { name: 'Uso por tarefa este mês' });
     expect(within(usage).getAllByRole('listitem').map((li) => li.textContent)).toEqual([
       'Categorising14 requests, 1 failure · 21,000 in / 3,200 out tokens',
       'Questions2 requests',
@@ -706,8 +706,8 @@ describe('<AiPanel /> privacy, figures and learnt layouts', () => {
   it('says so when there is nothing to measure yet', async () => {
     mockAi(aiSettings());
     await renderPanel();
-    expect(screen.getByRole('region', { name: 'How the AI is doing' })).toHaveTextContent(NO_STATS_MESSAGE);
-    expect(screen.getByRole('region', { name: 'Learnt PDF layouts' })).toHaveTextContent(NO_LAYOUTS_MESSAGE);
+    expect(screen.getByRole('region', { name: 'Como está a IA?' })).toHaveTextContent(NO_STATS_MESSAGE);
+    expect(screen.getByRole('region', { name: 'Leituras em PDF aprendidas' })).toHaveTextContent(NO_LAYOUTS_MESSAGE);
   });
 
   it('lists learnt layouts and forgets one after a confirmation', async () => {
@@ -728,15 +728,15 @@ describe('<AiPanel /> privacy, figures and learnt layouts', () => {
       return undefined;
     });
     await renderPanel();
-    const card = screen.getByRole('region', { name: 'Learnt PDF layouts' });
+    const card = screen.getByRole('region', { name: 'Leituras em PDF aprendidas' });
     const items = within(card).getAllByRole('listitem');
     expect(items[0]).toHaveTextContent('Fictional Bank');
-    expect(items[0]).toHaveTextContent('Learnt 1 Sep 2026 · used 3 times, last 1 Oct 2026');
-    expect(items[1]).toHaveTextContent('Unknown institution');
+    expect(items[0]).toHaveTextContent("Learnt 01/09/2026 · used 3 times, last 01/10/2026");
+    expect(items[1]).toHaveTextContent('Instituição desconhecida');
     expect(items[1]).toHaveTextContent('used 0 times');
 
-    await user.click(within(items[0]).getByRole('button', { name: 'Forget the Fictional Bank layout' }));
-    await user.click(within(card).getByRole('button', { name: 'Confirm' }));
+    await user.click(within(items[0]).getByRole('button', { name: "Esqueça o layout Fictional Bank" }));
+    await user.click(within(card).getByRole('button', { name: 'Confirmar' }));
     await waitFor(() => expect(within(card).getAllByRole('listitem')).toHaveLength(1));
     expect(deleted).toEqual(['lay-1']);
   });

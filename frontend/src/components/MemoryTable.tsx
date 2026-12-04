@@ -19,7 +19,7 @@ function merchantTransactionsHref(merchant: string): string {
 
 /** The delete question: what is forgotten and what stays. */
 function forgetQuestion(merchant: string): string {
-  return `Forget ${merchant}? Its transactions stay as they are; the next ${merchant} line gets a fresh suggestion.`;
+  return `Esqueça ${merchant}? Suas transações permanecem como estão; a próxima linha ${merchant} recebe uma nova sugestão.`;
 }
 
 interface Props {
@@ -35,8 +35,8 @@ export function MemoryTable({ entries, errors, onDelete }: Props) {
     return (
       <EmptyState
         icon={Brain}
-        title="Nothing learnt yet"
-        hint="Approve a line in the queue and its merchant is remembered here, so the next one is filed the same way."
+        title="Nada aprendeu ainda."
+        hint="Aprovar uma linha na fila e seu estabelecimento é lembrado aqui, então o próximo é arquivado da mesma forma."
       />
     );
   }
@@ -46,22 +46,22 @@ export function MemoryTable({ entries, errors, onDelete }: Props) {
         <thead>
           <tr>
             <th scope="col" className={thBase}>
-              Merchant
+              Estabelecimento
             </th>
             <th scope="col" className={thBase}>
-              Category
+              Categoria
             </th>
             <th scope="col" className={cx(thBase, 'text-right')}>
-              Total spent
+              Total gasto
             </th>
             <th scope="col" className={cx(thBase, 'text-right')}>
-              Reviews
+              Revisões
             </th>
             <th scope="col" className={cx(thBase, 'hidden md:table-cell')}>
-              Updated
+              Atualizado
             </th>
             <th scope="col" className={thBase}>
-              <span className="sr-only">Actions</span>
+              <span className="sr-only">Ações</span>
             </th>
           </tr>
         </thead>
@@ -91,14 +91,14 @@ export function MemoryTable({ entries, errors, onDelete }: Props) {
                 </td>
                 <td className={cx(tdBase, 'whitespace-nowrap text-right')}>
                   <MoneyText value={entry.total_spent ?? '0.00'} />
-                  <p className="mt-0.5 text-xs text-ink-3">{plural(lines, 'line')}</p>
+                  <p className="mt-0.5 text-xs text-ink-3">{plural(lines, 'linha', 'linhas')}</p>
                 </td>
                 <td className={cx(tdBase, 'text-right tabular')}>
                   <Link
                     to={merchantTransactionsHref(merchant)}
                     className={linkBase}
-                    aria-label={`${plural(entry.review_count, 'review')}: show ${merchant}'s transactions`}
-                    title={`Show ${merchant}'s transactions`}
+                    aria-label={`${plural(entry.review_count, 'revisão', 'revisões')}: mostrar as transações de ${merchant}`}
+                    title={`Mostrar as transações de ${merchant}`}
                   >
                     {entry.review_count}
                   </Link>
@@ -115,9 +115,9 @@ export function MemoryTable({ entries, errors, onDelete }: Props) {
                     iconOnly
                     showQuestion
                     className="max-w-[13rem] justify-end text-left"
-                    ariaLabel={`Delete ${merchant}`}
+                    ariaLabel={`Excluir ${merchant}`}
                   >
-                    Delete
+                    Excluir
                   </ConfirmButton>
                 </td>
               </tr>

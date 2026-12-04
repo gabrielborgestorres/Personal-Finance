@@ -31,55 +31,55 @@ export function InvestmentCard({ refreshKey = 0 }: Props) {
   return (
     <Card
       icon={PiggyBank}
-      title="Investments"
-      description={single ? `${accountLabel(config.accounts, single.account_id)} · all time` : 'All time, across investment accounts'}
+      title="Investimentos"
+      description={single ? `${accountLabel(config.accounts, single.account_id)} · todos os tempos` : 'A todo o tempo, em contas de investimento'}
       actions={investment.loading && <LoadingState inline />}
     >
       {investment.error && <ErrorMessage message={investment.error.message} onRetry={investment.reload} />}
-      {!data && !investment.error && <LoadingState label="Loading investments" rows={2} />}
+      {!data && !investment.error && <LoadingState label="A carregar os investimentos" rows={2} />}
       {data && data.accounts.length === 0 && (
         <p className="text-sm text-ink-2" data-testid="no-investments">
-          No investment accounts yet. Add one with the type Investment under{' '}
+          Nenhuma conta de investimento ainda. Adicione uma com o tipo Investimento em{' '}
           <Link to="/settings?tab=accounts" className={linkBase}>
-            Settings, Accounts
+            Configurações, Contas
           </Link>{' '}
-          and transfers to it are tracked here.
+          e as transferências para ele são rastreadas aqui.
         </p>
       )}
       {single && (
         <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4" data-testid="investment-single">
-          <StatTile as="dl-item" label="Deposits" value={<MoneyText value={single.total_deposits} />} />
-          <StatTile as="dl-item" label="Withdrawals" value={<MoneyText value={single.total_withdrawals} />} />
-          <StatTile as="dl-item" label="Net invested" value={<MoneyText value={single.net_invested_capital} />} />
-          <StatTile as="dl-item" label="Realised gain" value={<MoneyText value={single.realized_gain} tone signed />} />
+          <StatTile as="dl-item" label="Depósitos" value={<MoneyText value={single.total_deposits} />} />
+          <StatTile as="dl-item" label="Retiradas" value={<MoneyText value={single.total_withdrawals} />} />
+          <StatTile as="dl-item" label="Líquido investido" value={<MoneyText value={single.net_invested_capital} />} />
+          <StatTile as="dl-item" label="Ganho realizado" value={<MoneyText value={single.realized_gain} tone signed />} />
         </dl>
       )}
       {data && data.accounts.length > 1 && (
         <div className="space-y-4">
           <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <StatTile as="dl-item" label="Deposits" value={<MoneyText value={data.total_deposits} />} />
-            <StatTile as="dl-item" label="Withdrawals" value={<MoneyText value={data.total_withdrawals} />} />
-            <StatTile as="dl-item" label="Net invested" value={<MoneyText value={data.net_invested_capital} />} />
-            <StatTile as="dl-item" label="Realised gain" value={<MoneyText value={data.realized_gain} tone signed />} />
+            <StatTile as="dl-item" label="Depósitos" value={<MoneyText value={data.total_deposits} />} />
+            <StatTile as="dl-item" label="Retiradas" value={<MoneyText value={data.total_withdrawals} />} />
+            <StatTile as="dl-item" label="Líquido investido" value={<MoneyText value={data.net_invested_capital} />} />
+            <StatTile as="dl-item" label="Ganho realizado" value={<MoneyText value={data.realized_gain} tone signed />} />
           </dl>
           <TableScroller className="rounded-xl border border-hairline p-px">
             <table className={cx(tableBase, 'tabular')}>
               <thead>
                 <tr>
                   <th scope="col" className={thBase}>
-                    Account
+                    Conta
                   </th>
                   <th scope="col" className={cx(thBase, 'text-right')}>
-                    Deposits
+                    Depósitos
                   </th>
                   <th scope="col" className={cx(thBase, 'text-right')}>
-                    Withdrawals
+                    Retiradas
                   </th>
                   <th scope="col" className={cx(thBase, 'text-right')}>
-                    Net invested
+                    Líquido investido
                   </th>
                   <th scope="col" className={cx(thBase, 'text-right')}>
-                    Realised gain
+                    Ganho realizado
                   </th>
                 </tr>
               </thead>

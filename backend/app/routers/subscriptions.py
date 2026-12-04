@@ -5,12 +5,12 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
-from app.auth import require_primary
+from app.auth import require_any_role
 from app.database import get_db
 from app.schemas import SubscriptionsOut
 from app.services import subscriptions
 
-router = APIRouter(prefix="/subscriptions", tags=["subscriptions"], dependencies=[Depends(require_primary)])
+router = APIRouter(prefix="/subscriptions", tags=["subscriptions"], dependencies=[Depends(require_any_role)])
 
 
 @router.get("", response_model=SubscriptionsOut, response_model_by_alias=True)

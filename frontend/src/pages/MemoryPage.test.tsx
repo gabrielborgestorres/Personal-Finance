@@ -40,17 +40,17 @@ describe('MemoryPage', () => {
     mockMemory([PRET, PIZZA]);
     renderWithProviders(<MemoryPage />, { route: '/memory' });
 
-    const link = await screen.findByRole('link', { name: "12 reviews: show Pret's transactions" });
+    const link = await screen.findByRole('link', { name: "12 reviews: mostrar as transações de Pret" });
     expect(link).toHaveAttribute('href', '/transactions?q=Pret');
     expect(link).toHaveTextContent('12');
-    expect(screen.getByRole('link', { name: "1 review: show Pizza & Co's transactions" })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: "1 review: mostrar as transações de Pizza & Co" })).toHaveAttribute(
       'href',
       '/transactions?q=Pizza%20%26%20Co',
     );
 
-    expect(screen.getByRole('columnheader', { name: 'Total spent' })).toBeInTheDocument();
+    expect(screen.getByRole('columnheader', { name: 'Total gasto' })).toBeInTheDocument();
     const pretRow = screen.getByText('PRET A MANGER').closest('tr') as HTMLElement;
-    expect(within(pretRow).getByText('£312.40')).toBeInTheDocument();
+    expect(within(pretRow).getByText("£ 312,40")).toBeInTheDocument();
     expect(within(pretRow).getByText('48 lines')).toBeInTheDocument();
     const pizzaRow = screen.getByText('PIZZA & CO').closest('tr') as HTMLElement;
     expect(within(pizzaRow).getByText('1 line')).toBeInTheDocument();
@@ -61,7 +61,7 @@ describe('MemoryPage', () => {
     renderWithProviders(<MemoryPage />, { route: '/memory' });
     await screen.findByText('PRET A MANGER');
 
-    expect(screen.queryByRole('columnheader', { name: /claim type/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('columnheader', { name: /Tipo de rateio/i })).not.toBeInTheDocument();
     expect(screen.queryByText('50/50')).not.toBeInTheDocument();
     expect(
       screen.getByText(/whether a line is shared is decided per card, from how you have filed that merchant on the same card/),
@@ -73,14 +73,14 @@ describe('MemoryPage', () => {
     renderWithProviders(<MemoryPage />, { route: '/memory' });
     const user = userEvent.setup();
 
-    await user.click(await screen.findByRole('button', { name: 'Delete Pret' }));
+    await user.click(await screen.findByRole('button', { name: "Excluir Pret" }));
     const question = 'Forget Pret? Its transactions stay as they are; the next Pret line gets a fresh suggestion.';
     const prompt = screen.getByRole('group', { name: question });
     expect(within(prompt).getByText(question)).toBeVisible();
     expect(calls.some((c) => c.method === 'DELETE')).toBe(false);
 
-    await user.click(within(prompt).getByRole('button', { name: 'Confirm' }));
+    await user.click(within(prompt).getByRole('button', { name: 'Confirmar' }));
     expect(calls.some((c) => c.method === 'DELETE' && c.url === '/api/memory/m-1')).toBe(true);
-    expect(await screen.findByText('Nothing learnt yet')).toBeInTheDocument();
+    expect(await screen.findByText('Nada aprendeu ainda.')).toBeInTheDocument();
   });
 });

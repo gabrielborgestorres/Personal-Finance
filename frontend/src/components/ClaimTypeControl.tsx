@@ -40,13 +40,13 @@ function useClaimChoices(): Choice[] {
     const full = claimTypeLabel(`${who}_personal`, names);
     const initial = initials[who];
     return config.users[who].id === viewer
-      ? { short: 'Mine', name: `Mine (${full})`, initial }
+      ? { short: 'Mina', name: `Mina (${full})`, initial }
       : { short: firstName(names[who]), name: full, initial };
   }
   return config.claim_types.map((value): Choice => {
     switch (value) {
       case 'shared_proportional':
-        return { value, short: 'By income', name: claimTypeLabel(value, names), icon: Scale };
+        return { value, short: 'Por renda', name: claimTypeLabel(value, names), icon: Scale };
       case 'shared_equal':
         return { value, short: '50/50', name: claimTypeLabel(value, names), icon: Divide };
       case 'primary_personal':
@@ -55,7 +55,7 @@ function useClaimChoices(): Choice[] {
         return { value, ...personal('secondary'), icon: UserRound };
       default:
         // "personal": the account owner's own spending, nothing to settle.
-        return { value, short: 'Personal', name: claimTypeLabel(value, names), icon: Wallet };
+        return { value, short: 'Pessoal', name: claimTypeLabel(value, names), icon: Wallet };
     }
   });
 }

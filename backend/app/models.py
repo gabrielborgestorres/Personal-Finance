@@ -89,6 +89,30 @@ class LedgerPeriod(Base):
     end_date: Mapped[date] = mapped_column(Date, nullable=False)
     is_closed: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
     closed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    income_confirmed: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, server_default="false")
+
+
+class IncomeSource(Base):
+    __tablename__ = "income_sources"
+
+    id: Mapped[uuid.UUID] = mapped_column(PG_UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    period_key: Mapped[str] = mapped_column(ForeignKey("ledger_periods.period_key"), nullable=False)
+    user_id: Mapped[str] = mapped_column(String(64), nullable=False)
+    name: Mapped[str] = mapped_column(String(128), nullable=False)
+    expected: Mapped[Decimal | None] = mapped_column(Numeric(12, 2))
+    notes: Mapped[str | None] = mapped_column(Text)
+    receipts: Mapped[list[IncomeReceipt]] = relationship(
+        cascade="all, delete-orphan", passive_deletes=True, order_by="IncomeReceipt.received_on, IncomeReceipt.id"
+    )
+
+
+class IncomeReceipt(Base):
+    __tablename__ = "income_receipts"
+
+    id: Mapped[uuid.UUID] = mapped_column(PG_UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    source_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("income_sources.id", ondelete="CASCADE"), nullable=False)
+    received_on: Mapped[date] = mapped_column(Date, nullable=False)
+    amount: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False)
 
 
 class StatementUpload(Base):
@@ -129,8 +153,8 @@ class Transaction(Base):
         claim_type_enum, nullable=False, default="personal", server_default="personal"
     )
     is_claimable: Mapped[bool] = mapped_column(Boolean, Computed("claim_type != 'personal'", persisted=True))
-    allocated_primary_amount: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False)
-    allocated_secondary_amount: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False)
+    allocated_primary_amount: Mapped[Decimal | None] = mapped_column(Numeric(12, 2))
+    allocated_secondary_amount: Mapped[Decimal | None] = mapped_column(Numeric(12, 2))
 
     review_status: Mapped[str] = mapped_column(
         review_status_enum, default="pending_review", server_default="pending_review"
@@ -250,8 +274,8 @@ class PartnerClaim(Base):
     claim_type: Mapped[str] = mapped_column(
         claim_type_enum, nullable=False, default="shared_proportional", server_default="shared_proportional"
     )
-    primary_owes: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False)
-    secondary_owes: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False)
+    primary_owes: Mapped[Decimal | None] = mapped_column(Numeric(12, 2))
+    secondary_owes: Mapped[Decimal | None] = mapped_column(Numeric(12, 2))
     is_settled: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
     created_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
@@ -303,6 +327,7 @@ class SettlementSnapshot(Base):
     payments: Mapped[Decimal | None] = mapped_column(Numeric(12, 2))
     adjustments: Mapped[Decimal | None] = mapped_column(Numeric(12, 2))
     balance_out: Mapped[Decimal | None] = mapped_column(Numeric(12, 2))
+    income_summary: Mapped[dict | None] = mapped_column(JSONB)
     snapshot_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 

@@ -54,7 +54,7 @@ export function MerchantName({
         autoComplete="off"
         spellCheck={false}
         className={cx(inputCompact, 'w-full max-w-[18rem] font-semibold')}
-        aria-label={`New name for ${merchant}`}
+        aria-label={`Novo nome para ${merchant}`}
         value={draft}
         maxLength={255}
         autoFocus
@@ -85,8 +85,8 @@ export function MerchantName({
           type="button"
           ref={bindTrigger}
           className={cx(btnIconSmall, '-my-0.5')}
-          aria-label={`Rename ${merchant}`}
-          title={closedTitle ?? 'Rename the merchant'}
+          aria-label={`Renomear ${merchant}`}
+          title={closedTitle ?? 'Renomear o estabelecimento'}
           // Not locked while saving, so focus can come back here after Enter; a click then is ignored.
           disabled={Boolean(closedTitle)}
           onClick={start}

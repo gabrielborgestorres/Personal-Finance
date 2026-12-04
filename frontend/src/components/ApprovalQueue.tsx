@@ -133,7 +133,7 @@ export function ApprovalQueue({ period, closed = false, onChanged, account = '',
     try {
       await api.approveTransaction(tx.id, { ...corrections, remember: true });
       clearDrafts([tx.id]);
-      setAnnouncement(`Approved ${tx.cleaned_merchant || tx.raw_description}`);
+      setAnnouncement(`Aprovado ${tx.cleaned_merchant || tx.raw_description}`);
       onChanged?.();
     } catch (err) {
       // The draft stays in `drafts`, so the restored row shows the user's edits.
@@ -155,7 +155,7 @@ export function ApprovalQueue({ period, closed = false, onChanged, account = '',
     try {
       await api.approveBatch({ ids, remember: true });
       clearDrafts(ids);
-      setAnnouncement(`${plural(ids.length, 'transaction')} approved`);
+      setAnnouncement(`${plural(ids.length, 'transação', 'transações')} ${ids.length === 1 ? 'aprovada' : 'aprovadas'}`);
       onChanged?.();
     } catch (err) {
       restore(rows);
@@ -215,7 +215,7 @@ export function ApprovalQueue({ period, closed = false, onChanged, account = '',
     clearDrafts([parent.id]);
     focusHeadingAfterSplit.current = true;
     setSplitting(null);
-    setAnnouncement('Split saved and approved');
+    setAnnouncement('Divisão salva e aprovada');
     onChanged?.();
   }
 
@@ -253,7 +253,7 @@ export function ApprovalQueue({ period, closed = false, onChanged, account = '',
 
   return (
     // min-w-0: the table scrolls inside the card; it must never widen the page on a phone.
-    <section id="approval-queue" aria-label="Approval queue" className={cx(cardBase, 'min-w-0 scroll-mt-20 p-0 sm:p-0')}>
+    <section id="approval-queue" aria-label="Fila de aprovação" className={cx(cardBase, 'min-w-0 scroll-mt-20 p-0 sm:p-0')}>
       <p role="status" aria-live="polite" aria-atomic="true" className="sr-only">
         {announcement}
       </p>
@@ -269,13 +269,13 @@ export function ApprovalQueue({ period, closed = false, onChanged, account = '',
             </span>
             <div className="min-w-0">
               <h2 ref={headingRef} tabIndex={-1} className="text-base font-semibold tracking-tight text-ink focus:outline-none">
-                Approval queue
+                Fila de aprovação
               </h2>
               {queue.data && (
                 <p className="mt-0.5 text-xs text-ink-3">
                   {account
-                    ? `${plural(total, 'transaction')} pending review on ${accountName}, of ${allItems.length} this month`
-                    : `${plural(total, 'transaction')} pending review`}
+                    ? `${plural(total, 'transação', 'transações')} em revisão pendente em ${accountName}, de ${allItems.length} este mês`
+                    : `${plural(total, 'transação', 'transações')} para revisar`}
                 </p>
               )}
             </div>
@@ -285,7 +285,7 @@ export function ApprovalQueue({ period, closed = false, onChanged, account = '',
             {showFilter && (
               <>
                 <label htmlFor={`review-account-${period}`} className="sr-only">
-                  Show lines from
+                  Mostrar as linhas de
                 </label>
                 <select
                   id={`review-account-${period}`}
@@ -293,7 +293,7 @@ export function ApprovalQueue({ period, closed = false, onChanged, account = '',
                   value={account}
                   onChange={(e) => onAccountChange?.(e.target.value)}
                 >
-                  <option value="">All accounts ({allItems.length})</option>
+                  <option value="">Todas as contas ({allItems.length})</option>
                   {accountCounts.map((a) => (
                     <option key={a.id} value={a.id}>
                       {a.label} ({a.count})
@@ -310,16 +310,16 @@ export function ApprovalQueue({ period, closed = false, onChanged, account = '',
                   checked={allSelected}
                   onChange={toggleAll}
                   disabled={closed}
-                  aria-label="Select all pending transactions"
+                  aria-label="Selecionar todas as transações pendentes"
                 />
-                Select all
+                Seleccionar todos
               </label>
             )}
-            {selectedCount > 0 && <span className="text-xs text-ink-3 tabular">{selectedCount} selected</span>}
-            {session?.role === 'primary' && queue.data && (
+            {selectedCount > 0 && <span className="text-xs text-ink-3 tabular">{selectedCount} selecionado</span>}
+            {!!session && queue.data && (
               <button type="button" className={cx(btnSecondary, btnSmall)} onClick={() => setAutoOpen(true)}>
                 <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                Approve known merchants
+                Aprovar estabelecimentos conhecidos
               </button>
             )}
             <button
@@ -327,9 +327,9 @@ export function ApprovalQueue({ period, closed = false, onChanged, account = '',
               className={cx(btnPrimary, btnSmall)}
               onClick={approveSelected}
               disabled={closed || selectedCount === 0}
-              title={closed ? 'This period is closed' : undefined}
+              title={closed ? 'Este período está encerrado.' : undefined}
             >
-              Approve selected{selectedCount > 0 ? ` (${selectedCount})` : ''}
+              Aprovar seleção{selectedCount > 0 ? ` (${selectedCount})` : ''}
             </button>
           </div>
         </div>
@@ -342,30 +342,30 @@ export function ApprovalQueue({ period, closed = false, onChanged, account = '',
           <ErrorMessage message={batchError} onDismiss={() => setBatchError(null)} />
           {closed && items.length > 0 && (
             <Notice tone="neutral" role="status" icon={Lock}>
-              This period is closed, so nothing here can be approved. Reopen the period to review these transactions.
+              Este período está fechado, portanto nada aqui pode ser aprovado. Reabre o período para rever essas transações.
             </Notice>
           )}
         </div>
       )}
       {!queue.data && !queue.error && (
         <div className="px-5 py-5 sm:px-6">
-          <LoadingState label="Loading queue" rows={4} />
+          <LoadingState label="Carregando fila" rows={4} />
         </div>
       )}
       {queue.data && items.length === 0 && account && allItems.length > 0 && (
         <EmptyState
           icon={ListChecks}
-          title={`Nothing waiting on ${accountName}.`}
-          hint={`${plural(allItems.length, 'line')} from other accounts still ${allItems.length === 1 ? 'waits' : 'wait'} this month.`}
+          title={`Nada à espera do ${accountName}.`}
+          hint={`${plural(allItems.length, 'linha', 'linhas')} de outras contas para revisar neste mês.`}
           action={
             <button type="button" className={btnSecondary} onClick={() => onAccountChange?.('')}>
-              Show all accounts
+              Mostrar todas as contas
             </button>
           }
         />
       )}
       {queue.data && items.length === 0 && !(account && allItems.length > 0) && (
-        <EmptyState icon={ListChecks} title="Nothing to review. All caught up." hint="New statement lines land here for a quick check." />
+        <EmptyState icon={ListChecks} title="Não há nada para rever." hint="Novas linhas de extrato chegam aqui para uma rápida verificação." />
       )}
       {items.length > 0 && (
         // relative: the rows' screen-reader-only labels are absolutely positioned, so without a
@@ -384,25 +384,25 @@ export function ApprovalQueue({ period, closed = false, onChanged, account = '',
             <thead className="max-sm:sr-only">
               <tr>
                 <th scope="col" className={cx(thBase, 'px-2')}>
-                  <span className="sr-only">Select</span>
+                  <span className="sr-only">Seleccionar</span>
                 </th>
                 <th scope="col" className={cx(thBase, 'px-2')}>
-                  Transaction
+                  Transação
                 </th>
                 <th scope="col" className={cx(thBase, 'px-2 text-right')}>
-                  Amount
+                  Valor
                 </th>
                 <th scope="col" className={cx(thBase, 'px-2')}>
-                  Category · claim type
+                  Categoria · tipo de pedido
                 </th>
-                <th scope="col" className={cx(thBase, 'px-2 text-center')} title="Internal transfer: money moving between your own accounts">
-                  Transfer
-                </th>
-                <th scope="col" className={cx(thBase, 'px-2')}>
-                  Source
+                <th scope="col" className={cx(thBase, 'px-2 text-center')} title="Transferência interna: dinheiro que circula entre as suas próprias contas">
+                  Transferência
                 </th>
                 <th scope="col" className={cx(thBase, 'px-2')}>
-                  <span className="sr-only">Actions</span>
+                  Origem
+                </th>
+                <th scope="col" className={cx(thBase, 'px-2')}>
+                  <span className="sr-only">Ações</span>
                 </th>
               </tr>
             </thead>

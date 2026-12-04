@@ -30,14 +30,14 @@ export function MemoryPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Merchant memory"
-        description="Classifications learnt from your approvals. Settl remembers each merchant's name and category; whether a line is shared is decided per card, from how you have filed that merchant on the same card. Delete an entry to make the classifier ask again."
+        title="Memória de estabelecimentos"
+        description="Classificações aprendidas com suas aprovações. Settl lembra o nome e categoria de cada estabelecimento; se uma linha é compartilhada é decidida por cartão, de como você arquivou esse estabelecimento no mesmo cartão. Remova uma entrada para fazer o classificador perguntar novamente."
       />
       <Card
         flush
         icon={Brain}
-        title="Learnt merchants"
-        description={memory.data ? plural(memory.data.length, 'entry', 'entries') : undefined}
+        title="Estabelecimentos memorizados"
+        description={memory.data ? plural(memory.data.length, 'lançamento', 'lançamentos') : undefined}
         actions={memory.loading && <LoadingState inline />}
       >
         {memory.error && (

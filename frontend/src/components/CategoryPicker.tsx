@@ -94,8 +94,8 @@ function browseSections(
     };
     const merchant = take(suggestions.merchant ?? []);
     const frequent = take(suggestions.frequent ?? []);
-    if (merchant.length > 0) sections.push({ key: 'suggested', title: 'Suggested', items: shortcutItems('suggested', merchant, emojis) });
-    if (frequent.length > 0) sections.push({ key: 'frequent', title: 'Most used', items: shortcutItems('frequent', frequent, emojis) });
+    if (merchant.length > 0) sections.push({ key: 'suggested', title: 'Sugerido', items: shortcutItems('suggested', merchant, emojis) });
+    if (frequent.length > 0) sections.push({ key: 'frequent', title: 'Mais utilizado', items: shortcutItems('frequent', frequent, emojis) });
   }
 
   // Groups gather wherever their members sit; bare names stay together in list order, headerless.
@@ -203,7 +203,7 @@ export function CategoryPicker({
   const config = useConfig();
   const reloadConfig = useReloadConfig();
   const session = useContext(AuthContext)?.session ?? null;
-  const isPrimary = session?.role === 'primary';
+  const authenticated = !!session;
   const emojis = config.category_emojis;
   const idBase = useId();
   const valueId = `${idBase}-value`;
@@ -224,8 +224,8 @@ export function CategoryPicker({
   const [error, setError] = useState<string | null>(null);
 
   const options = useMemo(() => categoryOptions(config.categories, value), [config.categories, value]);
-  const canAdd = allowAdd && isPrimary;
-  const suggestFor = isPrimary ? merchant?.trim() || null : null;
+  const canAdd = allowAdd && authenticated;
+  const suggestFor = authenticated ? merchant?.trim() || null : null;
 
   const sections = useMemo<Section[]>(() => {
     if (!query.trim()) return browseSections(options, emojis, suggestions);
@@ -415,8 +415,8 @@ export function CategoryPicker({
   const fullLabel = categoryEmojiLabel(value, emojis);
   const trigger =
     size === 'compact'
-      ? cx(selectCompact, 'relative text-left')
-      : cx(inputBase, 'relative cursor-pointer pr-8 text-left');
+      ? cx(selectCompact, 'texto relativo- esquerdo')
+      : cx(inputBase, 'cursor- ponteiro relativo pr- 8 texto- esquerda');
 
   const popover =
     open && placement
@@ -439,7 +439,7 @@ export function CategoryPicker({
                   ref={inputRef}
                   type="text"
                   role="combobox"
-                  aria-label="Search categories"
+                  aria-label="Categorias de pesquisa"
                   aria-expanded="true"
                   aria-controls={listId}
                   aria-autocomplete="list"
@@ -447,7 +447,7 @@ export function CategoryPicker({
                   autoComplete="off"
                   spellCheck={false}
                   className={cx(inputBase, 'h-8 py-1 pl-8 text-sm')}
-                  placeholder={canAdd ? 'Search or add…' : 'Search…'}
+                  placeholder={canAdd ? 'Procurar ou adicionar…' : 'Procurar…'}
                   value={query}
                   disabled={adding}
                   onChange={(e) => {
@@ -459,7 +459,7 @@ export function CategoryPicker({
                 />
               </div>
             </div>
-            <div id={listId} role="listbox" aria-label="Categories" className="min-h-0 flex-1 overflow-y-auto overscroll-contain py-1">
+            <div id={listId} role="listbox" aria-label="Categorias" className="min-h-0 flex-1 overflow-y-auto overscroll-contain py-1">
               {sections.map((section) => {
                 const body = section.items.map((item) => {
                   const selected = item.kind === 'option' && item.value === value;
@@ -505,7 +505,7 @@ export function CategoryPicker({
                 });
                 if (!section.title) {
                   return (
-                    <div key={section.key} role="group" aria-label={section.key === 'add' ? 'New category' : undefined} className="py-0.5">
+                    <div key={section.key} role="group" aria-label={section.key === 'add' ? 'Nova categoria' : undefined} className="py-0.5">
                       {body}
                     </div>
                   );
@@ -523,12 +523,12 @@ export function CategoryPicker({
             </div>
             {items.length === 0 && (
               <p className="px-3 py-3 text-sm text-ink-3" role="status">
-                No categories match.
+                Nenhuma categoria corresponde.
               </p>
             )}
             {error && (
               <p role="alert" className="mx-2 mb-2 rounded-lg bg-critical/10 px-3 py-2 text-xs text-critical-ink">
-                Could not add the category: {error}
+                Não foi possível adicionar a categoria: {error}
               </p>
             )}
           </div>,

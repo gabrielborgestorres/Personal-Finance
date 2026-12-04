@@ -18,10 +18,10 @@ describe('<AuditComparisonTable />', () => {
     );
 
     const rowFor = (name: string) => within(screen.getByText(name).closest('tr') as HTMLElement);
-    expect(rowFor('Groceries').getByText('+7%')).toHaveClass('text-critical-ink');
-    expect(rowFor('Travel').getByText('new')).toBeInTheDocument();
+    expect(rowFor("Mercado").getByText('+7%')).toHaveClass('text-critical-ink');
+    expect(rowFor('Travel').getByText("novo")).toBeInTheDocument();
     expect(rowFor('Travel').queryByText('0%')).not.toBeInTheDocument();
-    expect(rowFor('Dining').getByText('-20%')).toHaveClass('text-good-ink');
+    expect(rowFor("Restaurantes").getByText('-20%')).toHaveClass('text-good-ink');
   });
 });
 
@@ -54,11 +54,11 @@ describe('<AuditAnomalies />', () => {
     );
 
     const water = screen.getByText('Aquanorth Water').closest('li') as HTMLElement;
-    expect(water).toHaveTextContent('Now -£95.00 vs median -£68.20 ± £0.00');
-    expect(within(water).getByTitle('Deviation from baseline')).toHaveTextContent('+39%');
+    expect(water).toHaveTextContent("Now -£ 95,00 vs median -£ 68,20 ± £ 0,00");
+    expect(within(water).getByTitle('Desvio em relação à linha de base')).toHaveTextContent('+39%');
 
     const fresh = screen.getByText('New Merchant').closest('li') as HTMLElement;
     expect(fresh).not.toHaveTextContent('±');
-    expect(within(fresh).getByTitle('Deviation from baseline')).toHaveTextContent('—');
+    expect(within(fresh).getByTitle('Desvio em relação à linha de base')).toHaveTextContent('—');
   });
 });

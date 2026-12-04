@@ -1,16 +1,16 @@
 const MONTHS = [
-  'January',
-  'February',
-  'March',
-  'April',
-  'May',
-  'June',
-  'July',
-  'August',
-  'September',
-  'October',
-  'November',
-  'December',
+  'janeiro',
+  'fevereiro',
+  'março',
+  'abril',
+  'maio',
+  'junho',
+  'julho',
+  'agosto',
+  'setembro',
+  'outubro',
+  'novembro',
+  'dezembro',
 ];
 
 function pad(n: number): string {
@@ -58,7 +58,7 @@ export function defaultPeriodKey(periods: ReadonlyArray<{ period_key: string }>,
 export function periodLabel(periodKey: string): string {
   if (!isPeriodKey(periodKey)) return periodKey;
   const [year, month] = periodKey.split('-');
-  return `${MONTHS[Number(month) - 1]} ${year}`;
+  return `${MONTHS[Number(month) - 1]} de ${year}`;
 }
 
 /** "2026-07" -> "July" in the year of `now`, "July 2025" in any other year. */
@@ -71,7 +71,7 @@ export function monthName(periodKey: string, now: Date = new Date()): string {
 /** ["a", "b", "c"] -> "a, b and c"; one item alone, "" for none. */
 export function joinWithAnd(items: ReadonlyArray<string>): string {
   if (items.length <= 1) return items[0] ?? '';
-  return `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
+  return `${items.slice(0, -1).join(', ')} e ${items[items.length - 1]}`;
 }
 
 /** ["2026-08", "2026-07"] -> "July and August": the months in order, named with `monthName`. */
@@ -121,7 +121,7 @@ export function formatDate(iso: string | null | undefined): string {
   const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso);
   if (!match) return iso;
   const [, year, month, day] = match;
-  return `${Number(day)} ${MONTHS[Number(month) - 1].slice(0, 3)} ${year}`;
+  return `${day}/${month}/${year}`;
 }
 
 /** "2026-03-07T10:15:00Z" -> "7 Mar 2026, 10:15". */
@@ -129,7 +129,7 @@ export function formatDateTime(iso: string | null | undefined): string {
   if (!iso) return '—';
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso;
-  return `${d.getDate()} ${MONTHS[d.getMonth()].slice(0, 3)} ${d.getFullYear()}, ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  return `${todayIso(d).split('-').reverse().join('/')}, ${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
 /** "just now", "5 minutes ago", "6 hours ago", "3 days ago"; older than 30 days, the date. */
@@ -138,14 +138,14 @@ export function timeAgo(iso: string | null | undefined, now: Date = new Date()):
   const then = new Date(iso);
   if (Number.isNaN(then.getTime())) return iso;
   const minutes = Math.floor((now.getTime() - then.getTime()) / 60_000);
-  if (minutes < 1) return 'just now';
-  const unit = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'} ago`;
-  if (minutes < 60) return unit(minutes, 'minute');
+  if (minutes < 1) return 'agora mesmo';
+  const unit = (n: number, word: string) => `há ${n} ${word}${n === 1 ? '' : 's'}`;
+  if (minutes < 60) return unit(minutes, 'minuto');
   const hours = Math.floor(minutes / 60);
-  if (hours < 24) return unit(hours, 'hour');
+  if (hours < 24) return unit(hours, 'hora');
   const days = Math.floor(hours / 24);
-  if (days <= 30) return unit(days, 'day');
-  return `on ${formatDate(iso)}`;
+  if (days <= 30) return unit(days, 'dia');
+  return `em ${formatDate(iso)}`;
 }
 
 /** The years with any month in `periods`, newest first. */

@@ -22,7 +22,7 @@ describe('trendYDomain', () => {
 
 describe('views', () => {
   it('are named in plain words', () => {
-    expect(VIEWS.map((v) => v.label)).toEqual(['Household', 'My share', 'Cash flow']);
+    expect(VIEWS.map((v) => v.label)).toEqual(['Casa', 'Parcela da primeira pessoa', 'Fluxo de caixa']);
   });
 });
 
@@ -54,7 +54,7 @@ describe('groupCategories', () => {
     ]);
     expect(groups.map((g) => [g.group, g.amount, g.rows.map((r) => r.category)])).toEqual([
       ['Groceries', 650, ['Groceries']],
-      ['Bills', 130, ['Bills:Energy', 'Bills:Water']],
+      ['Contas', 130, ['Bills:Energy', 'Bills:Water']],
       ['Uncategorized', 10, ['Uncategorized']],
     ]);
   });
@@ -65,13 +65,13 @@ describe('selectViewFigures', () => {
     const withRefunds = metrics({ macro: { ...metrics().macro, refunds: '83.00', partner_claims_count: 2 } });
     const net = selectViewFigures(withRefunds, 'macro');
     expect(net.headline).toBe('1117.00');
-    expect(net.headlineLabel).toBe('Household spend, net of refunds');
-    expect(net.subFigures[0]).toEqual({ label: 'Gross spend', value: '1200.00', noteMoney: { label: 'Refunds', value: '83.00' } });
-    expect(net.subFigures[2]).toEqual({ label: 'Partner claims', value: '300.00', note: '2 claims' });
+    expect(net.headlineLabel).toBe('Despesas domésticas, líquidas de restituições');
+    expect(net.subFigures[0]).toEqual({ label: 'Despesa bruta', value: '1200.00', noteMoney: { label: 'Reembolsos', value: '83.00' } });
+    expect(net.subFigures[2]).toEqual({ label: 'Despesas avulsas', value: '300.00', note: '2 claims' });
 
     const gross = selectViewFigures(withRefunds, 'macro', 'gross');
     expect(gross.headline).toBe('1200.00');
-    expect(gross.subFigures[0]).toEqual({ label: 'Net of refunds', value: '1117.00', noteMoney: { label: 'Refunds', value: '83.00' } });
+    expect(gross.subFigures[0]).toEqual({ label: 'Com exclusão das restituições', value: '1117.00', noteMoney: { label: 'Reembolsos', value: '83.00' } });
   });
 
   it('keeps partner claims out of the category rows and carries them as their own segment', () => {
@@ -106,7 +106,7 @@ describe('yearChange', () => {
 
   it('names the months for part of a year, and is null without a year before', () => {
     expect(yearChange({ year: 2026, totals, months: [point('2026-01', '5.00')], previous: point('2025', '5.00') }, 'macro')?.previousLabel).toBe(
-      'January 2025',
+      "janeiro de 2025",
     );
     expect(yearChange({ year: 2026, totals, months: [point('2026-01', '5.00')], previous: null }, 'macro')).toBeNull();
   });

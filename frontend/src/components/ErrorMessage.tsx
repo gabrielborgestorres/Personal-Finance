@@ -27,12 +27,12 @@ export function ErrorMessage({ message, onRetry, onDismiss, id, className = '' }
         <span className="flex gap-2">
           {onRetry && (
             <button type="button" className={cx(btnSecondary, btnSmall)} onClick={onRetry}>
-              Retry
+              Tentar novamente
             </button>
           )}
           {onDismiss && (
             <button type="button" className={cx(btnSecondary, btnSmall)} onClick={onDismiss}>
-              Dismiss
+              Dispensar
             </button>
           )}
         </span>

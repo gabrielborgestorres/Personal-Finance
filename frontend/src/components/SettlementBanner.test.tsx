@@ -47,7 +47,7 @@ const adjustment: SettlementEntry = {
   entry_date: '2026-03-31',
   amount: '5.00',
   paid_by: null,
-  note: 'Rounding',
+  note: 'Arredondamento',
   net_at_checkpoint: null,
   created_by: 'user_primary',
   created_at: '2026-03-31T09:00:00Z',
@@ -63,7 +63,7 @@ const checkpoint: SettlementCheckpoint = {
   drifted: false,
 };
 
-/** A running balance: £266.50 carried in from February, £45.90 this month, £100 paid through the ledger. */
+/** A running balance: £266.50 carried in from February, £45.90 Este mês, £100 paid through the ledger. */
 function running(overrides: Partial<SettlementOut> = {}): SettlementOut {
   return settlement({
     balance: settlementBalance({
@@ -96,7 +96,7 @@ function nothingApproved(overrides: Partial<SettlementOut> = {}): SettlementOut 
 
 /** The working is collapsed by default; tests about its contents open it first. */
 async function openWorking() {
-  fireEvent.click(await screen.findByRole('button', { name: 'Show the working' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Mostrar o trabalho' }));
 }
 
 function serve(body: SettlementOut | (() => SettlementOut)) {
@@ -115,10 +115,10 @@ describe('<SettlementBanner />', () => {
     // Smaller on a phone, so the headline does not wrap one word per line.
     expect(headline).toHaveClass('text-xl', 'sm:text-4xl');
     expect(screen.getByTestId('settlement-top')).toHaveClass('flex-col', 'sm:flex-row');
-    expect(screen.getByRole('button', { name: 'Record a payment' })).toHaveClass('w-full', 'sm:w-auto');
-    expect(screen.getByRole('button', { name: 'Set the balance' })).toHaveClass('w-full', 'sm:w-auto');
+    expect(screen.getByRole('button', { name: 'Registrar pagamento' })).toHaveClass('w-full', 'sm:w-auto');
+    expect(screen.getByRole('button', { name: 'Definir saldo' })).toHaveClass('w-full', 'sm:w-auto');
     expect(screen.queryByRole('button', { name: 'Mark claims settled' })).not.toBeInTheDocument();
-    expect(screen.getByText('Settle by 1 Apr 2026').closest('li')).toHaveClass('whitespace-nowrap');
+    expect(screen.getByText("Settle by 01/04/2026").closest('li')).toHaveClass('whitespace-nowrap');
     for (const half of screen.getByText(/Split 55\.6% Alex/).closest('li')!.querySelectorAll('span > span')) {
       expect(half).toHaveClass('whitespace-nowrap');
     }
@@ -132,17 +132,17 @@ describe('<SettlementBanner />', () => {
 
     await screen.findByTestId('settlement-headline');
     expect(screen.queryByTestId('settlement-working')).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Show the working' })).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.getByRole('button', { name: 'Mostrar o trabalho' })).toHaveAttribute('aria-expanded', 'false');
     // One claim in the lines, £60.00: count and amount, with how many are unsettled.
-    expect(screen.getByTestId('settlement-claims')).toHaveTextContent('1 partner claim · £60.00, 1 unsettled');
+    expect(screen.getByTestId('settlement-claims')).toHaveTextContent("1 partner claim · £ 60,00, 1 unsettled");
     const progress = screen.getByTestId('settlement-progress');
     expect(progress).toHaveTextContent('97% approved · 1 to review');
     expect(within(progress).getByRole('link')).toHaveAttribute('href', '/review?period=2026-03');
-    expect(progress).not.toHaveTextContent('unusual');
+    expect(progress).not.toHaveTextContent("pouco frequentes");
 
     await openWorking();
     expect(screen.getByTestId('settlement-working')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Hide the working' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Esconder o trabalho' }));
     expect(screen.queryByTestId('settlement-working')).not.toBeInTheDocument();
   });
 
@@ -167,10 +167,10 @@ describe('<SettlementBanner />', () => {
     serve(running({ balance: settlementBalance({ carried_in: '266.50', balance_out: '312.40', from_period: '2026-02' }), ledger_payments: [] }));
     renderWithProviders(<SettlementBanner period="2026-03" />);
 
-    expect(await screen.findByTestId('settlement-headline')).toHaveTextContent('Sam owes Alex £312.40');
-    expect(screen.getByTestId('settlement-headline-label')).toHaveTextContent('Outstanding at end of March 2026');
+    expect(await screen.findByTestId('settlement-headline')).toHaveTextContent("Sam deve £ 312,40 a Alex");
+    expect(screen.getByTestId('settlement-headline-label')).toHaveTextContent("No final de março de 2026");
     expect(screen.getByTestId('settlement-working-line')).toHaveTextContent(
-      'Carried in £266.50 owed by Sam · this month £45.90 owed by Sam · paid £0.00',
+      "Saldo anterior de £ 266,50 a pagar por Sam · Este mês £ 45,90 a pagar por Sam · pagou £ 0,00",
     );
     // The payments live in the working now, not in a chip.
     expect(screen.queryByText(/Payments received/)).not.toBeInTheDocument();
@@ -184,8 +184,8 @@ describe('<SettlementBanner />', () => {
       }),
     );
     renderWithProviders(<SettlementBanner period="2026-03" />);
-    expect(await screen.findByTestId('settlement-headline')).toHaveTextContent('Settled up');
-    expect(screen.getByTestId('settlement-working-line')).toHaveTextContent('Sam paid £45.90');
+    expect(await screen.findByTestId('settlement-headline')).toHaveTextContent('Acerto concluído');
+    expect(screen.getByTestId('settlement-working-line')).toHaveTextContent("Sam pagou £ 45,90");
   });
 
   it('lists every payment in the working with its date, account, description and effect', async () => {
@@ -207,21 +207,21 @@ describe('<SettlementBanner />', () => {
     await openWorking();
 
     const working = screen.getByTestId('settlement-working');
-    expect(within(working).getByText('From February 2026')).toBeInTheDocument();
+    expect(within(working).getByText("De fevereiro de 2026")).toBeInTheDocument();
     const payments = screen.getByTestId('settlement-payments');
-    expect(payments).toHaveTextContent('18 Mar 2026');
+    expect(payments).toHaveTextContent("18/03/2026");
     expect(payments).toHaveTextContent('HSBC Premier ··4471');
     expect(payments).toHaveTextContent('Transfer from Sam');
-    expect(payments).toHaveTextContent('-£100.00');
-    expect(payments).toHaveTextContent('Sam paid Alex');
+    expect(payments).toHaveTextContent("-£ 100,00");
+    expect(payments).toHaveTextContent("Sam pagou Alex");
     expect(payments).toHaveTextContent('Cash for the plumber');
-    expect(payments).toHaveTextContent('-£50.00');
+    expect(payments).toHaveTextContent("-£ 50,00");
     // The section total: £150 off what Sam owes.
-    expect(payments).toHaveTextContent('-£150.00');
-    expect(screen.getByTestId('settlement-adjustments')).toHaveTextContent('+£5.00');
-    expect(screen.getByTestId('settlement-outstanding')).toHaveTextContent('£167.40 owed by Sam');
+    expect(payments).toHaveTextContent("-£ 150,00");
+    expect(screen.getByTestId('settlement-adjustments')).toHaveTextContent("+£ 5,00");
+    expect(screen.getByTestId('settlement-outstanding')).toHaveTextContent("£ 167,40 a pagar por Sam");
     expect(screen.getByTestId('settlement-working-line')).toHaveTextContent(
-      'Sam paid £150.00 · adjusted £5.00 in Alex’s favour',
+      "Sam pagou £ 150,00 · adjusted £ 5,00 in Alex’s favour",
     );
   });
 
@@ -230,25 +230,25 @@ describe('<SettlementBanner />', () => {
     serve(() => settlement({ balance: settlementBalance({ balance_out: out }) }));
 
     const view = renderWithProviders(<SettlementBanner period="2026-03" />);
-    expect(await screen.findByTestId('settlement-headline')).toHaveTextContent('Alex owes Sam £12.00');
+    expect(await screen.findByTestId('settlement-headline')).toHaveTextContent("Alex deve £ 12,00 a Sam");
 
     view.unmount();
     out = '0.00';
     renderWithProviders(<SettlementBanner period="2026-03" />);
-    expect(await screen.findByTestId('settlement-headline')).toHaveTextContent('Settled up');
+    expect(await screen.findByTestId('settlement-headline')).toHaveTextContent('Acerto concluído');
   });
 
   it('renders the components, split ratio, due date and pending warning from the API', async () => {
     serve(settlement({ pending_review_count: 3 }));
     renderWithProviders(<SettlementBanner period="2026-03" />);
 
-    expect(await screen.findByTestId('settlement-headline')).toHaveTextContent('Sam owes Alex £45.90');
-    expect(screen.getByText(/Split 55\.6% Alex \//).closest('li')).toHaveTextContent('Split 55.6% Alex / 44.4% Sam');
-    expect(screen.getByText(/3 transactions are still pending review/)).toBeInTheDocument();
+    expect(await screen.findByTestId('settlement-headline')).toHaveTextContent("Sam deve £ 45,90 a Alex");
+    expect(screen.getByText(/Split 55\.6% Alex \//).closest('li')).toHaveTextContent("Dividir 55,6% Alex / 44,4% Sam");
+    expect(screen.getByText(/3 transactions are still pendente reexame/)).toBeInTheDocument();
     await openWorking();
-    expect(screen.getByText('Sam’s share of shared items Alex paid')).toBeInTheDocument();
-    expect(screen.getByText('Alex’s personal items on Sam’s cards')).toBeInTheDocument();
-    expect(screen.getByText('£24.10')).toBeInTheDocument();
+    expect(screen.getByText("Sam parte das rubricas partilhadas Alex pagas")).toBeInTheDocument();
+    expect(screen.getByText("Alex itens pessoais em cartões de Sam")).toBeInTheDocument();
+    expect(screen.getByText("£ 24,10")).toBeInTheDocument();
     expect(screen.queryByTestId('settlement-snapshot')).not.toBeInTheDocument();
   });
 
@@ -268,7 +268,7 @@ describe('<SettlementBanner />', () => {
     renderWithProviders(<SettlementBanner period="2026-03" />, { route: '/?period=2026-03&lines=open' });
     // The lines live inside the working, so the link opens both.
     expect(await screen.findByRole('button', { name: /^Hide \d/ })).toHaveAttribute('aria-expanded', 'true');
-    expect(screen.getByRole('button', { name: 'Hide the working' })).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('button', { name: 'Esconder o trabalho' })).toHaveAttribute('aria-expanded', 'true');
   });
 
   it('says nothing is approved yet, not "Settled up", while every line is still pending', async () => {
@@ -277,23 +277,23 @@ describe('<SettlementBanner />', () => {
       <SettlementBanner period="2026-03" periodInfo={period({ transaction_count: 3, pending_review_count: 3 })} />,
     );
 
-    expect(await screen.findByTestId('settlement-headline')).toHaveTextContent('Nothing approved yet');
-    expect(screen.queryByText('Settled up')).not.toBeInTheDocument();
+    expect(await screen.findByTestId('settlement-headline')).toHaveTextContent('Nada aprovado ainda');
+    expect(screen.queryByText('Acerto concluído')).not.toBeInTheDocument();
     expect(screen.getByTestId('settlement-awaiting')).toHaveTextContent('3 lines are waiting for review');
-    expect(screen.getByRole('link', { name: 'Review the queue' })).toHaveAttribute('href', '/review?period=2026-03');
+    expect(screen.getByRole('link', { name: 'Rever a fila' })).toHaveAttribute('href', '/review?period=2026-03');
     // The zero sums and the empty working would only dress up a figure that does not exist.
-    expect(screen.queryByText('Sam’s share of shared items Alex paid')).not.toBeInTheDocument();
+    expect(screen.queryByText("Sam parte das rubricas partilhadas Alex pagas")).not.toBeInTheDocument();
     expect(screen.queryByTestId('settlement-working')).not.toBeInTheDocument();
-    expect(screen.queryByText(/still pending review/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/still pendente reexame/)).not.toBeInTheDocument();
   });
 
-  it('still shows a carried-in balance while this month has nothing approved', async () => {
+  it('still shows a carried-in balance while Este mês has nothing approved', async () => {
     serve(nothingApproved({ balance: settlementBalance({ carried_in: '80.00', net: '0.00', balance_out: '80.00', from_period: '2026-02' }) }));
     renderWithProviders(
       <SettlementBanner period="2026-03" periodInfo={period({ transaction_count: 3, pending_review_count: 3 })} />,
     );
-    expect(await screen.findByTestId('settlement-headline')).toHaveTextContent('Sam owes Alex £80.00');
-    expect(screen.getByTestId('settlement-awaiting')).toHaveTextContent('Nothing from March 2026 is approved yet.');
+    expect(await screen.findByTestId('settlement-headline')).toHaveTextContent("Sam deve £ 80,00 a Alex");
+    expect(screen.getByTestId('settlement-awaiting')).toHaveTextContent("Nada de março de 2026 ainda está aprovado.");
   });
 
   it('keeps "Settled up" once something is approved, even with lines still pending', async () => {
@@ -302,9 +302,9 @@ describe('<SettlementBanner />', () => {
       <SettlementBanner period="2026-03" periodInfo={period({ transaction_count: 4, pending_review_count: 3 })} />,
     );
 
-    expect(await screen.findByTestId('settlement-headline')).toHaveTextContent('Settled up');
+    expect(await screen.findByTestId('settlement-headline')).toHaveTextContent('Acerto concluído');
     expect(screen.queryByTestId('settlement-awaiting')).not.toBeInTheDocument();
-    expect(screen.getByText(/3 transactions are still pending review/)).toBeInTheDocument();
+    expect(screen.getByText(/3 transactions are still pendente reexame/)).toBeInTheDocument();
     await openWorking();
     expect(screen.getByRole('button', { name: /show 0 lines/i })).toBeInTheDocument();
   });
@@ -316,7 +316,7 @@ describe('<SettlementBanner />', () => {
     const view = renderWithProviders(<SettlementBanner period="2026-03" />);
     await openWorking();
     const recorded = await screen.findByTestId('settlement-snapshot');
-    expect(recorded).toHaveTextContent('Recorded at close: Sam owes Alex £45.90 (1 Apr 2026)');
+    expect(recorded).toHaveTextContent("Salvo no encerramento: Sam deve £ 45,90 a Alex (01/04/2026)");
     expect(screen.queryByRole('note')).not.toBeInTheDocument();
 
     view.unmount();
@@ -330,7 +330,7 @@ describe('<SettlementBanner />', () => {
     serve(running({ snapshot: { ...snapshot, balance_out: '212.40' } }));
     renderWithProviders(<SettlementBanner period="2026-03" />);
     await openWorking();
-    expect(await screen.findByTestId('settlement-snapshot')).toHaveTextContent('Recorded at close: Sam owes Alex £212.40');
+    expect(await screen.findByTestId('settlement-snapshot')).toHaveTextContent("Salvo no encerramento: Sam deve £ 212,40 a Alex");
     expect(screen.queryByRole('note')).not.toBeInTheDocument();
   });
 
@@ -345,17 +345,17 @@ describe('<SettlementBanner />', () => {
     });
 
     renderWithProviders(<SettlementBanner period="2026-03" />);
-    await user.click(await screen.findByRole('button', { name: 'Record a payment' }));
-    const dialog = screen.getByRole('dialog', { name: 'Record a payment' });
+    await user.click(await screen.findByRole('button', { name: 'Registrar pagamento' }));
+    const dialog = screen.getByRole('dialog', { name: 'Registrar pagamento' });
     // Sam owes, so Sam is the one paying by default, and "the full amount" is on offer.
-    expect(within(dialog).getByLabelText('Sam paid Alex')).toBeChecked();
-    await user.click(within(dialog).getByRole('button', { name: 'The full £45.90' }));
-    expect(within(dialog).getByLabelText('Amount')).toHaveValue('45.90');
-    await user.clear(within(dialog).getByLabelText('Amount'));
-    await user.type(within(dialog).getByLabelText('Amount'), '40');
-    fireEvent.change(within(dialog).getByLabelText('Date'), { target: { value: '2026-03-20' } });
-    await user.type(within(dialog).getByLabelText('Note (optional)'), 'Bank transfer');
-    await user.click(within(dialog).getByRole('button', { name: 'Record payment' }));
+    expect(within(dialog).getByLabelText("Sam pagou Alex")).toBeChecked();
+    await user.click(within(dialog).getByRole('button', { name: "The full £ 45,90" }));
+    expect(within(dialog).getByLabelText('Valor')).toHaveValue('45.90');
+    await user.clear(within(dialog).getByLabelText('Valor'));
+    await user.type(within(dialog).getByLabelText('Valor'), '40');
+    fireEvent.change(within(dialog).getByLabelText('Data'), { target: { value: '2026-03-20' } });
+    await user.type(within(dialog).getByLabelText('Nota (opcional)'), 'Bank transfer');
+    await user.click(within(dialog).getByRole('button', { name: 'Registrar pagamento' }));
 
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     const post = calls.find((c) => c.method === 'POST');
@@ -367,7 +367,7 @@ describe('<SettlementBanner />', () => {
       note: 'Bank transfer',
     });
     expect(post?.headers.Authorization).toBe('Bearer primary-token');
-    expect(await screen.findByRole('status')).toHaveTextContent('Payment recorded: Sam paid £40.00 on 20 Mar 2026.');
+    expect(await screen.findByRole('status')).toHaveTextContent("Payment recorded: Sam pagou £ 40,00 em 20/03/2026.");
 
     const gets = () => calls.filter((c) => c.method === 'GET').length;
     await waitFor(() => expect(gets()).toBe(2));
@@ -379,18 +379,18 @@ describe('<SettlementBanner />', () => {
     serve(settlement({ balance: settlementBalance({ from_period: '2026-03' }) }));
     renderWithProviders(<SettlementBanner period="2026-03" />);
     await openWorking();
-    expect(await screen.findByTestId('settlement-working')).toHaveTextContent('Nothing earlier on record');
+    expect(await screen.findByTestId('settlement-working')).toHaveTextContent('Nada gravado anteriormente.');
   });
 
   it('refuses more than two decimal places rather than rounding them away', async () => {
     const user = userEvent.setup();
     const { calls } = serve(settlement());
     renderWithProviders(<SettlementBanner period="2026-03" />);
-    await user.click(await screen.findByRole('button', { name: 'Record a payment' }));
+    await user.click(await screen.findByRole('button', { name: 'Registrar pagamento' }));
     const dialog = screen.getByRole('dialog');
-    await user.type(within(dialog).getByLabelText('Amount'), '10.005');
-    await user.click(within(dialog).getByRole('button', { name: 'Record payment' }));
-    expect(within(dialog).getByText('Use at most two decimal places.')).toBeInTheDocument();
+    await user.type(within(dialog).getByLabelText('Valor'), '10.005');
+    await user.click(within(dialog).getByRole('button', { name: 'Registrar pagamento' }));
+    expect(within(dialog).getByText('Usar no máximo duas casas decimais.')).toBeInTheDocument();
     expect(calls.some((c) => c.method === 'POST')).toBe(false);
   });
 
@@ -398,13 +398,13 @@ describe('<SettlementBanner />', () => {
     const user = userEvent.setup();
     const { calls } = serve(settlement());
     renderWithProviders(<SettlementBanner period="2026-03" />);
-    await user.click(await screen.findByRole('button', { name: 'Record a payment' }));
+    await user.click(await screen.findByRole('button', { name: 'Registrar pagamento' }));
     const dialog = screen.getByRole('dialog');
-    await user.click(within(dialog).getByRole('button', { name: 'Record payment' }));
-    const amount = within(dialog).getByLabelText('Amount');
+    await user.click(within(dialog).getByRole('button', { name: 'Registrar pagamento' }));
+    const amount = within(dialog).getByLabelText('Valor');
     expect(amount).toHaveAttribute('aria-invalid', 'true');
     expect(amount).toHaveFocus();
-    expect(within(dialog).getByText('Enter an amount above zero.')).toBeInTheDocument();
+    expect(within(dialog).getByText('Informe um valor maior que zero.')).toBeInTheDocument();
     expect(calls.some((c) => c.method === 'POST')).toBe(false);
   });
 
@@ -416,21 +416,21 @@ describe('<SettlementBanner />', () => {
       return undefined;
     });
     renderWithProviders(<SettlementBanner period="2026-03" />);
-    await user.click(await screen.findByRole('button', { name: 'Record a payment' }));
+    await user.click(await screen.findByRole('button', { name: 'Registrar pagamento' }));
     const dialog = screen.getByRole('dialog');
-    fireEvent.change(within(dialog).getByLabelText('Date'), { target: { value: '2026-03-22' } });
-    await user.type(within(dialog).getByLabelText('Amount'), '100');
+    fireEvent.change(within(dialog).getByLabelText('Data'), { target: { value: '2026-03-22' } });
+    await user.type(within(dialog).getByLabelText('Valor'), '100');
 
     expect(within(dialog).getByRole('note')).toHaveTextContent(
-      'The ledger already has an approved settlement payment of £100.00 on 18 Mar 2026 (HSBC Premier ··4471)',
+      "The ledger already has an approved settlement payment of £ 100,00 em 18/03/2026 (HSBC Premier ··4471)",
     );
     expect(within(dialog).getByRole('note')).toHaveTextContent('count it twice');
     // The other direction is a different payment.
-    await user.click(within(dialog).getByLabelText('Alex paid Sam'));
+    await user.click(within(dialog).getByLabelText("Alex pagou Sam"));
     expect(within(dialog).queryByRole('note')).not.toBeInTheDocument();
-    await user.click(within(dialog).getByLabelText('Sam paid Alex'));
+    await user.click(within(dialog).getByLabelText("Sam pagou Alex"));
 
-    await user.click(within(dialog).getByRole('button', { name: 'Record payment' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Registrar pagamento' }));
     await waitFor(() => expect(calls.some((c) => c.method === 'POST')).toBe(true));
   });
 
@@ -442,11 +442,11 @@ describe('<SettlementBanner />', () => {
       return undefined;
     });
     renderWithProviders(<SettlementBanner period="2026-03" />);
-    await user.click(await screen.findByRole('button', { name: 'Record a payment' }));
+    await user.click(await screen.findByRole('button', { name: 'Registrar pagamento' }));
     const dialog = screen.getByRole('dialog');
-    await user.type(within(dialog).getByLabelText('Amount'), '10');
-    fireEvent.change(within(dialog).getByLabelText('Date'), { target: { value: '2026-03-20' } });
-    await user.click(within(dialog).getByRole('button', { name: 'Record payment' }));
+    await user.type(within(dialog).getByLabelText('Valor'), '10');
+    fireEvent.change(within(dialog).getByLabelText('Data'), { target: { value: '2026-03-20' } });
+    await user.click(within(dialog).getByRole('button', { name: 'Registrar pagamento' }));
     expect(await within(dialog).findByRole('alert')).toHaveTextContent('Period 2026-03 is closed.');
   });
 
@@ -459,13 +459,13 @@ describe('<SettlementBanner />', () => {
       return undefined;
     });
     renderWithProviders(<SettlementBanner period="2026-03" onChanged={onChanged} />);
-    await user.click(await screen.findByRole('button', { name: 'Set the balance' }));
-    const dialog = screen.getByRole('dialog', { name: 'Set the balance' });
-    expect(dialog).toHaveAccessibleDescription('As at the end of March 2026, who owes whom and how much?');
+    await user.click(await screen.findByRole('button', { name: 'Definir saldo' }));
+    const dialog = screen.getByRole('dialog', { name: 'Definir saldo' });
+    expect(dialog).toHaveAccessibleDescription("As at the end of março de 2026, who deve whom and how much?");
     expect(dialog).toHaveTextContent('months before it become history and are not carried forward');
-    await user.click(within(dialog).getByLabelText('Settled up (£0.00)'));
-    expect(within(dialog).queryByLabelText('Amount')).not.toBeInTheDocument();
-    await user.click(within(dialog).getByRole('button', { name: 'Set the balance' }));
+    await user.click(within(dialog).getByLabelText("Ajustado (£ 0,00)"));
+    expect(within(dialog).queryByLabelText('Valor')).not.toBeInTheDocument();
+    await user.click(within(dialog).getByRole('button', { name: 'Definir saldo' }));
 
     await waitFor(() => expect(onChanged).toHaveBeenCalledTimes(1));
     expect(calls.find((c) => c.method === 'POST')?.body).toEqual({
@@ -473,7 +473,7 @@ describe('<SettlementBanner />', () => {
       entry_date: '2026-03-31',
       amount: '0.00',
     });
-    expect(await screen.findByRole('status')).toHaveTextContent('Balance at the end of March 2026 set: Settled up.');
+    expect(await screen.findByRole('status')).toHaveTextContent("Saldo no final de março de 2026 conjunto: Settled up.");
     // The parent refreshes; the card does not refetch on its own.
     expect(calls.filter((c) => c.method === 'GET').length).toBe(1);
   });
@@ -486,12 +486,12 @@ describe('<SettlementBanner />', () => {
       return undefined;
     });
     renderWithProviders(<SettlementBanner period="2026-03" />);
-    await user.click(await screen.findByRole('button', { name: 'Set the balance' }));
+    await user.click(await screen.findByRole('button', { name: 'Definir saldo' }));
     const dialog = screen.getByRole('dialog');
-    await user.click(within(dialog).getByLabelText('Alex owes Sam'));
-    await user.type(within(dialog).getByLabelText('Amount'), '25.5');
-    await user.type(within(dialog).getByLabelText('Note (optional)'), 'Agreed');
-    await user.click(within(dialog).getByRole('button', { name: 'Set the balance' }));
+    await user.click(within(dialog).getByLabelText("Alex deve Sam"));
+    await user.type(within(dialog).getByLabelText('Valor'), '25.5');
+    await user.type(within(dialog).getByLabelText('Nota (opcional)'), 'Agreed');
+    await user.click(within(dialog).getByRole('button', { name: 'Definir saldo' }));
     await waitFor(() => expect(calls.some((c) => c.method === 'POST')).toBe(true));
     expect(calls.find((c) => c.method === 'POST')?.body).toEqual({
       kind: 'checkpoint',
@@ -516,25 +516,25 @@ describe('<SettlementBanner />', () => {
     });
     renderWithProviders(<SettlementBanner period="2026-03" />);
 
-    expect(await screen.findByText('Balance set on 31 Mar 2026')).toBeInTheDocument();
+    expect(await screen.findByText("Saldo fixado em 31/03/2026")).toBeInTheDocument();
     await openWorking();
     expect(screen.getByTestId('settlement-outstanding')).toHaveTextContent(
-      'Balance set on 31 Mar 2026: £300.00 owed by Sam (Agreed over dinner)',
+      "Saldo fixado em 31/03/2026: £ 300,00 a pagar por Sam (Agreed over dinner)",
     );
-    expect(screen.getByTestId('settlement-working-line')).toHaveTextContent('Balance set on 31 Mar 2026: £300.00 owed by Sam');
-    expect(screen.getByTestId('settlement-working')).toHaveTextContent('Not used: the balance set for this month replaces it');
+    expect(screen.getByTestId('settlement-working-line')).toHaveTextContent("Saldo fixado em 31/03/2026: £ 300,00 a pagar por Sam");
+    expect(screen.getByTestId('settlement-working')).toHaveTextContent('Não utilizado: o saldo definido para este mês substitui-o');
     // The checkpoint is not a payment or an adjustment.
     expect(screen.queryByTestId('settlement-adjustments')).not.toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: 'Set the balance' }));
-    const dialog = screen.getByRole('dialog', { name: 'Change the balance' });
-    expect(within(dialog).getByLabelText('Sam owes Alex')).toBeChecked();
-    const amount = within(dialog).getByLabelText('Amount');
+    await user.click(screen.getByRole('button', { name: 'Definir saldo' }));
+    const dialog = screen.getByRole('dialog', { name: 'Alterar o saldo' });
+    expect(within(dialog).getByLabelText("Sam deve Alex")).toBeChecked();
+    const amount = within(dialog).getByLabelText('Valor');
     expect(amount).toHaveValue('300.00');
-    expect(within(dialog).getByLabelText('Note (optional)')).toHaveValue('Agreed over dinner');
+    expect(within(dialog).getByLabelText('Nota (opcional)')).toHaveValue('Agreed over dinner');
     await user.clear(amount);
     await user.type(amount, '250');
-    await user.click(within(dialog).getByRole('button', { name: 'Save the balance' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Salvar o saldo' }));
 
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     const writes = calls.filter((c) => c.method !== 'GET').map((c) => `${c.method} ${c.url}`);
@@ -558,13 +558,13 @@ describe('<SettlementBanner />', () => {
       return undefined;
     });
     renderWithProviders(<SettlementBanner period="2026-03" />);
-    await user.click(await screen.findByRole('button', { name: 'Set the balance' }));
+    await user.click(await screen.findByRole('button', { name: 'Definir saldo' }));
     const dialog = screen.getByRole('dialog');
-    await user.click(within(dialog).getByRole('button', { name: 'Remove it' }));
-    await user.click(within(dialog).getByRole('button', { name: 'Confirm' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Remova-o' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Confirmar' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     expect(calls.filter((c) => c.method === 'DELETE').map((c) => c.url)).toEqual([`/api/settlement/entries/${checkpoint.id}`]);
-    expect(await screen.findByRole('status')).toHaveTextContent('The balance set for March 2026 was removed.');
+    expect(await screen.findByRole('status')).toHaveTextContent("O equilíbrio estabelecido para março de 2026 foi removido.");
   });
 
   it('warns when lines were approved after the balance was set, and offers to set it again', async () => {
@@ -573,20 +573,20 @@ describe('<SettlementBanner />', () => {
     renderWithProviders(<SettlementBanner period="2026-03" />);
 
     expect(
-      await screen.findByText('£20.00 approved in March 2026 since the balance was set (in Alex’s favour).'),
+      await screen.findByText("£ 20,00 approved in março de 2026 since the balance was set (in Alex’s favour)."),
     ).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Set it again' }));
-    const dialog = screen.getByRole('dialog', { name: 'Change the balance' });
-    expect(within(dialog).getByLabelText('Amount')).toHaveValue('320.00');
+    await user.click(screen.getByRole('button', { name: 'Defina de novo.' }));
+    const dialog = screen.getByRole('dialog', { name: 'Alterar o saldo' });
+    expect(within(dialog).getByLabelText('Valor')).toHaveValue('320.00');
   });
 
   it('labels a month before a later set balance as history', async () => {
     serve(settlement({ balance: settlementBalance({ before_checkpoint: true }) }));
     renderWithProviders(<SettlementBanner period="2026-03" />);
 
-    expect(await screen.findByTestId('settlement-headline')).toHaveTextContent('Sam owes Alex £45.90');
+    expect(await screen.findByTestId('settlement-headline')).toHaveTextContent("Sam deve £ 45,90 a Alex");
     expect(screen.getByTestId('settlement-headline-label')).toHaveTextContent(
-      'At the end of March 2026, before the balance was set',
+      "No final de março de 2026, antes de o saldo ser fixado",
     );
     expect(screen.getByText(/Before the balance was set in a later month: March 2026 is history, not carried forward/)).toBeInTheDocument();
   });
@@ -599,7 +599,7 @@ describe('<SettlementBanner />', () => {
     );
     renderWithProviders(<SettlementBanner period="2026-03" />);
     expect(
-      await screen.findByText('The balance was set in May 2026, so March 2026 is history, not carried forward.'),
+      await screen.findByText("O saldo foi estabelecido em maio de 2026, então março de 2026 é história, não levada adiante."),
     ).toBeInTheDocument();
   });
 
@@ -617,7 +617,7 @@ describe('<SettlementBanner />', () => {
     await screen.findByTestId('settlement-headline');
     const toggle = screen.queryByRole('button', { name: /Show the working|working/i });
     if (toggle) await user.click(toggle);
-    expect(await screen.findByText('From the balance set on 31 Jan 2026')).toBeInTheDocument();
+    expect(await screen.findByText("Do saldo fixado em 31/01/2026")).toBeInTheDocument();
   });
 
   it('deletes a payment recorded by hand after confirmation', async () => {
@@ -634,24 +634,24 @@ describe('<SettlementBanner />', () => {
     renderWithProviders(<SettlementBanner period="2026-03" />);
     await openWorking();
 
-    await user.click(await screen.findByRole('button', { name: 'Delete the payment of £50.00 on 10 Mar 2026' }));
+    await user.click(await screen.findByRole('button', { name: "Excluir the payment of £ 50,00 em 10/03/2026" }));
     expect(calls.some((c) => c.method === 'DELETE')).toBe(false);
-    await user.click(screen.getByRole('button', { name: 'Confirm' }));
+    await user.click(screen.getByRole('button', { name: 'Confirmar' }));
     await waitFor(() =>
       expect(calls.find((c) => c.method === 'DELETE')?.url).toBe(`/api/settlement/entries/${manualPayment.id}`),
     );
-    expect(await screen.findByRole('status')).toHaveTextContent('Payment removed.');
+    expect(await screen.findByRole('status')).toHaveTextContent('Pagamento removido.');
   });
 
-  it('hides the actions and the deletes from the partner', async () => {
+  it('offers settlement actions to both members', async () => {
     serve(running({ entries: [manualPayment, adjustment] }));
     renderWithProviders(<SettlementBanner period="2026-03" />, { session: secondarySession });
 
     await screen.findByTestId('settlement-headline');
     await openWorking();
     expect(screen.getByTestId('settlement-payments')).toHaveTextContent('Cash for the plumber');
-    expect(screen.queryByRole('button', { name: 'Record a payment' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Set the balance' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /^Delete / })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Registrar pagamento' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Definir saldo' })).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: /^Delete / })).toHaveLength(2);
   });
 });

@@ -26,7 +26,7 @@ users:
 # Primary   = 100,000 / 180,000 = 55.5556%
 # Secondary =  80,000 / 180,000 = 44.4444%
 settlement:
-  split_strategy: "salary_proportional" # Options: salary_proportional, equal_50_50
+  split_strategy: "salary_proportional" # Options: salary_proportional (monthly actual income), equal_50_50
   rounding_decimals: 2
   settlement_day_of_month: 1
 

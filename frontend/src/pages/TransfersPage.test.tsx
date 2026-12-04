@@ -49,14 +49,14 @@ describe('<TransfersPage /> manual match', () => {
     });
 
     renderWithProviders(<TransfersPage />);
-    await user.click(await screen.findByLabelText('Select transfer Payment to Amex for manual match'));
-    await user.click(screen.getByLabelText('Select transfer Payment received for manual match'));
+    await user.click(await screen.findByLabelText("Selecionar transfer Payment to Amex for manual match"));
+    await user.click(screen.getByLabelText("Selecionar transfer Payment received for manual match"));
     await user.click(screen.getByRole('button', { name: 'Match selected (2/2)' }));
 
     await waitFor(() => expect(calls.some((c) => c.method === 'POST')).toBe(true));
     expect(calls.find((c) => c.method === 'POST')?.body).toEqual({ buffer_id_a: ID_A, buffer_id_b: ID_B });
     expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
-    expect(await screen.findByText('The two entries were linked as one transfer.')).toBeInTheDocument();
+    expect(await screen.findByText('As duas entradas foram vinculadas como uma transferência.')).toBeInTheDocument();
   });
 
   it('asks for explicit confirmation when the amounts differ, and only then matches', async () => {
@@ -68,25 +68,25 @@ describe('<TransfersPage /> manual match', () => {
     });
 
     renderWithProviders(<TransfersPage />);
-    await user.click(await screen.findByLabelText('Select transfer Payment to Amex for manual match'));
-    await user.click(screen.getByLabelText('Select transfer Something else for manual match'));
+    await user.click(await screen.findByLabelText("Selecionar transfer Payment to Amex for manual match"));
+    await user.click(screen.getByLabelText("Selecionar transfer Something else for manual match"));
     await user.click(screen.getByRole('button', { name: 'Match selected (2/2)' }));
 
     const dialog = await screen.findByRole('alertdialog');
-    expect(dialog).toHaveTextContent('Amounts differ: -£45.90 and -£12.00 do not cancel out. Match anyway?');
+    expect(dialog).toHaveTextContent("Amounts differ: -£ 45,90 and -£ 12,00 do not cancel out. Match anyway?");
     expect(dialog).toHaveAccessibleDescription(/do not cancel out/);
     // Focus moves into the confirmation so it is announced; Cancel is the safe default.
-    expect(screen.getByRole('button', { name: 'Cancel' })).toHaveFocus();
+    expect(screen.getByRole('button', { name: 'Cancelar' })).toHaveFocus();
     expect(calls.some((c) => c.method === 'POST')).toBe(false);
 
     // Cancelling keeps the selection, sends nothing and returns focus to the trigger.
-    await user.click(screen.getByRole('button', { name: 'Cancel' }));
+    await user.click(screen.getByRole('button', { name: 'Cancelar' }));
     expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Match selected (2/2)' })).toHaveFocus();
     expect(calls.some((c) => c.method === 'POST')).toBe(false);
 
     await user.click(screen.getByRole('button', { name: 'Match selected (2/2)' }));
-    await user.click(await screen.findByRole('button', { name: 'Match anyway' }));
+    await user.click(await screen.findByRole('button', { name: 'Coincidir de qualquer forma' }));
 
     await waitFor(() => expect(calls.some((c) => c.method === 'POST')).toBe(true));
     expect(calls.find((c) => c.method === 'POST')?.body).toEqual({ buffer_id_a: ID_A, buffer_id_b: ID_C });

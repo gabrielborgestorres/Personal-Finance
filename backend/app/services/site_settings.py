@@ -258,8 +258,8 @@ class HouseholdOut(BaseModel):
     settlement_day_of_month: int
     base_currency: str
     currency_symbol: str
-    primary_ratio: float
-    secondary_ratio: float
+    primary_ratio: float | None
+    secondary_ratio: float | None
     stored: bool
 
 
@@ -359,9 +359,6 @@ def check_household(household: Household) -> Household:
             raise SiteSettingsError("incomes cannot be negative")
     if household.split_strategy not in SPLIT_STRATEGIES:
         raise SiteSettingsError("split_strategy must be salary_proportional or equal_50_50")
-    if household.split_strategy == "salary_proportional":
-        if household.users.primary.total_income_pa + household.users.secondary.total_income_pa <= 0:
-            raise SiteSettingsError("salary_proportional needs a positive combined income")
     if not 0 <= household.rounding_decimals <= 6:
         raise SiteSettingsError("rounding_decimals must be between 0 and 6")
     if not 1 <= household.settlement_day_of_month <= 28:
@@ -638,8 +635,6 @@ def apply_all(db: Session, config: AppConfig) -> AppConfig:
 
 
 def household_out(config: AppConfig, household: Household, stored: bool) -> HouseholdOut:
-    applied = apply_household(config, household)
-
     def user(role: str) -> HouseholdUserOut:
         base: UserConfig = getattr(config.users, role)
         doc: HouseholdUser = getattr(household.users, role)
@@ -657,8 +652,8 @@ def household_out(config: AppConfig, household: Household, stored: bool) -> Hous
         settlement_day_of_month=household.settlement_day_of_month,
         base_currency=household.base_currency,
         currency_symbol=household.currency_symbol,
-        primary_ratio=float(applied.primary_ratio),
-        secondary_ratio=float(applied.secondary_ratio),
+        primary_ratio=0.5 if household.split_strategy == "equal_50_50" else None,
+        secondary_ratio=0.5 if household.split_strategy == "equal_50_50" else None,
         stored=stored,
     )
 

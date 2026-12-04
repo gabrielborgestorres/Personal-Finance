@@ -11,7 +11,7 @@ interface Props {
   className?: string;
 }
 
-export function LoadingState({ label = 'Loading', fullPage = false, inline = false, rows, className = '' }: Props) {
+export function LoadingState({ label = 'Carregando', fullPage = false, inline = false, rows, className = '' }: Props) {
   if (inline) {
     return (
       <span role="status" className={cx('inline-flex items-center gap-1.5 text-xs text-ink-3', className)}>

@@ -9,7 +9,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from app.auth import require_primary
+from app.auth import require_any_role
 from app.config import AppConfig
 from app.database import get_db
 from app.deps import get_effective_config
@@ -18,7 +18,7 @@ from app.services.ask import MAX_QUESTION_LENGTH, CannotAnswer, QuerySpec
 from app.services.llm import LLMClient, LLMError, LLMUnavailable
 from app.services.providers import get_ask_llm
 
-router = APIRouter(prefix="/ask", tags=["ask"], dependencies=[Depends(require_primary)])
+router = APIRouter(prefix="/ask", tags=["ask"], dependencies=[Depends(require_any_role)])
 
 
 class AskRequest(BaseModel):
@@ -32,6 +32,7 @@ class AskOut(BaseModel):
     link: str | None
     value: Decimal | None
     count: int
+    pending_review_count: int
     rows: list[dict[str, Any]]
 
 
@@ -67,5 +68,6 @@ def ask(
         link=result.link,
         value=result.value,
         count=result.count,
+        pending_review_count=result.pending_review_count,
         rows=result.rows,
     )

@@ -9,7 +9,7 @@ export function FirstRunChecklist({ steps }: { steps: SetupStep[] }) {
   if (!setupIncomplete(steps)) return null;
   const done = steps.filter((s) => s.done).length;
   return (
-    <Card icon={Rocket} title="Get started" description={`${done} of ${steps.length} done`}>
+    <Card icon={Rocket} title="Começar" description={`${done} de ${steps.length}`}>
       <ol className="space-y-1">
         {steps.map((step) => (
           <li key={step.id} className="flex items-center gap-3 rounded-lg py-1.5 text-sm">
@@ -21,7 +21,7 @@ export function FirstRunChecklist({ steps }: { steps: SetupStep[] }) {
             {step.done ? (
               <span className="text-ink-3">
                 <span className="line-through">{step.label}</span>
-                <span className="sr-only"> (done)</span>
+                <span className="sr-only"> (acabado)</span>
               </span>
             ) : (
               <Link to={step.to} className={cx(linkBase, 'inline-flex items-center gap-1')}>

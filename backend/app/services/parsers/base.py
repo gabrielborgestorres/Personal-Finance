@@ -29,6 +29,7 @@ class ParsedTransaction:
     card_last4: str | None = None
     foreign_amount: Decimal | None = None
     foreign_currency: str | None = None
+    is_card_payment: bool = False
 
     def to_dict(self) -> dict[str, Any]:
         return {

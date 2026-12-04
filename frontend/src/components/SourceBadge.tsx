@@ -17,12 +17,12 @@ const TONES: Record<string, BadgeTone> = {
 };
 
 const LABELS: Record<string, string> = {
-  rule: 'Rule',
-  memory: 'Memory',
+  rule: 'Regra',
+  memory: 'Memória',
   llm: 'LLM',
   manual: 'Manual',
-  transfer: 'Transfer',
-  none: 'Unclassified',
+  transfer: 'Transferência',
+  none: 'Não classificado',
 };
 
 /** Who classified the row; the dot carries the colour, the label carries the meaning. */
@@ -30,7 +30,7 @@ export function SourceBadge({ source, confidence }: Props) {
   const key = source ?? 'none';
   const pct = formatConfidence(confidence);
   return (
-    <Badge tone={TONES[key] ?? 'neutral'} dot title={`Classified by ${LABELS[key] ?? key}`}>
+    <Badge tone={TONES[key] ?? 'neutral'} dot title={`Classificado por ${LABELS[key] ?? key}`}>
       {LABELS[key] ?? key}
       {pct && key !== 'none' && <span className="text-[10px] font-normal text-ink-3">{pct}</span>}
     </Badge>

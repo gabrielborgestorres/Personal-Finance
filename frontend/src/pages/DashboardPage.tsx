@@ -11,6 +11,7 @@ import { ErrorMessage } from '../components/ErrorMessage';
 import { FirstRunChecklist } from '../components/FirstRunChecklist';
 import { InvestmentCard } from '../components/InvestmentCard';
 import { LoadingState } from '../components/LoadingState';
+import { IncomeResult } from '../components/IncomeResult';
 import { MetricsSection } from '../components/MetricsSection';
 import { Notice } from '../components/Notice';
 import { PageHeader } from '../components/PageHeader';
@@ -40,8 +41,11 @@ export function pendingElsewhereNote(periods: ReadonlyArray<PeriodOut> | null, p
   if (others.length === 0) return null;
   const count = others.reduce((sum, m) => sum + m.count, 0);
   const allEarlier = period !== null && others.every((m) => m.period < period);
-  const where = `${others.length} ${allEarlier ? 'earlier' : 'other'} ${others.length === 1 ? 'month' : 'months'}`;
-  return `${formatCount(count)} ${count === 1 ? 'line' : 'lines'} still to review in ${where}`;
+  const months = others.length === 1 ? 'mês' : 'meses';
+  const where = allEarlier
+    ? `${others.length} ${months} ${others.length === 1 ? 'anterior' : 'anteriores'}`
+    : `${others.length} ${others.length === 1 ? 'outro mês' : 'outros meses'}`;
+  return `${formatCount(count)} ${count === 1 ? 'linha' : 'linhas'} com revisão pendente em ${where}`;
 }
 
 type Scope = 'month' | 'year';
@@ -49,7 +53,7 @@ type Scope = 'month' | 'year';
 /** Month / Year switch for the dashboard. */
 function ScopeToggle({ scope, onChange }: { scope: Scope; onChange: (scope: Scope) => void }) {
   return (
-    <div role="group" aria-label="Month or year" className="inline-flex rounded-xl border border-hairline bg-surface p-1 shadow-card">
+    <div role="group" aria-label="Mês ou ano" className="inline-flex rounded-xl border border-hairline bg-surface p-1 shadow-card">
       {(['month', 'year'] as const).map((s) => (
         <button
           key={s}
@@ -62,7 +66,7 @@ function ScopeToggle({ scope, onChange }: { scope: Scope; onChange: (scope: Scop
             scope === s ? 'bg-surface-3 text-ink shadow-sm' : 'text-ink-2 hover:bg-surface-2 hover:text-ink',
           )}
         >
-          {s === 'month' ? 'Month' : 'Year'}
+          {s === 'month' ? 'Mês' : 'Ano'}
         </button>
       ))}
     </div>
@@ -143,7 +147,7 @@ export function DashboardPage() {
     // min-w-0: a wide table inside a card scrolls within it instead of widening the page on a phone.
     <div className="min-w-0 space-y-6">
       <PageHeader
-        title="Dashboard"
+        title="Painel"
         description={year ? String(year) : period ? periodLabel(period) : undefined}
         actions={
           year ? (
@@ -153,7 +157,7 @@ export function DashboardPage() {
             <>
               {closed && (
                 <Badge tone="neutral" dot>
-                  Closed
+                  Fechado
                 </Badge>
               )}
               <UnmatchedTransfersLink refreshKey={refreshKey} />
@@ -171,7 +175,7 @@ export function DashboardPage() {
           role="status"
           actions={
             <button type="button" className={cx(btnSecondary, btnSmall)} onClick={() => setNoticeDismissed(true)}>
-              Dismiss
+              Dispensar
             </button>
           }
         >
@@ -182,7 +186,7 @@ export function DashboardPage() {
       {setup && <FirstRunChecklist steps={setup} />}
 
       {periods.error && <ErrorMessage message={periods.error.message} onRetry={periods.reload} />}
-      {!periods.data && !periods.error && <LoadingState label="Loading periods" />}
+      {!periods.data && !periods.error && <LoadingState label="Carregando períodos" />}
 
       {periods.data && (
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -191,7 +195,7 @@ export function DashboardPage() {
             {year ? (
               <>
                 <label htmlFor="year-select" className="sr-only">
-                  Year
+                  Ano
                 </label>
                 <select
                   id="year-select"
@@ -218,7 +222,7 @@ export function DashboardPage() {
         <p className="-mt-3 text-xs text-ink-3" data-testid="pending-elsewhere">
           {elsewhere}.{' '}
           <Link to={reviewPath(null)} className={linkBase}>
-            Review them
+            Revisar transações
           </Link>
         </p>
       )}
@@ -227,17 +231,17 @@ export function DashboardPage() {
         <Card>
           <EmptyState
             icon={Upload}
-            title="No periods yet"
+            title="Nenhum período cadastrado"
             hint={
               settingUp
-                ? 'Once the steps above are done, each month your statements cover appears here.'
-                : 'Upload a statement to get started.'
+                ? 'Após concluir as etapas acima, os meses dos extratos aparecerão aqui.'
+                : 'Importe um extrato para começar.'
             }
             action={
               settingUp ? undefined : (
                 <Link to="/upload" className={btnPrimary}>
                   <Upload className="h-4 w-4" aria-hidden="true" />
-                  Upload a statement
+                  Importar extrato
                 </Link>
               )
             }
@@ -251,6 +255,7 @@ export function DashboardPage() {
           {!year && (
             <SettlementBanner period={period} periodInfo={periodInfo} refreshKey={refreshKey} onChanged={bump} />
           )}
+          {!year && <IncomeResult period={period} refreshKey={refreshKey} />}
           <MetricsSection
             year={year}
             period={period}

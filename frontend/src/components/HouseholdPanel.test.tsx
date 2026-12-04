@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { CONFIG_DEFAULTS_MESSAGE, type HouseholdOut, type HouseholdUpdate } from '../api';
 import { ConfigProvider } from '../config/ConfigProvider';
-import { BLANK_NAME_MESSAGE, CURRENCY_CODE_MESSAGE, NO_INCOME_MESSAGE, SETTLEMENT_DAY_MESSAGE } from '../lib/household';
+import { BLANK_NAME_MESSAGE, CURRENCY_CODE_MESSAGE, SETTLEMENT_DAY_MESSAGE } from '../lib/household';
 import { household } from '../test/fixtures';
 import { fixtureConfig, jsonResponse, mockFetch, renderWithProviders, type RecordedCall } from '../test/utils';
 import { EQUAL_LABEL, HOUSEHOLD_SAVED_MESSAGE, HouseholdPanel, PROPORTIONAL_LABEL } from './HouseholdPanel';
@@ -61,8 +61,8 @@ async function renderPanel() {
   return screen.findByRole('region', { name: 'Alex' });
 }
 
-const saveButton = () => screen.getByRole('button', { name: 'Save changes' });
-const discardButton = () => screen.getByRole('button', { name: 'Discard changes' });
+const saveButton = () => screen.getByRole('button', { name: 'Salvar alterações' });
+const discardButton = () => screen.getByRole('button', { name: 'Excluir as alterações' });
 const sam = () => screen.getByRole('region', { name: 'Sam' });
 
 describe('<HouseholdPanel />', () => {
@@ -73,22 +73,22 @@ describe('<HouseholdPanel />', () => {
 
     const load = calls.find((c) => c.url === URL);
     expect(load?.headers.Authorization).toBe('Bearer primary-token');
-    expect(within(alex).getByLabelText('Name')).toHaveValue('Alex');
-    expect(within(alex).getByLabelText('Annual salary')).toHaveValue('100000');
-    expect(within(alex).getByLabelText('Other annual income')).toHaveValue('0');
-    expect(alex).toHaveTextContent('The primary user: uploads statements and reviews them.');
-    expect(within(sam()).getByLabelText('Name')).toHaveValue('Sam');
-    expect(within(sam()).getByLabelText('Annual salary')).toHaveValue('80000');
-    expect(sam()).toHaveTextContent('The partner: logs claims and settles up.');
+    expect(within(alex).getByLabelText('Nome')).toHaveValue('Alex');
+    expect(within(alex).getByLabelText('Salário anual')).toHaveValue('100000');
+    expect(within(alex).getByLabelText('Outros proveitos anuais')).toHaveValue('0');
+    expect(alex).toHaveTextContent('O usuário primário: envia extratos e as revisa.');
+    expect(within(sam()).getByLabelText('Nome')).toHaveValue('Sam');
+    expect(within(sam()).getByLabelText('Salário anual')).toHaveValue('80000');
+    expect(sam()).toHaveTextContent('O parceiro: registra as lançamentos e resolve.');
 
     expect(screen.getByRole('radio', { name: PROPORTIONAL_LABEL })).toBeChecked();
     expect(screen.getByRole('radio', { name: EQUAL_LABEL })).not.toBeChecked();
-    expect(screen.getByText('Alex 55.6% · Sam 44.4%')).toBeInTheDocument();
+    expect(screen.getByText('A página Renda mostra o rateio proporcional de cada mês.')).toBeInTheDocument();
 
-    expect(screen.getByLabelText('Settle by')).toHaveValue(1);
-    expect(screen.getByLabelText('Rounding')).toHaveValue(2);
-    expect(screen.getByLabelText('Code')).toHaveValue('GBP');
-    expect(screen.getByLabelText('Symbol')).toHaveValue('£');
+    expect(screen.getByLabelText('Resolver com')).toHaveValue(1);
+    expect(screen.getByLabelText('Arredondamento')).toHaveValue(2);
+    expect(screen.getByLabelText('Código')).toHaveValue('GBP');
+    expect(screen.getByLabelText('Símbolo')).toHaveValue('£');
 
     expect(saveButton()).toBeDisabled();
     expect(discardButton()).toBeDisabled();
@@ -110,12 +110,12 @@ describe('<HouseholdPanel />', () => {
     await renderPanel();
     expect(configFetches(calls)).toBe(1);
 
-    const salary = within(sam()).getByLabelText('Annual salary');
+    const salary = within(sam()).getByLabelText('Salário anual');
     await user.clear(salary);
     await user.type(salary, '90000');
     // The preview follows the form, not the saved figures.
-    expect(screen.getByText('Alex 52.6% · Sam 47.4%')).toBeInTheDocument();
-    const day = screen.getByLabelText('Settle by');
+    expect(screen.getByText('A página Renda mostra o rateio proporcional de cada mês.')).toBeInTheDocument();
+    const day = screen.getByLabelText('Resolver com');
     await user.clear(day);
     await user.type(day, '5');
     expect(discardButton()).toBeEnabled();
@@ -124,44 +124,26 @@ describe('<HouseholdPanel />', () => {
     await waitFor(() => expect(puts(calls)).toHaveLength(1));
     expect(puts(calls)[0].body).toEqual({ users: { secondary: { base_salary_pa: '90000.00' } }, settlement_day_of_month: 5 });
     expect(await screen.findByRole('status')).toHaveTextContent(HOUSEHOLD_SAVED_MESSAGE);
-    expect(within(sam()).getByLabelText('Annual salary')).toHaveValue('90000');
+    expect(within(sam()).getByLabelText('Salário anual')).toHaveValue('90000');
     expect(saveButton()).toBeDisabled();
     await waitFor(() => expect(configFetches(calls)).toBe(2));
   });
 
-  it('previews 50–50, and refuses a proportional split with no income to go on', async () => {
+  it('previews equal allocation and saves proportional allocation with no annual income', async () => {
     const user = userEvent.setup();
     const { calls } = mockHousehold(household());
-
     const alex = await renderPanel();
     await user.click(screen.getByRole('radio', { name: EQUAL_LABEL }));
-    expect(screen.getByText('Alex 50.0% · Sam 50.0%')).toBeInTheDocument();
-    expect(saveButton()).toBeEnabled();
+    expect(screen.getByText("Alex 50,0% · Sam 50,0%")).toBeInTheDocument();
 
     await user.click(screen.getByRole('radio', { name: PROPORTIONAL_LABEL }));
-    expect(screen.getByText('Alex 55.6% · Sam 44.4%')).toBeInTheDocument();
-    expect(saveButton()).toBeDisabled();
-
-    await user.clear(within(alex).getByLabelText('Annual salary'));
-    await user.clear(within(sam()).getByLabelText('Annual salary'));
-    expect(screen.getByText(NO_INCOME_MESSAGE)).toBeInTheDocument();
-    // Save points at the split the incomes cannot support rather than sending it.
-    await user.click(saveButton());
-    const proportional = screen.getByRole('radio', { name: PROPORTIONAL_LABEL });
-    expect(proportional).toHaveFocus();
-    expect(proportional).toHaveAttribute('aria-invalid', 'true');
-    expect(proportional).toHaveAccessibleDescription(expect.stringContaining(NO_INCOME_MESSAGE));
-    expect(puts(calls)).toHaveLength(0);
-
-    // 50–50 needs no incomes, so the same form saves.
-    await user.click(screen.getByRole('radio', { name: EQUAL_LABEL }));
-    expect(screen.queryByText(NO_INCOME_MESSAGE)).not.toBeInTheDocument();
-    expect(screen.getByText('Alex 50.0% · Sam 50.0%')).toBeInTheDocument();
+    await user.clear(within(alex).getByLabelText('Salário anual'));
+    await user.clear(within(sam()).getByLabelText('Salário anual'));
+    expect(screen.getByText('A página Renda mostra o rateio proporcional de cada mês.')).toBeInTheDocument();
     await user.click(saveButton());
     await waitFor(() => expect(puts(calls)).toHaveLength(1));
     expect(puts(calls)[0].body).toEqual({
       users: { primary: { base_salary_pa: '0.00' }, secondary: { base_salary_pa: '0.00' } },
-      split_strategy: 'equal_50_50',
     });
   });
 
@@ -170,20 +152,20 @@ describe('<HouseholdPanel />', () => {
     const { calls } = mockHousehold(household());
 
     const alex = await renderPanel();
-    const name = within(alex).getByLabelText('Name');
+    const name = within(alex).getByLabelText('Nome');
     await user.clear(name);
     expect(within(alex).getByText(BLANK_NAME_MESSAGE)).toBeInTheDocument();
     expect(name).toHaveAttribute('aria-invalid', 'true');
     await user.click(saveButton());
     expect(name).toHaveFocus();
     // The preview falls back to a role while the name is blank.
-    expect(screen.getByText('Primary 55.6% · Sam 44.4%')).toBeInTheDocument();
+    expect(screen.getByText('A página Renda mostra o rateio proporcional de cada mês.')).toBeInTheDocument();
     await user.type(name, 'Alexandra');
     expect(within(alex).queryByText(BLANK_NAME_MESSAGE)).not.toBeInTheDocument();
-    expect(screen.getByText('Alexandra 55.6% · Sam 44.4%')).toBeInTheDocument();
+    expect(screen.getByText('A página Renda mostra o rateio proporcional de cada mês.')).toBeInTheDocument();
     expect(saveButton()).toBeEnabled();
 
-    const day = screen.getByLabelText('Settle by');
+    const day = screen.getByLabelText('Resolver com');
     await user.clear(day);
     await user.type(day, '31');
     expect(screen.getByText(SETTLEMENT_DAY_MESSAGE)).toBeInTheDocument();
@@ -193,7 +175,7 @@ describe('<HouseholdPanel />', () => {
     await user.type(day, '1');
     expect(screen.queryByText(SETTLEMENT_DAY_MESSAGE)).not.toBeInTheDocument();
 
-    const code = screen.getByLabelText('Code');
+    const code = screen.getByLabelText('Código');
     await user.clear(code);
     await user.type(code, 'gb');
     expect(code).toHaveValue('GB');
@@ -224,7 +206,7 @@ describe('<HouseholdPanel />', () => {
     });
 
     await renderPanel();
-    const name = within(sam()).getByLabelText('Name');
+    const name = within(sam()).getByLabelText('Nome');
     await user.clear(name);
     await user.type(name, longName);
     await user.click(saveButton());
@@ -244,7 +226,7 @@ describe('<HouseholdPanel />', () => {
 
     await user.clear(name);
     await user.type(name, 'Sam');
-    const code = screen.getByLabelText('Code');
+    const code = screen.getByLabelText('Código');
     await user.clear(code);
     await user.type(code, 'GBX');
     await user.click(saveButton());
@@ -277,7 +259,7 @@ describe('<HouseholdPanel />', () => {
     await user.click(screen.getByRole('radio', { name: EQUAL_LABEL }));
     await user.click(saveButton());
 
-    const saving = await screen.findByRole('button', { name: 'Saving…' });
+    const saving = await screen.findByRole('button', { name: 'Salvando…' });
     expect(saving).toBeDisabled();
     expect(saving.querySelector('svg.animate-spin')).not.toBeNull();
 
@@ -291,28 +273,28 @@ describe('<HouseholdPanel />', () => {
     const { calls } = mockHousehold(household());
 
     const alex = await renderPanel();
-    const name = within(alex).getByLabelText('Name');
+    const name = within(alex).getByLabelText('Nome');
     await user.clear(name);
     await user.type(name, 'Alexandra');
-    const symbol = screen.getByLabelText('Symbol');
+    const symbol = screen.getByLabelText('Símbolo');
     await user.clear(symbol);
     await user.type(symbol, '€');
     expect(saveButton()).toBeEnabled();
 
     await user.click(discardButton());
 
-    expect(within(alex).getByLabelText('Name')).toHaveValue('Alex');
-    expect(screen.getByLabelText('Symbol')).toHaveValue('£');
+    expect(within(alex).getByLabelText('Nome')).toHaveValue('Alex');
+    expect(screen.getByLabelText('Símbolo')).toHaveValue('£');
     expect(saveButton()).toBeDisabled();
     expect(discardButton()).toBeDisabled();
 
     // A change that cannot be sent can still be put back.
-    await user.clear(within(alex).getByLabelText('Name'));
+    await user.clear(within(alex).getByLabelText('Nome'));
     // Save stays pressable too, and would point at the blank name.
     expect(saveButton()).toBeEnabled();
     expect(discardButton()).toBeEnabled();
     await user.click(discardButton());
-    expect(within(alex).getByLabelText('Name')).toHaveValue('Alex');
+    expect(within(alex).getByLabelText('Nome')).toHaveValue('Alex');
     expect(within(alex).queryByText(BLANK_NAME_MESSAGE)).not.toBeInTheDocument();
     expect(puts(calls)).toHaveLength(0);
   });
@@ -331,7 +313,7 @@ describe('<HouseholdPanel />', () => {
     renderWithProviders(<HouseholdPanel />);
 
     expect(await screen.findByRole('alert')).toHaveTextContent('database unavailable');
-    await user.click(screen.getByRole('button', { name: 'Retry' }));
+    await user.click(screen.getByRole('button', { name: 'Tentar novamente' }));
 
     expect(await screen.findByRole('region', { name: 'Alex' })).toBeInTheDocument();
     expect(calls.filter((c) => c.url === URL)).toHaveLength(2);

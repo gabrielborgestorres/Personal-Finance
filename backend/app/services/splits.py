@@ -34,7 +34,7 @@ from sqlalchemy.orm import Session
 from app.config import CLAIM_TYPES, AppConfig
 from app.models import Transaction
 from app.schemas import SplitPartIn
-from app.services import settlement
+from app.services import income, settlement
 
 MIN_PARTS = 2
 MAX_PARTS = 20
@@ -121,9 +121,10 @@ def split_transaction(
     txn.parts = []
     db.flush()
 
+    basis = income.resolve(db, config, txn.period_key or "")
     new_parts: list[Transaction] = []
     for index, part in enumerate(cleaned):
-        alloc_p, alloc_s = settlement.allocate(part.amount, part.claim_type, owner, config)
+        alloc_p, alloc_s = settlement.period_shares(part.amount, part.claim_type, owner, config, basis)
         new_parts.append(
             Transaction(
                 period_key=txn.period_key,

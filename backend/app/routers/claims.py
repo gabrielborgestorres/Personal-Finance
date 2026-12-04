@@ -8,13 +8,13 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.auth import Role, require_any_role
+from app.auth import require_any_role
 from app.config import AppConfig
 from app.database import get_db
 from app.deps import get_effective_config
-from app.models import LedgerPeriod, PartnerClaim
+from app.models import PartnerClaim
 from app.schemas import ClaimCreate, ClaimOut
-from app.services import settlement
+from app.services import income, settlement
 from app.services.periods import (
     PERIOD_KEY_RE,
     PeriodClosedError,
@@ -42,17 +42,13 @@ def earliest_claim_date(today: date) -> date:
     return date(year, month, min(today.day, calendar.monthrange(year, month)[1]))
 
 
-@router.post("", response_model=ClaimOut, status_code=status.HTTP_201_CREATED)
+@router.post("", response_model=ClaimOut, status_code=status.HTTP_201_CREATED, dependencies=[Depends(require_any_role)])
 def create_claim(
     body: ClaimCreate,
-    role: Role = Depends(require_any_role),
     db: Session = Depends(get_db),
     config: AppConfig = Depends(get_effective_config),
 ) -> PartnerClaim:
-    if role == "secondary":
-        paid_by = config.secondary_user_id
-    else:
-        paid_by = body.paid_by or config.secondary_user_id
+    paid_by = body.paid_by or config.secondary_user_id
     if paid_by not in config.user_ids:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "paid_by must be a configured user")
     today = date.today()
@@ -70,7 +66,8 @@ def create_claim(
     amount = settlement.quantize(body.amount, config.settlement.rounding_decimals)
     if amount <= 0:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "amount must round to a positive value")
-    primary_owes, secondary_owes = settlement.claim_shares(amount, body.claim_type, paid_by, config)
+    basis = income.resolve(db, config, period_key)
+    primary_owes, secondary_owes = settlement.period_shares(amount, body.claim_type, paid_by, config, basis)
     claim = PartnerClaim(
         period_key=period_key,
         claim_date=body.claim_date,
@@ -95,7 +92,8 @@ def list_claims(
     settled: bool | None = Query(default=None),
     limit: int = Query(default=200, ge=1, le=1000),
     db: Session = Depends(get_db),
-) -> list[PartnerClaim]:
+    config: AppConfig = Depends(get_effective_config),
+) -> list[ClaimOut]:
     stmt = select(PartnerClaim)
     if period:
         if not PERIOD_KEY_RE.match(period):
@@ -104,24 +102,30 @@ def list_claims(
     if settled is not None:
         stmt = stmt.where(PartnerClaim.is_settled.is_(settled))
     stmt = stmt.order_by(PartnerClaim.claim_date.desc(), PartnerClaim.created_at.desc()).limit(limit)
-    return list(db.scalars(stmt).all())
+    allocations: dict[str, income.Basis] = {}
+    values = []
+    for claim in db.scalars(stmt):
+        value = ClaimOut.model_validate(claim)
+        if claim.period_key and claim.claim_type == "shared_proportional":
+            if claim.period_key not in allocations:
+                allocations[claim.period_key] = income.resolve(db, config, claim.period_key)
+            value.primary_owes, value.secondary_owes = settlement.booked_claim_shares(
+                claim, config, allocations[claim.period_key]
+            )
+        values.append(value)
+    return values
 
 
-@router.delete("/{claim_id}", status_code=status.HTTP_204_NO_CONTENT)
+@router.delete("/{claim_id}", status_code=status.HTTP_204_NO_CONTENT, dependencies=[Depends(require_any_role)])
 def delete_claim(
     claim_id: uuid.UUID,
-    role: Role = Depends(require_any_role),
     db: Session = Depends(get_db),
-    config: AppConfig = Depends(get_effective_config),
 ) -> Response:
     claim = db.get(PartnerClaim, claim_id)
     if claim is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "claim not found")
-    if role == "secondary" and (claim.paid_by != config.secondary_user_id or claim.is_settled):
-        raise HTTPException(status.HTTP_403_FORBIDDEN, "secondary users may only delete their own unsettled claims")
-    period = db.get(LedgerPeriod, claim.period_key) if claim.period_key else None
-    if period is not None and period.is_closed:
-        raise HTTPException(status.HTTP_409_CONFLICT, f"period {claim.period_key} is closed; reopen it first")
+    if claim.period_key:
+        ensure_open(db, claim.period_key)
     db.delete(claim)
     db.flush()
     # A claim typed with the wrong month created its period; do not leave the empty month behind.

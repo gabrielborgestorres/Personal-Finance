@@ -49,7 +49,7 @@ function SortHeading({
             active && 'text-ink',
             focusRing,
           )}
-          title={`Sort by ${label.toLowerCase()}`}
+          title={`Ordenar por ${label.toLowerCase()}`}
         >
           {label}
           {active && <Arrow className="h-3 w-3" aria-hidden="true" />}
@@ -89,8 +89,8 @@ export function TransactionTable({
     return (
       <EmptyState
         icon={SearchX}
-        title="No transactions match these filters"
-        hint="Try a wider period, another account, or clear the search."
+        title="Nenhuma transação corresponde a estes filtros"
+        hint="Tente um período mais amplo, outra conta, ou limpe a pesquisa."
       />
     );
   }
@@ -99,22 +99,22 @@ export function TransactionTable({
       <table className={tableLayout}>
         <thead className="hidden sm:table-header-group">
           <tr>
-            <SortHeading label="Transaction" by="merchant" sort={sort} onSort={onSort} />
+            <SortHeading label="Transação" by="merchant" sort={sort} onSort={onSort} />
             <th scope="col" className={thBase}>
-              Status
+              Situação
             </th>
-            <SortHeading label="Amount" by="amount" sort={sort} onSort={onSort} align="right" />
+            <SortHeading label="Valor" by="amount" sort={sort} onSort={onSort} align="right" />
             <th scope="col" className={thBase}>
-              Category
-            </th>
-            <th scope="col" className={thBase}>
-              Claim type
-            </th>
-            <th scope="col" className={cx(thBase, 'text-center')} title="Internal transfer: money moving between your own accounts">
-              Transfer
+              Categoria
             </th>
             <th scope="col" className={thBase}>
-              <span className="sr-only">Actions</span>
+              Tipo de rateio
+            </th>
+            <th scope="col" className={cx(thBase, 'text-center')} title="Transferência interna: dinheiro que circula entre as suas próprias contas">
+              Transferência
+            </th>
+            <th scope="col" className={thBase}>
+              <span className="sr-only">Ações</span>
             </th>
           </tr>
         </thead>

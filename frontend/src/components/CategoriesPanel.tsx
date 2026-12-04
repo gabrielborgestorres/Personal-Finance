@@ -23,13 +23,13 @@ import { Field } from './Field';
 import { LoadingState } from './LoadingState';
 import { Notice } from './Notice';
 
-export const ORDER_DESCRIPTION = 'In the order the category menus show them; the part before the colon is the group.';
-export const ADD_HINT = 'Group:Name, e.g. Bills:Phone. The part before the colon groups it with its neighbours.';
-export const DUPLICATE_MESSAGE = 'That category is already in the list.';
-export const RENAME_NOTE = 'Renames it everywhere: transactions, remembered merchants and rules.';
-export const ALWAYS_KEPT_TITLE = 'Always kept: lines nothing classifies land here.';
-export const EMOJI_HINT = 'Shown before the group in the category menus; leave it empty for none.';
-export const CONFIG_STALE_MESSAGE = 'Saved, but the category menus elsewhere could not be refreshed';
+export const ORDER_DESCRIPTION = 'Na ordem que os menus de categoria mostrar-lhes; a parte antes do cólon é o grupo.';
+export const ADD_HINT = 'Grupo: Nome, por exemplo Bills:Phone. A parte antes do cólon agrupa-o com seus vizinhos.';
+export const DUPLICATE_MESSAGE = 'Essa categoria já está na lista.';
+export const RENAME_NOTE = 'Renomeia-o em toda parte: transações, estabelecimentos lembrados e regras.';
+export const ALWAYS_KEPT_TITLE = 'Sempre guardado: linhas nada classifica terra aqui.';
+export const EMOJI_HINT = 'Mostrado antes do grupo nos menus de categoria; deixe- o vazio para nenhum.';
+export const CONFIG_STALE_MESSAGE = 'Salvo, mas os menus de categoria não puderam ser atualizados';
 
 // ---------------------------------------------------------------------------
 // Pieces
@@ -65,7 +65,7 @@ function RenameForm({ name, busy, error, onSave, onCancel }: RenameFormProps) {
   return (
     <form onSubmit={submit} className="min-w-0 flex-1 basis-full">
       <label htmlFor={id} className="sr-only">
-        New name for {name}
+        Novo nome para {name}
       </label>
       <div className="flex flex-wrap items-center gap-2">
         <input
@@ -84,11 +84,11 @@ function RenameForm({ name, busy, error, onSave, onCancel }: RenameFormProps) {
         />
         <button type="submit" className={cx(btnPrimary, btnSmall)} disabled={!canSave}>
           <Check className="h-3.5 w-3.5" aria-hidden="true" />
-          {busy ? 'Renaming…' : 'Save'}
+          {busy ? 'Renomeando…' : 'Salvar'}
         </button>
         <button type="button" className={cx(btnSecondary, btnSmall)} disabled={busy} onClick={onCancel}>
           <X className="h-3.5 w-3.5" aria-hidden="true" />
-          Cancel
+          Cancelar
         </button>
       </div>
       <p id={`${id}-note`} className={cx('mt-1.5 text-xs', error ? 'text-critical-ink' : 'text-ink-3')} role={error ? 'alert' : undefined}>
@@ -135,7 +135,7 @@ function EmojiField({ group, saved, placeholder, busy, onSave }: EmojiFieldProps
       <input
         type="text"
         className={cx(inputCompact, 'w-12 px-1 text-center text-base')}
-        aria-label={`Emoji for ${name}`}
+        aria-label={`Emoji para ${name}`}
         title={EMOJI_HINT}
         value={draft ?? saved}
         placeholder={placeholder}
@@ -151,14 +151,14 @@ function EmojiField({ group, saved, placeholder, busy, onSave }: EmojiFieldProps
         <button
           type="button"
           className={cx(btnGhost, btnSmall, 'h-8 px-2')}
-          aria-label={`Clear the emoji for ${name}`}
+          aria-label={`Limpar o emoji para ${name}`}
           disabled={busy}
           onClick={() => {
             setDraft(null);
             onSave('');
           }}
         >
-          Clear
+          Limpar
         </button>
       )}
     </span>
@@ -203,14 +203,14 @@ function CategoryRow({ category, index, count, busy, editing, error, onMove, onR
           <div className="flex items-center gap-1">
             {protectedRow && (
               <Badge tone="neutral" title={ALWAYS_KEPT_TITLE}>
-                Always kept
+                Sempre guardado
               </Badge>
             )}
             <button
               type="button"
               className={btnIcon}
-              aria-label={`Move ${label} up`}
-              title="Move up"
+              aria-label={`Mover ${label} para cima`}
+              title="Subir"
               disabled={busy || index === 0}
               onClick={() => onMove(-1)}
             >
@@ -219,8 +219,8 @@ function CategoryRow({ category, index, count, busy, editing, error, onMove, onR
             <button
               type="button"
               className={btnIcon}
-              aria-label={`Move ${label} down`}
-              title="Move down"
+              aria-label={`Mover ${label} para baixo`}
+              title="Mover para baixo"
               disabled={busy || index === count - 1}
               onClick={() => onMove(1)}
             >
@@ -228,11 +228,11 @@ function CategoryRow({ category, index, count, busy, editing, error, onMove, onR
             </button>
             {!protectedRow && (
               <>
-                <button type="button" className={btnIcon} aria-label={`Rename ${name}`} title="Rename" disabled={busy} onClick={onRename}>
+                <button type="button" className={btnIcon} aria-label={`Renomear ${name}`} title="Renomear" disabled={busy} onClick={onRename}>
                   <Pencil className="h-4 w-4" aria-hidden="true" />
                 </button>
                 <ConfirmButton
-                  confirmLabel={`Remove ${name}?`}
+                  confirmLabel={`Remover ${name}?`}
                   onConfirm={onRemove}
                   tone="danger"
                   icon={Trash2}
@@ -240,7 +240,7 @@ function CategoryRow({ category, index, count, busy, editing, error, onMove, onR
                   disabled={busy || inUse}
                   title={inUse ? inUseTitle(category.in_use) : undefined}
                 >
-                  {`Remove ${name}`}
+                  {`Remover ${name}`}
                 </ConfirmButton>
               </>
             )}
@@ -336,11 +336,11 @@ export function CategoriesPanel() {
 
   if (!data) {
     return (
-      <Card icon={Tags} title="Categories">
+      <Card icon={Tags} title="Categorias">
         {loadError ? (
           <ErrorMessage message={loadError} onRetry={() => setAttempt((a) => a + 1)} />
         ) : (
-          <LoadingState label="Loading the categories" rows={4} />
+          <LoadingState label="Carregando as categorias" rows={4} />
         )}
       </Card>
     );
@@ -358,7 +358,7 @@ export function CategoriesPanel() {
   async function remove(name: string) {
     setRowError(name, null);
     const ok = await apply(() => api.updateCategories(names.filter((n) => n !== name)), (message) => setRowError(name, message));
-    if (ok) setNotice(`Removed ${name}.`);
+    if (ok) setNotice(`Removido ${name}.`);
   }
 
   async function rename(from: string, to: string) {
@@ -366,7 +366,7 @@ export function CategoriesPanel() {
     const ok = await apply(() => api.renameCategory(from, to), (message) => setRowError(from, message));
     if (ok) {
       setEditing(null);
-      setNotice(`Renamed ${from} to ${to} everywhere.`);
+      setNotice(`Mudou o nome de ${from} para ${to} em todo o lado.`);
     }
   }
 
@@ -377,7 +377,7 @@ export function CategoriesPanel() {
     const wanted = { ...(data?.emojis ?? {}), [group]: emoji };
     const emojis = Object.fromEntries(Object.entries(wanted).filter(([g, e]) => e !== (defaults[g] ?? '')));
     const ok = await apply(() => api.updateCategories(names, emojis), setError);
-    if (ok) setNotice(emoji ? `Saved ${emoji} for ${groupLabel(group)}.` : `Removed the emoji for ${groupLabel(group)}.`);
+    if (ok) setNotice(emoji ? `Salvo ${emoji} para ${groupLabel(group)}.` : `Removeu o emoji para ${groupLabel(group)}.`);
   }
 
   function emojiFor(group: string) {
@@ -404,7 +404,7 @@ export function CategoriesPanel() {
     const ok = await apply(() => api.updateCategories([...names, trimmedNew]), setAddProblem);
     if (ok) {
       setNewName('');
-      setNotice(`Added ${trimmedNew}.`);
+      setNotice(`Adicionado ${trimmedNew}.`);
     }
   }
 
@@ -413,16 +413,16 @@ export function CategoriesPanel() {
   return (
     <div className="space-y-6">
       {!data.stored && (
-        <Notice tone="neutral" aria-label="Categories defaults">
+        <Notice tone="neutral" aria-label="Categorias por omissão">
           {CONFIG_DEFAULTS_MESSAGE}
         </Notice>
       )}
       <Card
         flush
         icon={Tags}
-        title="Categories"
+        title="Categorias"
         description={ORDER_DESCRIPTION}
-        actions={busy ? <LoadingState inline label="Saving" /> : undefined}
+        actions={busy ? <LoadingState inline label="Salvando" /> : undefined}
       >
         {(error || syncError || notice) && (
           <div className="space-y-2 px-5 pt-4 sm:px-6">
@@ -437,10 +437,10 @@ export function CategoriesPanel() {
         )}
         <div className="divide-y divide-hairline">
           {runs.map((run) => (
-            <section key={`${run.group}-${run.items[0].index}`} className="px-5 py-3 sm:px-6" aria-label={run.grouped ? run.group : undefined}>
+            <section key={`${run.group}-${run.items[0].index}`} className="px-5 py-3 sm:px-6" aria-label={run.grouped ? categoryLabel(run.group) : undefined}>
               {run.grouped && (
                 <div className="flex items-center gap-3">
-                  <h3 className={eyebrow}>{run.group}</h3>
+                  <h3 className={eyebrow}>{categoryLabel(run.group)}</h3>
                   {emojiFor(run.group)}
                 </div>
               )}
@@ -473,13 +473,13 @@ export function CategoriesPanel() {
           ))}
         </div>
         <form onSubmit={add} noValidate className="border-t border-hairline px-5 py-4 sm:px-6">
-          <Field id={addId} label="New category" help={ADD_HINT} problem={addProblem ?? undefined}>
+          <Field id={addId} label="Nova categoria" help={ADD_HINT} problem={addProblem ?? undefined}>
             <div className="flex flex-wrap items-center gap-2">
               <input
                 id={addId}
                 type="text"
                 className={cx(inputBase, 'min-w-0 flex-1 basis-48', addProblem && inputInvalid)}
-                placeholder="e.g. Bills:Phone…"
+                placeholder="Por exemplo, Bills:Telefone…"
                 value={newName}
                 autoComplete="off"
                 spellCheck={false}
@@ -493,7 +493,7 @@ export function CategoriesPanel() {
               />
               <button type="submit" className={btnPrimary} disabled={!canAdd}>
                 <Plus className="h-4 w-4" aria-hidden="true" />
-                Add category
+                Adicionar categoria
               </button>
             </div>
           </Field>

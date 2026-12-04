@@ -18,7 +18,7 @@ from app.models import StatementUpload, Transaction, TransferBuffer
 from app.services import transfers
 from app.services.statement_uploads import LEGACY_AMBIGUOUS
 from tests.conftest import requires_db
-from tests.factories import make_transaction
+from tests.factories import make_transaction, seed_monthly_income
 from tests.fixtures import generate
 from tests.test_api import find, keyword_llm, list_txns, upload
 
@@ -125,7 +125,11 @@ def test_deleting_an_upload_removes_its_lines_parts_mirrors_and_buffer_rows(
 
 
 @requires_db
-def test_deleting_an_upload_is_refused_while_a_period_is_closed(client, primary_headers, llm_stub, fx):
+def test_deleting_an_upload_is_refused_while_a_period_is_closed(
+    client, primary_headers, llm_stub, fx, seeded_db, config
+):
+    seed_monthly_income(seeded_db, config, '2026-06')
+    seeded_db.commit()
     resp = upload(client, primary_headers, fx["energy_history_csv"], account_id="acc_checking_hsbc")
     assert resp.status_code == 200, resp.text
     upload_id = resp.json()["upload_id"]
@@ -155,9 +159,9 @@ def test_unknown_upload_and_roles(client, primary_headers, secondary_headers, ll
 
     resp = upload(client, primary_headers, fx["energy_history_csv"], account_id="acc_checking_hsbc")
     upload_id = resp.json()["upload_id"]
-    assert client.delete(f"/api/statements/{upload_id}", headers=secondary_headers).status_code == 403
-    assert client.get("/api/statements", headers=secondary_headers).status_code == 403
-    assert len(list_txns(client, primary_headers)) == 4
+    assert client.get("/api/statements", headers=secondary_headers).status_code == 200
+    assert client.delete(f"/api/statements/{upload_id}", headers=secondary_headers).status_code == 204
+    assert list_txns(client, primary_headers) == []
 
 
 @requires_db

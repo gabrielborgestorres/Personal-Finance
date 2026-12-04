@@ -3,7 +3,7 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
-from app.auth import require_primary
+from app.auth import require_any_role
 from app.config import AppConfig
 from app.database import get_db
 from app.deps import get_effective_config
@@ -11,7 +11,7 @@ from app.schemas import InvestmentSummary, MetricsOut, TrendPoint, YearMetricsOu
 from app.services import metrics
 from app.services.periods import PERIOD_KEY_RE
 
-router = APIRouter(prefix="/metrics", tags=["metrics"], dependencies=[Depends(require_primary)])
+router = APIRouter(prefix="/metrics", tags=["metrics"], dependencies=[Depends(require_any_role)])
 
 
 # NB: the literal routes must be declared before "/{period_key}".

@@ -113,6 +113,7 @@ DEFAULT_CATEGORY_EMOJIS: dict[str, str] = {
 
 UNCATEGORIZED = "Uncategorized"
 TRANSFER_CATEGORY_PREFIX = "Transfers:"
+INCOME_CATEGORY_PREFIX = "Income:"
 
 # The users a database is created with when there is no config.yaml. Every row
 # names one of these ids, so they never change afterwards; the names do.
@@ -366,9 +367,6 @@ class AppConfig(BaseModel):
                 )
         if UNCATEGORIZED not in self.categories:
             self.categories.append(UNCATEGORIZED)
-        if self.settlement.split_strategy == "salary_proportional":
-            if self.users.primary.total_income_pa + self.users.secondary.total_income_pa <= 0:
-                raise ConfigError("salary_proportional split requires a positive combined income")
         return self
 
     # ----- derived values ---------------------------------------------------
@@ -488,8 +486,8 @@ class AppConfig(BaseModel):
             },
             "split": {
                 "strategy": self.settlement.split_strategy,
-                "primary_ratio": float(self.primary_ratio),
-                "secondary_ratio": float(self.secondary_ratio),
+                "primary_ratio": 0.5 if self.settlement.split_strategy == "equal_50_50" else None,
+                "secondary_ratio": 0.5 if self.settlement.split_strategy == "equal_50_50" else None,
                 "rounding_decimals": self.settlement.rounding_decimals,
                 "settlement_day_of_month": self.settlement.settlement_day_of_month,
             },

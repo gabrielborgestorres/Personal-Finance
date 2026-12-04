@@ -11,19 +11,19 @@ describe('<ClaimTypeHelp />', () => {
     const user = userEvent.setup();
     renderWithProviders(<ClaimTypeHelp />);
 
-    const toggle = screen.getByRole('button', { name: 'What do the claim types mean?' });
+    const toggle = screen.getByRole('button', { name: 'O que significam os tipos de lançamento?' });
     expect(toggle).toHaveAttribute('aria-expanded', 'false');
-    expect(screen.queryByRole('region', { name: 'What the claim types mean' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'O que significam os tipos de lançamentos' })).not.toBeInTheDocument();
 
     await user.click(toggle);
-    const panel = screen.getByRole('region', { name: 'What the claim types mean' });
+    const panel = screen.getByRole('region', { name: 'O que significam os tipos de lançamentos' });
     expect(toggle).toHaveAttribute('aria-expanded', 'true');
-    expect(within(panel).getByText("The card holder's own spending. Nothing to settle, unless someone else pays that card's bill.")).toBeInTheDocument();
-    expect(within(panel).getByText("Only Alex's, whoever paid. If Sam paid, Alex pays Sam back in full.")).toBeInTheDocument();
+    expect(within(panel).getByText("Não há nada a resolver, a não ser que alguém pague a conta do cartão.")).toBeInTheDocument();
+    expect(within(panel).getByText("Despesa de Alex. Se Sam pagou, Alex reembolsa todo o valor a Sam.")).toBeInTheDocument();
     expect(panel).toHaveTextContent(`£20 of Alex's on Sam's card is "Alex's personal item": Alex pays Sam back £20.`);
 
-    await user.click(within(panel).getByRole('button', { name: 'Close the explanation' }));
-    expect(screen.queryByRole('region', { name: 'What the claim types mean' })).not.toBeInTheDocument();
+    await user.click(within(panel).getByRole('button', { name: 'Fechar a explicação' }));
+    expect(screen.queryByRole('region', { name: 'O que significam os tipos de lançamentos' })).not.toBeInTheDocument();
   });
 
   it('opens by itself the first time as a tip, and "Got it" puts it away for good', async () => {
@@ -31,15 +31,15 @@ describe('<ClaimTypeHelp />', () => {
     localStorage.removeItem(TIP);
     const { unmount } = renderWithProviders(<ClaimTypeHelp tipKey="claim-types" />);
 
-    const panel = screen.getByRole('region', { name: 'What the claim types mean' });
-    expect(panel).toHaveTextContent('Before you start: the claim type decides who pays for a line.');
-    await user.click(within(panel).getByRole('button', { name: 'Got it' }));
-    expect(screen.queryByRole('region', { name: 'What the claim types mean' })).not.toBeInTheDocument();
+    const panel = screen.getByRole('region', { name: 'O que significam os tipos de lançamentos' });
+    expect(panel).toHaveTextContent('Antes de começar: o tipo de lançamento decide quem paga uma linha.');
+    await user.click(within(panel).getByRole('button', { name: 'Entendido.' }));
+    expect(screen.queryByRole('region', { name: 'O que significam os tipos de lançamentos' })).not.toBeInTheDocument();
     expect(localStorage.getItem(TIP)).toBe('seen');
 
     unmount();
     renderWithProviders(<ClaimTypeHelp tipKey="claim-types" />);
-    expect(screen.queryByRole('region', { name: 'What the claim types mean' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'O que significam os tipos de lançamentos' })).not.toBeInTheDocument();
   });
 });
 
@@ -50,11 +50,11 @@ describe('<ClaimTypeHelp /> on a phone', () => {
     window.matchMedia = ((query: string) => ({ matches: query.includes('max-width'), media: query, addEventListener() {}, removeEventListener() {} })) as unknown as typeof window.matchMedia;
     try {
       const { unmount } = renderWithProviders(<ClaimTypeHelp tipKey="claim-types" />);
-      expect(screen.getByRole('region', { name: 'What the claim types mean' })).toBeInTheDocument();
+      expect(screen.getByRole('region', { name: 'O que significam os tipos de lançamentos' })).toBeInTheDocument();
       expect(localStorage.getItem(TIP)).toBe('seen');
       unmount();
       renderWithProviders(<ClaimTypeHelp tipKey="claim-types" />);
-      expect(screen.queryByRole('region', { name: 'What the claim types mean' })).not.toBeInTheDocument();
+      expect(screen.queryByRole('region', { name: 'O que significam os tipos de lançamentos' })).not.toBeInTheDocument();
     } finally {
       window.matchMedia = original;
     }

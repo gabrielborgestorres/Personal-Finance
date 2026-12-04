@@ -84,10 +84,10 @@ describe('<RuleSuggestions />', () => {
     const card = await screen.findByRole('region', { name: SUGGESTIONS_TITLE });
     const items = within(card).getAllByRole('listitem');
     expect(items).toHaveLength(2);
-    expect(items[0]).toHaveTextContent('Third Space, £40.00, filed as Health:Gym 3 times: make it a rule?');
+    expect(items[0]).toHaveTextContent("Third Space, £ 40,00, filed as Health:Gym 3 times: make it a rule?");
     expect(items[0]).toHaveTextContent('3 approved lines · pattern (?i)THIRD\\s*SPACE · e.g. THIRD SPACE 0012 LONDON');
-    expect(within(items[0]).getByRole('button', { name: /^Accept:/ })).toHaveTextContent('Add the rule');
-    expect(within(items[1]).getByRole('button', { name: /^Accept:/ })).toHaveTextContent('Remove the rule');
+    expect(within(items[0]).getByRole('button', { name: /^Accept:/ })).toHaveTextContent('Adicionar a regra');
+    expect(within(items[1]).getByRole('button', { name: /^Accept:/ })).toHaveTextContent('Remover a regra');
 
     await user.click(within(items[0]).getByRole('button', { name: /^Accept:/ }));
     expect(accepted.map((s) => s.key)).toEqual([suggestion().key]);
@@ -104,7 +104,7 @@ describe('<RulesPanel /> with suggestions', () => {
     const user = userEvent.setup();
     const { calls, current } = mockAll(rules(), [suggestion()]);
     renderWithProviders(<RulesPanel />);
-    await screen.findByLabelText('Pattern for rule 1');
+    await screen.findByLabelText("Padrão para a regra 1");
     const card = await screen.findByRole('region', { name: SUGGESTIONS_TITLE });
 
     await user.click(within(card).getByRole('button', { name: /^Accept:/ }));
@@ -125,7 +125,7 @@ describe('<RulesPanel /> with suggestions', () => {
       [suggestion({ key: 'override:x', kind: 'override', action: 'remove', rule_index: 0, text: 'Rule 1 is always overridden: remove the rule?' })],
     );
     renderWithProviders(<RulesPanel />);
-    await screen.findByLabelText('Pattern for rule 1');
+    await screen.findByLabelText("Padrão para a regra 1");
     await user.click(await screen.findByRole('button', { name: /^Accept:/ }));
     await waitFor(() => expect(puts(calls)).toHaveLength(1));
     const body = puts(calls)[0].body as RulesUpdate;

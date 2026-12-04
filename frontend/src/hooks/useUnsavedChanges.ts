@@ -12,7 +12,7 @@ export interface UnsavedChangesGuard {
  */
 export const UnsavedChangesContext = createContext<UnsavedChangesGuard | null>(null);
 
-export const LEAVE_UNSAVED_PROMPT = 'You have unsaved changes on this tab. Leave without saving them?';
+export const LEAVE_UNSAVED_PROMPT = 'Você tem alterações não salvas nesta aba. Ir embora sem salvá- las?';
 
 /**
  * While `dirty`, closing or reloading the page asks first (`beforeunload`), and

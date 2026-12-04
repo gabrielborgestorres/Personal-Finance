@@ -25,16 +25,16 @@ describe('<TransferTable />', () => {
       <TransferTable rows={[row]} selected={[]} busy={new Set()} errors={{}} onToggle={vi.fn()} onIgnore={onIgnore} />,
     );
 
-    await user.click(screen.getByRole('button', { name: 'Ignore TO SAVINGS 1234' }));
+    await user.click(screen.getByRole('button', { name: "Ignorar TO SAVINGS 1234" }));
     expect(onIgnore).not.toHaveBeenCalled();
-    const prompt = screen.getByRole('group', { name: 'Ignore this transfer? It won’t come back to this list.' });
+    const prompt = screen.getByRole('group', { name: 'Ignorar esta transferência? Ele não vai voltar para esta lista.' });
 
-    await user.click(within(prompt).getByRole('button', { name: 'Cancel' }));
+    await user.click(within(prompt).getByRole('button', { name: 'Cancelar' }));
     expect(onIgnore).not.toHaveBeenCalled();
-    expect(screen.getByRole('button', { name: 'Ignore TO SAVINGS 1234' })).toHaveFocus();
+    expect(screen.getByRole('button', { name: "Ignorar TO SAVINGS 1234" })).toHaveFocus();
 
-    await user.click(screen.getByRole('button', { name: 'Ignore TO SAVINGS 1234' }));
-    await user.click(screen.getByRole('button', { name: 'Confirm' }));
+    await user.click(screen.getByRole('button', { name: "Ignorar TO SAVINGS 1234" }));
+    await user.click(screen.getByRole('button', { name: 'Confirmar' }));
     expect(onIgnore).toHaveBeenCalledWith(row);
   });
 });

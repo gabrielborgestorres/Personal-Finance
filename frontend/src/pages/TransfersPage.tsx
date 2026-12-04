@@ -63,7 +63,7 @@ export function TransfersPage() {
     setNotice(null);
     try {
       const res = await api.rematchTransfers();
-      setNotice(`${plural(res.matched, 'pair')} matched automatically.`);
+      setNotice(`${plural(res.matched, 'par', 'pares')} corresponde automaticamente.`);
       unmatched.reload();
     } catch (err) {
       setPageError(errorMessage(err));
@@ -98,7 +98,7 @@ export function TransfersPage() {
     try {
       await api.matchTransfers(a, b);
       dropRows([a, b]);
-      setNotice('The two entries were linked as one transfer.');
+      setNotice('As duas entradas foram vinculadas como uma transferência.');
     } catch (err) {
       setPageError(errorMessage(err));
     } finally {
@@ -127,13 +127,13 @@ export function TransfersPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Transfers"
-        description="Card payments that should appear on both a current account and a card statement. Match two rows by hand when the automatic window misses them."
+        title="Transferências"
+        description="Vincule pagamentos que aparecem na conta corrente e na fatura do cartão. Se a busca automática não encontrar o par, selecione os dois lançamentos."
         actions={
           <>
             <button type="button" className={btnSecondary} onClick={rematch} disabled={working}>
               <RefreshCw className={cx('h-4 w-4', working && 'animate-spin')} aria-hidden="true" />
-              Rematch
+              Revanche
             </button>
             <button
               ref={matchBtnRef}
@@ -143,7 +143,7 @@ export function TransfersPage() {
               disabled={working || selected.length !== 2}
             >
               <Link2 className="h-4 w-4" aria-hidden="true" />
-              Match selected{selected.length > 0 ? ` (${selected.length}/2)` : ''}
+              Corresponder seleccionado{selected.length > 0 ? ` (${selected.length}/2)` : ''}
             </button>
           </>
         }
@@ -157,7 +157,7 @@ export function TransfersPage() {
         <Notice
           tone="warning"
           role="alertdialog"
-          aria-label="Amounts differ"
+          aria-label="Os valores diferem"
           aria-describedby="mismatch-msg"
           messageId="mismatch-msg"
           actions={
@@ -168,7 +168,7 @@ export function TransfersPage() {
                 onClick={() => performMatch(mismatch.a.id, mismatch.b.id)}
                 disabled={working}
               >
-                Match anyway
+                Coincidir de qualquer forma
               </button>
               <button
                 ref={mismatchCancelRef}
@@ -176,23 +176,22 @@ export function TransfersPage() {
                 className={cx(btnSecondary, btnSmall)}
                 onClick={cancelMismatch}
               >
-                Cancel
+                Cancelar
               </button>
             </>
           }
         >
-          Amounts differ: {formatMoney(mismatch.a.amount, symbol)} and {formatMoney(mismatch.b.amount, symbol)} do not
-          cancel out. Match anyway?
+          Os valores diferem: {formatMoney(mismatch.a.amount, symbol)} e {formatMoney(mismatch.b.amount, symbol)} Vincular mesmo assim?
         </Notice>
       )}
       <ErrorMessage message={pageError} onDismiss={() => setPageError(null)} />
       <Card
         flush
         icon={ArrowLeftRight}
-        title="Unmatched buffer"
+        title="Tampão inigualável"
         description={
           unmatched.data
-            ? `${plural(unmatched.data.length, 'entry', 'entries')} · select two rows to match them by hand`
+            ? `${plural(unmatched.data.length, 'lançamento', 'lançamentos')} · selecione duas linhas para combiná-las à mão`
             : undefined
         }
         actions={unmatched.loading && <LoadingState inline />}

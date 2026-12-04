@@ -22,7 +22,7 @@ describe('split maths', () => {
 
   it('parses typed amounts, rejecting blanks, zero and nonsense', () => {
     expect(parseAmountPence('6')).toBe(600);
-    expect(parseAmountPence('£6.50')).toBe(650);
+    expect(parseAmountPence("£ 6,50")).toBe(650);
     expect(parseAmountPence('0')).toBeNull();
     expect(parseAmountPence('')).toBeNull();
     expect(parseAmountPence('-4')).toBeNull();

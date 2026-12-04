@@ -7,14 +7,14 @@ describe('<ConfirmButton />', () => {
   it('moves focus into the prompt when armed and back to the trigger on Cancel', async () => {
     const user = userEvent.setup();
     const onConfirm = vi.fn();
-    render(<ConfirmButton confirmLabel="Reopen this period?" onConfirm={onConfirm}>Reopen period</ConfirmButton>);
+    render(<ConfirmButton confirmLabel="Reabrir este período?" onConfirm={onConfirm}>Reopen period</ConfirmButton>);
 
-    await user.click(screen.getByRole('button', { name: 'Reopen period' }));
-    expect(screen.getByRole('group', { name: 'Reopen this period?' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Confirm' })).toHaveFocus();
+    await user.click(screen.getByRole('button', { name: 'Reabrir mês' }));
+    expect(screen.getByRole('group', { name: 'Reabrir este período?' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Confirmar' })).toHaveFocus();
 
-    await user.click(screen.getByRole('button', { name: 'Cancel' }));
-    expect(screen.getByRole('button', { name: 'Reopen period' })).toHaveFocus();
+    await user.click(screen.getByRole('button', { name: 'Cancelar' }));
+    expect(screen.getByRole('button', { name: 'Reabrir mês' })).toHaveFocus();
     expect(onConfirm).not.toHaveBeenCalled();
   });
 
@@ -23,16 +23,16 @@ describe('<ConfirmButton />', () => {
     const onConfirm = vi.fn();
     render(
       <ConfirmButton tone="danger" confirmLabel="Delete this rule?" onConfirm={onConfirm}>
-        Delete
+        Excluir
       </ConfirmButton>,
     );
 
-    screen.getByRole('button', { name: 'Delete' }).focus();
+    screen.getByRole('button', { name: 'Excluir' }).focus();
     await user.keyboard('{Enter}');
-    expect(screen.getByRole('button', { name: 'Cancel' })).toHaveFocus();
+    expect(screen.getByRole('button', { name: 'Cancelar' })).toHaveFocus();
     await user.keyboard('{Enter}');
     expect(onConfirm).not.toHaveBeenCalled();
-    expect(screen.getByRole('button', { name: 'Delete' })).toHaveFocus();
+    expect(screen.getByRole('button', { name: 'Excluir' })).toHaveFocus();
   });
 
   it('returns focus to the trigger after the action finishes while it is still on screen', async () => {
@@ -41,7 +41,7 @@ describe('<ConfirmButton />', () => {
     render(<ConfirmButton confirmLabel="Run it?" onConfirm={onConfirm}>Run</ConfirmButton>);
 
     await user.click(screen.getByRole('button', { name: 'Run' }));
-    await user.click(screen.getByRole('button', { name: 'Confirm' }));
+    await user.click(screen.getByRole('button', { name: 'Confirmar' }));
     expect(onConfirm).toHaveBeenCalledTimes(1);
     expect(await screen.findByRole('button', { name: 'Run' })).toHaveFocus();
   });

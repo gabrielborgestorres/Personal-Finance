@@ -29,6 +29,7 @@ from app.services.parsers.columns import (
 )
 from app.services.parsers.dates import detect_day_first
 from app.services.parsers.metadata import date_context, detect_metadata, fill_gaps
+from app.services.parsers.nubank import parse_card_csv
 
 
 def _read_csv_rows(path: Path) -> list[list[Any]]:
@@ -130,9 +131,16 @@ class TabularParser:
 
     name = "tabular"
 
-    def __init__(self, config: AppConfig | None = None, metadata: StatementMetadata | None = None) -> None:
+    def __init__(
+        self,
+        config: AppConfig | None = None,
+        metadata: StatementMetadata | None = None,
+        *,
+        account_institution: str | None = None,
+    ) -> None:
         self.config = config
         self.metadata = metadata
+        self.account_institution = account_institution
 
     def can_parse(self, doc: StatementDocument) -> bool:
         return doc.is_tabular
@@ -148,8 +156,12 @@ class TabularParser:
         header_idx = find_header_row(rows)
         if header_idx is None:
             raise ParseError("no header row with Date and Amount/Paid Out/Paid In columns found")
-        columns = map_columns(rows[header_idx])
-        body = rows[header_idx + 1 :]
+        header, body = rows[header_idx], rows[header_idx + 1 :]
+        if doc.suffix == ".csv" and self.config is not None:
+            nubank = parse_card_csv(header, body, self.config, meta, self.account_institution)
+            if nubank is not None:
+                return nubank
+        columns = map_columns(header)
         warnings: list[str] = []
 
         ctx = date_context(meta)

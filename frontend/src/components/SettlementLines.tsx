@@ -12,12 +12,12 @@ interface Props {
   lines: SettlementLine[];
 }
 
-const SOURCE_LABELS: Record<string, string> = { claim: 'Claim', transaction: 'Transaction' };
+const SOURCE_LABELS: Record<string, string> = { claim: 'lançamento', transaction: 'Transação' };
 
 export function SettlementLines({ lines }: Props) {
   const config = useConfig();
   const names = useNames();
-  if (lines.length === 0) return <EmptyState title="No settlement lines this period" />;
+  if (lines.length === 0) return <EmptyState title="Não existem linhas de acerto neste período" />;
 
   const userName = (id: string) =>
     id === config.users.primary.id ? names.primary : id === config.users.secondary.id ? names.secondary : id;
@@ -29,19 +29,19 @@ export function SettlementLines({ lines }: Props) {
           <thead>
             <tr>
               <th scope="col" className={thBase}>
-                Date
+                Data
               </th>
               <th scope="col" className={thBase}>
-                Merchant
+                Estabelecimento
               </th>
               <th scope="col" className={thBase}>
-                Paid by
+                Pagado por
               </th>
               <th scope="col" className={thBase}>
-                Split
+                Dividir
               </th>
               <th scope="col" className={cx(thBase, 'text-right')}>
-                Amount
+                Valor
               </th>
               <th scope="col" className={cx(thBase, 'text-right')}>
                 {names.primary}
@@ -50,7 +50,7 @@ export function SettlementLines({ lines }: Props) {
                 {names.secondary}
               </th>
               <th scope="col" className={cx(thBase, 'text-right')}>
-                Effect
+                Efeito
               </th>
             </tr>
           </thead>
@@ -89,7 +89,7 @@ export function SettlementLines({ lines }: Props) {
         </table>
       </div>
       <p className="mt-2 text-xs text-ink-3">
-        Effect is the change to what {names.secondary} owes: positive increases it, negative reduces it.
+        Efeito é a mudança para o que {names.secondary} deve: positivo aumenta-lo, negativo reduz-lo.
       </p>
     </div>
   );

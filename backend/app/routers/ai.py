@@ -8,14 +8,14 @@ from dataclasses import asdict
 from fastapi import APIRouter, Depends, HTTPException, Response, status
 from sqlalchemy.orm import Session
 
-from app.auth import require_primary
+from app.auth import require_any_role
 from app.config import AppConfig, Settings
 from app.database import get_db
 from app.deps import get_config, get_settings
 from app.services import ai_accuracy, ai_settings, layouts
 from app.services.ai_settings import AiUpdate, ModelCatalogue
 
-router = APIRouter(prefix="/ai", tags=["ai"], dependencies=[Depends(require_primary)])
+router = APIRouter(prefix="/ai", tags=["ai"], dependencies=[Depends(require_any_role)])
 
 _catalogue = ModelCatalogue()
 

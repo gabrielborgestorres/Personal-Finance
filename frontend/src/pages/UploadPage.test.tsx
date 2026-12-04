@@ -16,23 +16,23 @@ describe('<UploadPage /> submit', () => {
     );
 
     renderWithProviders(<UploadPage />, { route: '/upload' });
-    const submit = screen.getByRole('button', { name: 'Upload and import' });
+    const submit = screen.getByRole('button', { name: 'Enviar e importar' });
     expect(submit).toBeEnabled();
 
     await user.click(submit);
-    expect(await screen.findByRole('alert')).toHaveTextContent('Choose a statement file first.');
+    expect(await screen.findByRole('alert')).toHaveTextContent('Escolha um arquivo de extrato primeiro.');
     expect(calls.some((c) => c.method === 'POST')).toBe(false);
 
-    fireEvent.change(screen.getByLabelText(/choose a file/i), { target: { files: [new File(['x'], 'amex-july.pdf')] } });
-    expect(screen.queryByText('Choose a statement file first.')).not.toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText(/Escolha um arquivo/i), { target: { files: [new File(['x'], 'amex-july.pdf')] } });
+    expect(screen.queryByText('Escolha um arquivo de extrato primeiro.')).not.toBeInTheDocument();
   });
 });
 
-const UNCLEAR = 'Settl could not tell which account this statement is from. Choose it in the Account list and upload again.';
+const UNCLEAR = 'O Settl não conseguiu dizer de qual conta esta extrato é. Escolha- a na lista de Contas e carregue- a novamente.';
 const NO_MATCH = 'No account matches this statement. Add the account under Settings, Accounts, then upload it again.';
 
 function chooseFile() {
-  fireEvent.change(screen.getByLabelText(/choose a file/i), { target: { files: [new File(['x'], 'amex-july.pdf')] } });
+  fireEvent.change(screen.getByLabelText(/Escolha um arquivo/i), { target: { files: [new File(['x'], 'amex-july.pdf')] } });
 }
 
 describe('<UploadPage /> accounts', () => {
@@ -62,14 +62,14 @@ describe('<UploadPage /> accounts', () => {
     );
 
     expect(screen.getByText(/There are no accounts to upload to yet/)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'add your accounts in Settings' })).toHaveAttribute('href', '/settings?tab=accounts');
+    expect(screen.getByRole('link', { name: "adicionar suas contas em Configurações" })).toHaveAttribute('href', '/settings?tab=accounts');
 
     chooseFile();
-    await user.click(screen.getByRole('button', { name: 'Upload and import' }));
+    await user.click(screen.getByRole('button', { name: 'Enviar e importar' }));
 
     const alert = await screen.findByRole('alert');
-    expect(alert).toHaveTextContent('Add the account this statement comes from under Settings, Accounts first.');
-    expect(within(alert).getByRole('link', { name: 'Go to Settings, Accounts' })).toHaveAttribute('href', '/settings?tab=accounts');
+    expect(alert).toHaveTextContent('Adicione a conta que esta extrato vem em Configurações, Contas primeiro.');
+    expect(within(alert).getByRole('link', { name: 'Ir para Configurações, Contas' })).toHaveAttribute('href', '/settings?tab=accounts');
     expect(calls.some((c) => c.method === 'POST')).toBe(false);
   });
 
@@ -85,17 +85,17 @@ describe('<UploadPage /> accounts', () => {
     renderWithProviders(<UploadPage />, { route: '/upload' });
 
     chooseFile();
-    await user.click(screen.getByRole('button', { name: 'Upload and import' }));
+    await user.click(screen.getByRole('button', { name: 'Enviar e importar' }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent(UNCLEAR);
-    const select = screen.getByRole('combobox', { name: 'Account' });
+    const select = screen.getByRole('combobox', { name: 'Conta' });
     await waitFor(() => expect(select).toHaveFocus());
     expect(within(select).getAllByRole('option').map((o) => o.textContent)).toEqual([
-      'Choose an account',
+      'Selecione uma conta',
       'Amex Platinum ··7715',
       'Amex Platinum (supplementary) ··3348',
     ]);
-    expect(select).toHaveAccessibleDescription('Choose the account this statement is from.');
+    expect(select).toHaveAccessibleDescription('Escolha a conta de onde esta extrato é.');
   });
 
   it('when no account matches at all, shows the message with the way to Settings', async () => {
@@ -110,11 +110,11 @@ describe('<UploadPage /> accounts', () => {
     renderWithProviders(<UploadPage />, { route: '/upload' });
 
     chooseFile();
-    await user.click(screen.getByRole('button', { name: 'Upload and import' }));
+    await user.click(screen.getByRole('button', { name: 'Enviar e importar' }));
 
     const alert = await screen.findByRole('alert');
-    expect(alert).toHaveTextContent(NO_MATCH);
-    expect(within(alert).getByRole('link', { name: 'Go to Settings, Accounts' })).toBeInTheDocument();
-    expect(screen.getByRole('combobox', { name: 'Account' })).not.toHaveFocus();
+    expect(alert).toHaveTextContent("Nenhuma conta corresponde a este extrato.");
+    expect(within(alert).getByRole('link', { name: 'Ir para Configurações, Contas' })).toBeInTheDocument();
+    expect(screen.getByRole('combobox', { name: 'Conta' })).not.toHaveFocus();
   });
 });

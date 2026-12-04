@@ -125,7 +125,7 @@ export function TransactionRow({
   }
 
   const merchant = tx.cleaned_merchant || tx.raw_description;
-  const closedTitle = readOnly ? 'This period is closed' : undefined;
+  const closedTitle = readOnly ? 'Este período está encerrado.' : undefined;
   const noteEdit = useInlineEdit({ value: tx.note ?? '', onSave: (note) => void patch({ note }), blocked: saving });
 
   const hasRawLine = Boolean(tx.raw_description) && tx.raw_description !== merchant;
@@ -174,16 +174,16 @@ export function TransactionRow({
             </div>
           </div>
         </td>
-        <td className={cx(cell, 'col-span-2 row-start-2')}>
+        <td className={cx(cell, 'col-span-2 linha- início- 2')}>
           <div className="flex flex-wrap items-center gap-1 sm:flex-col sm:flex-nowrap sm:items-start">
             <Badge tone={STATUS_TONES[tx.review_status] ?? 'neutral'} dot>
               {reviewStatusLabel(tx.review_status)}
             </Badge>
             <SourceBadge source={tx.classification_source} confidence={tx.classification_confidence} />
-            {tx.is_internal_transfer && <Badge tone="neutral">Transfer</Badge>}
+            {tx.is_internal_transfer && <Badge tone="neutral">Transferência</Badge>}
             {readOnly && (
-              <Badge tone="neutral" title="This period is closed; reopen it to make changes">
-                Period closed
+              <Badge tone="neutral" title="Este período está encerrado; reabri-lo para fazer alterações">
+                Período encerrado
               </Badge>
             )}
           </div>
@@ -194,17 +194,17 @@ export function TransactionRow({
           <MoneyText value={tx.amount} tone />
         </td>
         {tx.is_split ? (
-          <td colSpan={2} className={cx(cell, 'col-span-2 row-start-3')}>
-            <Badge tone="blue" title="Each part carries its own category and claim type">
+          <td colSpan={2} className={cx(cell, 'col-span-2 linha-inicial-3')}>
+            <Badge tone="blue" title="Cada parte tem a sua própria categoria e tipo de pedido">
               <Scissors className="h-3 w-3" aria-hidden="true" />
-              Split into {plural(parts.length, 'part')}
+              Dividir em {plural(parts.length, 'parte', 'partes')}
             </Badge>
           </td>
         ) : (
           <>
-            <td className={cx(cell, 'col-span-2 row-start-3')}>
+            <td className={cx(cell, 'col-span-2 linha-inicial-3')}>
               <CategoryPicker
-                label={`Category for ${merchant}`}
+                label={`Categoria para ${merchant}`}
                 merchant={merchant}
                 className={categoryWidth}
                 value={tx.category || UNCATEGORIZED}
@@ -212,9 +212,9 @@ export function TransactionRow({
                 onChange={(next) => void patch({ category: next })}
               />
             </td>
-            <td className={cx(cell, 'col-span-2 row-start-4')}>
+            <td className={cx(cell, 'col-span-2 linha-inicial 4')}>
               <ClaimTypeControl
-                label={`Claim type for ${merchant}`}
+                label={`Tipo de pedido para ${merchant}`}
                 context={claimContext}
                 className={claimWidth}
                 value={tx.claim_type}
@@ -229,12 +229,12 @@ export function TransactionRow({
             transaction={tx}
             merchant={merchant}
             disabled={locked}
-            title={readOnly ? 'This period is closed' : undefined}
+            title={readOnly ? 'Este período está encerrado.' : undefined}
             onChange={(on) => patch({ is_internal_transfer: on })}
           />
           {/* A phone has no column header, so the checkbox is named on screen too (its accessible name is its own). */}
           <span className="ml-1 align-middle text-xs text-ink-2 sm:hidden" aria-hidden="true">
-            Transfer
+            Transferência
           </span>
         </td>
         <td className={cx(cell, 'col-start-2 whitespace-nowrap text-right', actionsRow)}>
@@ -243,8 +243,8 @@ export function TransactionRow({
               <button
                 type="button"
                 className={cx(btnIcon, 'text-brand hover:text-brand-strong')}
-                aria-label={`Approve ${merchant}`}
-                title={readOnly ? 'This period is closed' : 'Approve as it stands'}
+                aria-label={`Aprovar ${merchant}`}
+                title={readOnly ? 'Este período está encerrado.' : 'Aprovar como está'}
                 disabled={locked}
                 onClick={() => void approve()}
               >
@@ -256,31 +256,31 @@ export function TransactionRow({
                 <button
                   type="button"
                   className={btnIcon}
-                  aria-label={`Edit split for ${merchant}`}
-                  title="Edit split"
+                  aria-label={`Editar a divisão para ${merchant}`}
+                  title="Editar a divisão"
                   disabled={locked}
                   onClick={onSplit}
                 >
                   <Scissors className="h-4 w-4" aria-hidden="true" />
                 </button>
                 <ConfirmButton
-                  confirmLabel="Remove this split?"
+                  confirmLabel="Remover esta divisão?"
                   onConfirm={onUnsplit}
                   small
                   disabled={locked}
                   icon={Ungroup}
                   iconOnly
-                  ariaLabel={`Unsplit ${merchant}`}
+                  ariaLabel={`Não dividido ${merchant}`}
                 >
-                  Unsplit
+                  Não dividido
                 </ConfirmButton>
               </>
             ) : (
               <button
                 type="button"
                 className={btnIcon}
-                aria-label={`Split ${merchant}`}
-                title={tx.is_internal_transfer ? 'A transfer cannot be split' : 'Split into parts'}
+                aria-label={`Dividir ${merchant}`}
+                title={tx.is_internal_transfer ? 'Uma transferência não pode ser dividida' : 'Dividir em partes'}
                 disabled={locked || tx.is_internal_transfer}
                 onClick={onSplit}
               >
@@ -288,16 +288,16 @@ export function TransactionRow({
               </button>
             )}
             <ConfirmButton
-              confirmLabel="Delete this transaction?"
+              confirmLabel="Apagar esta transação?"
               onConfirm={onDelete}
               tone="danger"
               small
               disabled={readOnly}
               icon={Trash2}
               iconOnly
-              ariaLabel={`Delete ${merchant}`}
+              ariaLabel={`Excluir ${merchant}`}
             >
-              Delete
+              Excluir
             </ConfirmButton>
           </span>
         </td>
@@ -341,21 +341,21 @@ interface PartRowsProps {
 
 /** One indented sub-row per part of a split transaction, editable in place. */
 function PartRows({ part, n, merchant, locked, readOnly, saving, error, onPatch, claimContext }: PartRowsProps) {
-  const subject = `${merchant} part ${n}`;
+  const subject = `${merchant} parte ${n}`;
   const noteEdit = useInlineEdit({ value: part.note ?? '', onSave: (note) => onPatch({ note }), blocked: saving });
   return (
     <>
       <tr className={cx(rowLayout, 'bg-surface-2/40 py-3', saving && 'opacity-60')}>
-        <td className={cx(partCell, 'col-start-1 row-start-1')}>
+        <td className={cx(partCell, 'col- start-1 linha- start-1')}>
           <div className="pl-6 sm:pl-11">
             <div className="flex items-center gap-2 text-xs text-ink-2">
               <CornerDownRight className="h-4 w-4 shrink-0 text-ink-3" aria-hidden="true" />
-              <span>Part {n}</span>
+              <span>Parte {n}</span>
               <NoteButton
                 edit={noteEdit}
                 hasNote={Boolean(part.note)}
                 subject={subject}
-                closedTitle={readOnly ? 'This period is closed' : undefined}
+                closedTitle={readOnly ? 'Este período está encerrado.' : undefined}
               />
             </div>
             <NoteLine edit={noteEdit} note={part.note} subject={subject} className="ml-6" />
@@ -365,9 +365,9 @@ function PartRows({ part, n, merchant, locked, readOnly, saving, error, onPatch,
         <td className={cx(partCell, 'col-start-2 row-start-1 whitespace-nowrap text-right tabular')}>
           <MoneyText value={part.amount} tone />
         </td>
-        <td className={cx(partCell, 'col-span-2 row-start-2')}>
+        <td className={cx(partCell, 'col-span-2 linha- início- 2')}>
           <CategoryPicker
-            label={`Category for ${merchant} part ${n}`}
+            label={`Categoria para ${merchant} parte ${n}`}
             merchant={merchant}
             className={categoryWidth}
             value={part.category || UNCATEGORIZED}
@@ -375,9 +375,9 @@ function PartRows({ part, n, merchant, locked, readOnly, saving, error, onPatch,
             onChange={(next) => onPatch({ category: next })}
           />
         </td>
-        <td className={cx(partCell, 'col-span-2 row-start-3')}>
+        <td className={cx(partCell, 'col-span-2 linha-inicial-3')}>
           <ClaimTypeControl
-            label={`Claim type for ${merchant} part ${n}`}
+            label={`Tipo de pedido para ${merchant} parte ${n}`}
             context={claimContext}
             className={claimWidth}
             value={part.claim_type}

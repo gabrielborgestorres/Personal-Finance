@@ -336,12 +336,12 @@ def test_api_delete(client, primary_headers, seeded_db):
     assert missing.status_code == 404
 
 
-def test_api_secondary_reads_but_cannot_write(client, primary_headers, secondary_headers, seeded_db):
+def test_api_secondary_can_record_and_delete_entries(client, primary_headers, secondary_headers, seeded_db):
     entry = _post(client, primary_headers, kind="adjustment", entry_date="2026-08-10", amount="7").json()
     assert client.get("/api/settlement/2026-08", headers=secondary_headers).status_code == 200
     assert _post(client, secondary_headers, kind="payment", entry_date="2026-08-10", amount="7",
-                 paid_by=SECONDARY).status_code == 403
-    assert client.delete(f"/api/settlement/entries/{entry['id']}", headers=secondary_headers).status_code == 403
+                 paid_by=SECONDARY).status_code == 201
+    assert client.delete(f"/api/settlement/entries/{entry['id']}", headers=secondary_headers).status_code == 204
     assert _count(seeded_db, SettlementEntry) == 1
     assert _count(seeded_db, PartnerClaim) == 0
     assert _count(seeded_db, SettlementSnapshot) == 0

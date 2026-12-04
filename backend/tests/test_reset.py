@@ -187,10 +187,10 @@ def test_reset_needs_the_exact_phrase(client, primary_headers, llm_stub, fx, see
 
 
 @requires_db
-def test_reset_is_primary_only(client, primary_headers, secondary_headers, llm_stub, fx, seeded_db):
+def test_both_members_can_reset(client, primary_headers, secondary_headers, llm_stub, fx, seeded_db):
     assert upload(client, primary_headers, fx["amex_pdf"]).status_code == 200
     for scope, phrase in (("transactions", "DELETE TRANSACTIONS"), ("everything", "DELETE EVERYTHING")):
-        assert _reset(client, secondary_headers, scope, phrase).status_code == 403
+        assert _reset(client, secondary_headers, scope, phrase).status_code == 200
     anonymous = client.post("/api/system/reset", json={"scope": "everything", "confirm": "DELETE EVERYTHING"})
     assert anonymous.status_code == 401
-    assert _count(seeded_db, Transaction) == 8
+    assert _count(seeded_db, Transaction) == 0

@@ -12,10 +12,9 @@ Send `Authorization: Bearer <token>` on every other request. Tokens expire after
 are invalidated when the role's password changes. After 5 wrong passwords from one address
 the login endpoint answers **429** (with `Retry-After`) for 1 minute, doubling on repeats.
 
-| role        | may call                                                                                                   |
-|-------------|------------------------------------------------------------------------------------------------------------|
-| `primary`   | everything                                                                                                 |
-| `secondary` | `GET /auth/me`, `GET /config`, `GET/POST /claims`, `DELETE /claims/{id}` (own, unsettled), `GET /settlement/{p}` |
+Both authenticated household identities, `primary` and `secondary`, can use the
+same application routes. Their identities are retained for payer selection and
+attribution. Existing confirmations apply to destructive operations.
 
 `GET /api/auth/me` → `{ role, user_id, display_name }`
 
@@ -90,7 +89,7 @@ Which proxy and models Settl uses, and the thresholds behind them. Defaults come
              "group_by": null, "settlement_period": null },
   "link": "/transactions?category=Travel&include_transfers=false", "value": "230.00", "count": 3, "rows": [] }
 ```
-The model sees the question (names swapped for roles, then redacted) and a description of what can be asked; `query` is the validated query it answered with, run locally. `rows` holds grouped totals (`{label, amount, count}`) when `group_by` is set, or listed lines (`{date, merchant, amount, category, account_id}`, at most 50) when `metric` is `list`; `value` is the sum, average or count (spending as a positive figure), or the net owed by the secondary for a settlement question (`link` is then the dashboard month). **409** while AI is off, **422** when the question cannot be expressed as a query (the `detail` says why: an unknown category, a question that is not about the ledger), **502** when the model could not be reached or answered off-contract. Primary only.
+The model sees the question (names swapped for roles, then redacted) and a description of what can be asked; `query` is the validated query it answered with, run locally. `rows` holds grouped totals (`{label, amount, count}`) when `group_by` is set, or listed lines (`{date, merchant, amount, category, account_id}`, at most 50) when `metric` is `list`; `value` is the sum, average or count (spending as a positive figure), or the net owed by the secondary for a settlement question (`link` is then the dashboard month). **409** while AI is off, **422** when the question cannot be expressed as a query (the `detail` says why: an unknown category, a question that is not about the ledger), **502** when the model could not be reached or answered off-contract.
 
 ## Household, categories and rules (Settings → Household / Categories / Rules)
 
@@ -105,7 +104,7 @@ Primary login only. Each is one `app_settings` document; `config.yaml` (or the b
   "primary_ratio": 0.555556, "secondary_ratio": 0.444444, "stored": false
 }
 ```
-`PUT /api/settings/household` body: any subset of the above without `id`s, ratios or `stored` (nested `users.primary` / `users.secondary` fields are merged) → the same body. The user `id`s come from `config.yaml` (or the built-in defaults) and never change. **422** for an empty or over-long (64) display name, a negative income, a `split_strategy` other than `salary_proportional` / `equal_50_50`, `salary_proportional` with no combined income, `rounding_decimals` outside 0–6, `settlement_day_of_month` outside 1–28, a `base_currency` that is not three letters or a `currency_symbol` that is not 1 to 3 characters.
+`PUT /api/settings/household` body: any subset of the above without `id`s, ratios or `stored` (nested `users.primary` / `users.secondary` fields are merged) → the same body. The user `id`s come from `config.yaml` (or the built-in defaults) and never change. **422** for an empty or over-long (64) display name, a negative income, a `split_strategy` other than `salary_proportional` / `equal_50_50`, `rounding_decimals` outside 0–6, `settlement_day_of_month` outside 1–28, a `base_currency` that is not three letters or a `currency_symbol` that is not 1 to 3 characters.
 
 `GET /api/settings/categories` →
 ```json
@@ -121,14 +120,14 @@ Primary login only. Each is one `app_settings` document; `config.yaml` (or the b
 
 `POST /api/settings/categories/rename` `{ "from": "Food:Takeaway", "to": "Food:Delivery" }` → the categories body. Renames it in the list, on every transaction, in merchant memory and in the rules, in one transaction. When the rename moves a group's only category into a group not listed before (`Education` → `Learning`), the group's emoji goes with it. **404** when `from` is not in the list; **409** for `Uncategorized` or a `to` that already exists; **422** for blank or over-long names.
 
-`GET /api/categories/suggestions?merchant=Corner%20Cafe&limit=3` (primary only) → what the category picker offers first:
+`GET /api/categories/suggestions?merchant=Corner%20Cafe&limit=3` → what the category picker offers first:
 ```json
 {
   "merchant": [ {"category": "Dining", "count": 4} ],
   "frequent": [ {"category": "Groceries", "count": 31} ]
 }
 ```
-`merchant`: the categories this merchant was filed under before, from approved transactions (`auto_approved` or `manual_approved`) whose `cleaned_merchant` matches ignoring case and surrounding spaces; split parents are skipped and their parts counted. A merchant-memory entry whose `normalized_merchant` matches adds its category with a count of at least 1. Ranked by count, then by the most recent use (transaction date or memory update). `frequent`: the categories of approved transactions (split parts instead of parents) dated within the last 12 months, most used first. Both leave out `Uncategorized` and categories no longer in the taxonomy and hold at most `limit` (1–10, default 3) items. **422** when `merchant` is missing or blank or `limit` is out of range; **403** for the secondary user.
+`merchant`: the categories this merchant was filed under before, from approved transactions (`auto_approved` or `manual_approved`) whose `cleaned_merchant` matches ignoring case and surrounding spaces; split parents are skipped and their parts counted. A merchant-memory entry whose `normalized_merchant` matches adds its category with a count of at least 1. Ranked by count, then by the most recent use (transaction date or memory update). `frequent`: the categories of approved transactions (split parts instead of parents) dated within the last 12 months, most used first. Both leave out `Uncategorized` and categories no longer in the taxonomy and hold at most `limit` (1–10, default 3) items. **422** when `merchant` is missing or blank or `limit` is out of range.
 
 `GET /api/settings/rules` → `{ "rules": [ {pattern, category, claim_type, merchant, subcategory, is_internal_transfer, transfer_to_account, amount_min, amount_max} ], "payment_patterns": ["..."], "match_window_days": 7, "amount_tolerance": "0.01", "stored" }`; rules are tried in list order, first match wins. `amount_min` / `amount_max` are money strings (`"40.00"`) or `null`: inclusive bounds on the line's absolute amount, either side open when `null`. A rule with either bound only matches a line whose amount is known and inside them, so a caller with only a description (and the tester without `amount`) skips it.
 
@@ -172,7 +171,7 @@ Primary login only. Each is one `app_settings` document; `config.yaml` (or the b
 
 ### Backups
 
-A backup is one `pg_dump -Fc` file in `BACKUP_DIR` named `settl-YYYYMMDD-HHMMSS-<kind>.dump` (UTC), `kind` being `nightly` (the scheduler), `manual` (`POST` below) or `pre-update` (`POST /api/system/update`). An item is `{ "name", "kind", "created_at": "<iso>", "bytes" }`. All of these are primary only.
+A backup is one `pg_dump -Fc` file in `BACKUP_DIR` named `settl-YYYYMMDD-HHMMSS-<kind>.dump` (UTC), `kind` being `nightly` (the scheduler), `manual` (`POST` below) or `pre-update` (`POST /api/system/update`). An item is `{ "name", "kind", "created_at": "<iso>", "bytes" }`.
 
 - `GET /api/system/backups` → every backup, newest first.
 - `POST /api/system/backups` → **201** the new `manual` item (waits for a dump already running, then prunes old backups). **500** `The backup failed: <reason>` when `pg_dump` fails.
@@ -184,7 +183,7 @@ A backup is one `pg_dump -Fc` file in `BACKUP_DIR` named `settl-YYYYMMDD-HHMMSS-
 { "scope": "transactions",
   "deleted": { "transactions": 17, "uploads": 2, "claims": 0, "periods": 1, "memory": 0, "accounts": 0, "settings": 0 } }
 ```
-- `transactions` (confirm with `DELETE TRANSACTIONS`) wipes the ledger: every transaction (split parts and mirror legs included), every transfer-buffer row, statement upload, audit report and settlement snapshot, and every period that no partner claim files under (closed ones included). Partner claims (and their periods), merchant memory, accounts and the app settings (AI, household, categories, rules) are kept.
+- `transactions` (confirm with `DELETE TRANSACTIONS`) wipes the ledger: every transaction (split parts and mirror legs included), every transfer-buffer row, statement upload, audit report and settlement snapshot, and every period that no partner claim files under (closed ones included). Partner claims, manual income sources and receipts (and their periods), merchant memory, accounts and the app settings (AI, household, categories, rules) are kept.
 - `everything` (confirm with `DELETE EVERYTHING`) also deletes partner claims, every period, merchant memory, the app settings and the accounts, then seeds the accounts from `config.yaml` again exactly as on first start, so the installation looks like day one. Logins stay valid (the passwords live in `.env`).
 
 One database transaction; `deleted` counts the rows removed (`accounts` counts those deleted before the re-seed). **422** `type DELETE TRANSACTIONS to confirm` / `type DELETE EVERYTHING to confirm` when `confirm` (trimmed, case-sensitive) is not the scope's phrase; **422** for an unknown `scope`.
@@ -200,6 +199,37 @@ One database transaction; `deleted` counts the rows removed (`accounts` counts t
 `POST /api/periods/{period_key}/reopen` → PeriodOut
 
 While a period is closed, `PATCH`/`approve`/`approve-batch`/`DELETE`/`split` on its transactions and `DELETE` on its claims return **409**; uploads adding new lines to it, new claims dated in it, and settlement payments or adjustments dated in it (or deleted from it) are refused the same way. A settlement checkpoint may still be set or removed. Closing records the running balance (`carried_in`, `payments`, `adjustments`, `balance_out`) in the snapshot; reopening a month and changing it moves every later month's live balance until the next checkpoint. Transfer matching is exempt (the buffer persists across closes). `transaction_count` and `pending_review_count` count split transactions once (through the parent); `unusual_count` is the month's lines flagged `unusual` (see Transactions).
+
+## Monthly income
+
+Income records are entered manually. The Income API is available to both members
+and works independently of the statement ledger.
+
+| Method | Resource | Body or result |
+| --- | --- | --- |
+| GET | `/api/income/{YYYY-MM}` | Month, closure status, sources with their receipts, expected and actual totals, outstanding amounts, member and household financial results, and the allocation basis. |
+| GET | `/api/income/history?start=YYYY-MM&end=YYYY-MM` | Month summaries newest first for the inclusive optional range, with source detail omitted. |
+| POST | `/api/income/{month}/sources` | `{user_id, name, expected?, notes?}` → **201** with source and ID. |
+| PUT, DELETE | `/api/income/{month}/sources/{id}` | Replace source fields or delete the source and its receipts. Delete returns **204**. |
+| POST | `/api/income/{month}/sources/{id}/confirm` | `{received_on, amount}` → **201** with the first receipt. The forecast is preserved. Returns **409** if a receipt already exists. |
+| POST | `/api/income/{month}/sources/{id}/receipts` | `{received_on, amount}` → **201** with receipt and ID. |
+| PUT, DELETE | `/api/income/{month}/sources/{id}/receipts/{receipt_id}` | Replace receipt fields or delete the receipt. Delete returns **204**. |
+| POST | `/api/income/{month}/confirm` | Confirm the current actual-income basis and return its allocation. |
+
+Amounts accept zero and up to two decimal places. Expected amounts may be null.
+An absent actual amount means that no receipt was entered. Outstanding amounts
+are calculated per source. The receipt date must belong to the URL month and
+be on or before today's date. Invalid inputs return **422**, unknown or
+mismatched IDs return **404**, and writes to a closed month return **409**.
+
+Allocation statuses are `equal`, `missing`, `both_zero`, `confirm_zero`,
+`provisional`, `confirmed`, and `historical`. The existing config key
+`salary_proportional` uses monthly actual income. Reference and household
+configuration omit the proportional ratio by returning null. Read the ratio from
+the month-specific response. Unresolved monthly shares, net settlement and
+dependent balance/metrics values are returned as null. Closing a proportional
+settlement requires confirmation. Closed income summaries return the snapshot
+captured at close, including any forecast shortfall.
 
 ## Statements
 
@@ -250,7 +280,7 @@ The list never contains parts: a split transaction appears once, as its parent, 
 
 `POST /api/transactions/approve-batch` `{ ids: [...], remember: true }` → `{ approved, items }`. **404** (naming the ids) when any id is unknown, and **409** when any of them is in a closed period; either way nothing is approved.
 
-`POST /api/transactions/auto-approve` `{ period: "YYYY-MM" | null, dry_run: false }` → `{ approved, considered, skipped: { reason: count }, items: [{ id, cleaned_merchant, amount, category, claim_type }] }`. Approves the `pending_review` lines (split parts excluded, as in the list) of one month, or of every month when `period` is `null` or left out, whose merchant has always been filed the same way (see TECHNICAL.md, "Approving known merchants"). `items` are the lines approved or, with `dry_run: true`, that would be; a dry run writes nothing. `considered` counts the pending lines in scope and `skipped` why the others stay: `new_merchant`, `new_on_this_card` (known only from approvals on other accounts; history is per account), `few_approvals`, `mixed_history`, `unusual_amount`, `other_sign`, `transfer`, `split`, `closed_period` (reasons with no lines are left out). Approved lines become `auto_approved` with `classification_source: "memory"` and confidence `0.950`, their allocations recomputed; nothing is written to merchant memory. Lines in closed months are skipped, not refused. **422** for a malformed `period`; **403** for the secondary user.
+`POST /api/transactions/auto-approve` `{ period: "YYYY-MM" | null, dry_run: false }` → `{ approved, considered, skipped: { reason: count }, items: [{ id, cleaned_merchant, amount, category, claim_type }] }`. Approves the `pending_review` lines (split parts excluded, as in the list) of one month, or of every month when `period` is `null` or left out, whose merchant has always been filed the same way (see TECHNICAL.md, "Approving known merchants"). `items` are the lines approved or, with `dry_run: true`, that would be; a dry run writes nothing. `considered` counts the pending lines in scope and `skipped` why the others stay: `new_merchant`, `new_on_this_card` (known only from approvals on other accounts; history is per account), `few_approvals`, `mixed_history`, `unusual_amount`, `other_sign`, `transfer`, `split`, `closed_period` (reasons with no lines are left out). Approved lines become `auto_approved` with `classification_source: "memory"` and confidence `0.950`, their allocations recomputed; nothing is written to merchant memory. Lines in closed months are skipped, not refused. **422** for a malformed `period`.
 
 `DELETE /api/transactions/{id}` → 204 (also removes buffer entries / links; a split parent takes its parts with it). Deleting a part answers **409**: remove the split instead.
 
@@ -286,13 +316,13 @@ Rules (**422** otherwise): between 2 and 20 parts; every `amount` non-zero, sign
 ## Partner claims (mobile `/claim` form)
 
 `POST /api/claims` `{ claim_date, amount (>0), merchant, description?, claim_type? (default shared_proportional), paid_by? }` → **201** ClaimOut.
-A `secondary` session always records `paid_by = secondary user`. A `primary` session may set `paid_by` (defaults to secondary — i.e. logging a claim on the partner's behalf); it must be one of the two configured user ids (**422**). Amounts are rounded half-up to the configured decimals; a `claim_date` in the future or more than 12 months ago is **422**; a claim dated in a closed period is **409**.
+Either member can set `paid_by` to one of the configured IDs. It defaults to the secondary ID. An invalid ID returns **422**. Amounts are rounded half-up to the configured decimals; a `claim_date` in the future or more than 12 months ago is **422**; a claim dated in a closed period is **409**.
 
 ClaimOut: `id, period_key, claim_date, paid_by, merchant, description, amount, claim_type, primary_owes, secondary_owes, is_settled, created_at`
 
 `GET /api/claims?period=YYYY-MM&settled=false&limit=200` → `[ClaimOut]` (both roles; newest `claim_date` first, at most `limit` rows, max 1000)
 
-`DELETE /api/claims/{id}` → 204 (primary; a secondary session may delete only its own unsettled claims and gets **403** otherwise). **404** for an unknown id; **409** when the claim's period is closed. When the claim was the only thing filed under its month (no transactions, other claims, uploads, audit reports or settlement snapshot) and the period is open, the empty period is removed with it, so a claim typed with the wrong date leaves no stray month behind.
+`DELETE /api/claims/{id}` → 204 for either authenticated member. **404** for an unknown id; **409** when the claim's period is closed. When the claim was the only thing filed under its month (no transactions, other claims, uploads, audit reports or settlement snapshot) and the period is open, the empty period is removed with it, so a claim typed with the wrong date leaves no stray month behind.
 
 ## Settlement
 
@@ -306,13 +336,13 @@ All money is a string with two decimals, in "secondary owes primary" terms unles
   "secondary_personal_on_primary_paid", "primary_personal_on_secondary_paid",
   "net_owed_by_secondary", "settlement_payments_received",
   "pending_review_count", "unsettled_claim_count",
-  "settlement_due_date",
+  "settlement_due_date", "allocation_status",
   "snapshot": null | { "period_key", "net_owed_by_secondary", "secondary_share_of_primary_paid_shared",
                        "primary_share_of_secondary_paid_shared", "secondary_personal_on_primary_paid",
                        "primary_personal_on_secondary_paid", "settlement_payments_received", "line_count",
                        "carried_in", "payments", "adjustments", "balance_out", "snapshot_at" },
   "lines": [ {source, id, date, merchant, amount, claim_type, paid_by, primary_share, secondary_share, effect_on_secondary_owes} ],
-  "balance": {
+  "balance": null | {
     "carried_in", "net", "payments_ledger", "payments_manual", "adjustments", "balance_out",
     "from_period",
     "checkpoint": null | { "id", "amount", "entry_date", "note", "net_at_checkpoint", "drift", "drifted" },
@@ -340,15 +370,15 @@ All money is a string with two decimals, in "secondary owes primary" terms unles
 
 `entries` are the month's settlement entries (all kinds), oldest `entry_date` first.
 
-`POST /api/settlement/entries` (primary) body `{ kind, entry_date, amount, paid_by?, note? }` → **201** entry (the `entries` item shape). `period_key` is the month of `entry_date` (the period row is created if missing).
+`POST /api/settlement/entries` body `{ kind, entry_date, amount, paid_by?, note? }` → **201** entry (the `entries` item shape). `period_key` is the month of `entry_date` (the period row is created if missing).
 
 * `kind: "payment"`: money changing hands outside the ledger. `paid_by` must be one of the two configured user ids and `amount` > 0 (the sum paid). Also marks the month's partner claims settled.
 * `kind: "adjustment"`: `amount` is the signed change to what the secondary owes; it must not be 0.
 * `kind: "checkpoint"`: `amount` is the agreed `balance_out` for the month (0 and negative allowed). A month has at most one: posting another replaces its date, amount and note. `net_at_checkpoint` is set to the month's current net.
 
-`amount` has at most two decimals; `paid_by` on anything but a payment is **422**; `note` is trimmed, at most 500 characters. **422** on any of these, an unknown `kind` or a bad date. **409** `period 2026-08 is closed; reopen it first` for a payment or adjustment dated in a closed period; a checkpoint may be set on a closed period (it does not change the snapshot already recorded). **403** for a secondary session.
+`amount` has at most two decimals; `paid_by` on anything but a payment is **422**; `note` is trimmed, at most 500 characters. **422** on any of these, an unknown `kind` or a bad date. **409** `period 2026-08 is closed; reopen it first` for a payment or adjustment dated in a closed period; a checkpoint may be set on a closed period (it does not change the snapshot already recorded).
 
-`DELETE /api/settlement/entries/{id}` (primary) → **204**. **404** for an unknown id; **409** for a payment or adjustment in a closed period (a checkpoint may be removed). When the entry was the only thing filed under its month and the period is open, the empty period is removed with it.
+`DELETE /api/settlement/entries/{id}` → **204**. **404** for an unknown id; **409** for a payment or adjustment in a closed period (a checkpoint may be removed). When the entry was the only thing filed under its month and the period is open, the empty period is removed with it.
 
 ## Metrics
 
@@ -389,7 +419,7 @@ AuditReportOut:
 
 ## Subscriptions
 
-`GET /api/subscriptions` → `{ "items": [ { merchant, category, kind: "bill"|"subscription", cadence: "monthly"|"yearly", amount, monthly_cost, charges, first_date, last_date, next_expected, status: "active"|"new"|"stopped", change: { from, to, month } | null } ], "total_monthly", "as_of" }`. Recurring payments found from the ledger without AI (see TECHNICAL.md, "Subscriptions and price rises"): running ones first by monthly cost, stopped ones last; `kind` is `bill` for the Bills, Housing, Insurance and Fees groups and `subscription` otherwise; `change` is set when the newest charge differs from the one before it by at least £1 and 1% (`month` is the newest charge's); `total_monthly` adds up the ones that have not stopped; `as_of` is the newest transaction date, which "new" and "stopped" are judged against. Primary only.
+`GET /api/subscriptions` → `{ "items": [ { merchant, category, kind: "bill"|"subscription", cadence: "monthly"|"yearly", amount, monthly_cost, charges, first_date, last_date, next_expected, status: "active"|"new"|"stopped", change: { from, to, month } | null } ], "total_monthly", "as_of" }`. Recurring payments found from the ledger without AI (see TECHNICAL.md, "Subscriptions and price rises"): running ones first by monthly cost, stopped ones last; `kind` is `bill` for the Bills, Housing, Insurance and Fees groups and `subscription` otherwise; `change` is set when the newest charge differs from the one before it by at least £1 and 1% (`month` is the newest charge's); `total_monthly` adds up the ones that have not stopped; `as_of` is the newest transaction date, which "new" and "stopped" are judged against.
 
 ## Merchant memory
 

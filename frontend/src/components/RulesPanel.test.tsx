@@ -56,13 +56,13 @@ function tests(calls: RecordedCall[]): RecordedCall[] {
 
 async function renderPanel() {
   renderWithProviders(<RulesPanel />);
-  return screen.findByLabelText('Pattern for rule 1');
+  return screen.findByLabelText("Padrão para a regra 1");
 }
 
 /** Opens a category picker, reads the categories it offers in order, and closes it again. */
 async function pickerValues(user: UserEvent, picker: HTMLElement): Promise<string[]> {
   await user.click(picker);
-  const values = within(screen.getByRole('listbox', { name: 'Categories' }))
+  const values = within(screen.getByRole('listbox', { name: 'Categorias' }))
     .getAllByRole('option')
     .map((o) => o.dataset.value ?? '');
   await user.keyboard('{Escape}');
@@ -75,9 +75,9 @@ function optionLabels(select: HTMLElement): string[] {
     .map((o) => o.textContent ?? '');
 }
 
-const saveButton = () => screen.getByRole('button', { name: 'Save changes' });
-const discardButton = () => screen.getByRole('button', { name: 'Discard changes' });
-const testButton = () => screen.getByRole('button', { name: 'Test' });
+const saveButton = () => screen.getByRole('button', { name: 'Salvar alterações' });
+const discardButton = () => screen.getByRole('button', { name: 'Excluir as alterações' });
+const testButton = () => screen.getByRole('button', { name: 'Ensaio' });
 
 describe('<RulesPanel />', () => {
   it('lays each rule out as one block that can stack on a phone, with one control per field and labels hidden from screen readers', async () => {
@@ -89,13 +89,13 @@ describe('<RulesPanel />', () => {
     // "Rule 1" heads the stacked block; the table's own # column still reads 1.
     expect(row.cells[0]).toHaveTextContent('Rule 1');
     // The visible labels for the stacked view are hidden from assistive tech, so nothing is announced twice.
-    for (const label of ['Pattern', 'Category', 'Claim type', 'Merchant', 'Transfer']) {
+    for (const label of ['Padrão', 'Categoria', 'Tipo de rateio', 'Estabelecimento', 'Transferência']) {
       expect(within(row).getByText(label)).toHaveAttribute('aria-hidden', 'true');
     }
     // One element per control, whatever the width: nothing is rendered twice for the phone layout.
-    expect(screen.getAllByLabelText('Pattern for rule 1')).toHaveLength(1);
-    expect(screen.getAllByRole('button', { name: 'Remove rule 1' })).toHaveLength(1);
-    expect(within(row).getByRole('button', { name: 'Move rule 1 down' })).toBeInTheDocument();
+    expect(screen.getAllByLabelText("Padrão para a regra 1")).toHaveLength(1);
+    expect(screen.getAllByRole('button', { name: "Remover rule 1" })).toHaveLength(1);
+    expect(within(row).getByRole('button', { name: "Mover rule 1 para baixo" })).toBeInTheDocument();
   });
 
   it('shows the rules in order with their fields, the payment patterns and the matching numbers', async () => {
@@ -105,37 +105,37 @@ describe('<RulesPanel />', () => {
     const pattern1 = await renderPanel();
 
     expect(calls[0].headers.Authorization).toBe('Bearer primary-token');
-    expect(screen.getByRole('region', { name: 'Rules' })).toHaveTextContent('the first match wins');
+    expect(screen.getByRole('region', { name: 'Regras' })).toHaveTextContent('the first match wins');
     expect(pattern1).toHaveValue('(?i)AQUANORTH\\s*WATER');
-    const category1 = screen.getByLabelText('Category for rule 1');
+    const category1 = screen.getByLabelText("Categoria para rule 1");
     expect(categoryValue(category1)).toBe('Bills:Water');
-    expect(category1).toHaveTextContent('Bills › Water');
+    expect(category1).toHaveTextContent("Contas › Água");
     expect(await pickerValues(user, category1)).toEqual(['Groceries', 'Dining', 'Bills:Water', 'Transport:Taxi', 'Uncategorized']);
-    expect(screen.getByLabelText('Claim type for rule 1')).toHaveValue('shared_proportional');
-    expect(screen.getByLabelText('Merchant for rule 1')).toHaveValue('');
-    expect(screen.getByLabelText('Internal transfer for rule 1')).not.toBeChecked();
-    expect(screen.queryByLabelText('Transfer account for rule 1')).not.toBeInTheDocument();
+    expect(screen.getByLabelText("Tipo de rateio para rule 1")).toHaveValue('shared_proportional');
+    expect(screen.getByLabelText("Mercante para a regra 1")).toHaveValue('');
+    expect(screen.getByLabelText("Transferência interna para a regra 1")).not.toBeChecked();
+    expect(screen.queryByLabelText("Conta de transferência para a regra 1")).not.toBeInTheDocument();
 
-    expect(screen.getByLabelText('Pattern for rule 2')).toHaveValue('(?i)ROBINHOOD');
+    expect(screen.getByLabelText("Padrão para a regra 2")).toHaveValue('(?i)ROBINHOOD');
     // A category the config no longer lists stays in the select rather than being silently changed.
-    const category2 = screen.getByLabelText('Category for rule 2');
+    const category2 = screen.getByLabelText("Categoria para rule 2");
     expect(categoryValue(category2)).toBe('Transfers:Investment');
     expect((await pickerValues(user, category2))[0]).toBe('Transfers:Investment');
-    expect(screen.getByLabelText('Claim type for rule 2')).toHaveValue('personal');
-    expect(screen.getByLabelText('Merchant for rule 2')).toHaveValue('Robinhood');
-    expect(screen.getByLabelText('Internal transfer for rule 2')).toBeChecked();
-    const account2 = screen.getByLabelText('Transfer account for rule 2');
+    expect(screen.getByLabelText("Tipo de rateio para rule 2")).toHaveValue('personal');
+    expect(screen.getByLabelText("Mercante para a regra 2")).toHaveValue('Robinhood');
+    expect(screen.getByLabelText("Transferência interna para a regra 2")).toBeChecked();
+    const account2 = screen.getByLabelText("Conta de transferência para a regra 2");
     expect(account2).toHaveValue('acc_invest_robinhood');
     expect(optionLabels(account2)).toContain('Robinhood ··INVEST');
 
-    expect(screen.getByRole('button', { name: 'Move rule 1 up' })).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Move rule 2 down' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: "Mover rule 1 para cima" })).toBeDisabled();
+    expect(screen.getByRole('button', { name: "Mover rule 2 para baixo" })).toBeDisabled();
 
-    expect(screen.getByLabelText('Payment pattern 1')).toHaveValue('(?i)PAYMENT\\s+RECEIVED\\s*-?\\s*THANK\\s*YOU');
-    expect(screen.getByLabelText('Payment pattern 2')).toHaveValue('(?i)AMEX\\s*(DD|PAYMENT)');
-    expect(screen.getByLabelText('Match window')).toHaveValue(7);
+    expect(screen.getByLabelText("Padrão de pagamento 1")).toHaveValue('(?i)PAYMENT\\s+RECEIVED\\s*-?\\s*THANK\\s*YOU');
+    expect(screen.getByLabelText("Padrão de pagamento 2")).toHaveValue('(?i)AMEX\\s*(DD|PAYMENT)');
+    expect(screen.getByLabelText('Corresponder à janela')).toHaveValue(7);
     expect(screen.getByText('7 days')).toBeInTheDocument();
-    expect(screen.getByLabelText('Amount tolerance')).toHaveValue('0.01');
+    expect(screen.getByLabelText('Tolerância da valor')).toHaveValue('0.01');
 
     expect(saveButton()).toBeDisabled();
     expect(discardButton()).toBeDisabled();
@@ -149,11 +149,11 @@ describe('<RulesPanel />', () => {
 
     renderWithProviders(<RulesPanel />);
 
-    expect(await screen.findByText('No rules yet')).toBeInTheDocument();
+    expect(await screen.findByText('Sem regras ainda.')).toBeInTheDocument();
     expect(screen.getByText(CONFIG_DEFAULTS_MESSAGE)).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Add rule' }));
-    expect(screen.getByLabelText('Pattern for rule 1')).toHaveValue('');
-    expect(categoryValue('Category for rule 1')).toBe('Groceries');
+    await user.click(screen.getByRole('button', { name: 'Adicionar uma regra' }));
+    expect(screen.getByLabelText("Padrão para a regra 1")).toHaveValue('');
+    expect(categoryValue("Categoria para rule 1")).toBe('Groceries');
   });
 
   it('sends only the list or number that changed', async () => {
@@ -161,17 +161,17 @@ describe('<RulesPanel />', () => {
     const { calls } = mockRules(rules());
 
     await renderPanel();
-    await pickCategory(user, 'Category for rule 1', 'Groceries');
+    await pickCategory(user, "Categoria para rule 1", 'Groceries');
     expect(discardButton()).toBeEnabled();
     await user.click(saveButton());
 
     await waitFor(() => expect(puts(calls)).toHaveLength(1));
     expect(puts(calls)[0].body).toEqual({ rules: [{ ...WATER, category: 'Groceries' }, ROBINHOOD] });
     expect(await screen.findByRole('status')).toHaveTextContent(RULES_SAVED_MESSAGE);
-    expect(categoryValue('Category for rule 1')).toBe('Groceries');
+    expect(categoryValue("Categoria para rule 1")).toBe('Groceries');
     expect(saveButton()).toBeDisabled();
 
-    const window = screen.getByLabelText('Match window');
+    const window = screen.getByLabelText('Corresponder à janela');
     await user.clear(window);
     await user.type(window, '10');
     expect(screen.getByText('10 days')).toBeInTheDocument();
@@ -181,7 +181,7 @@ describe('<RulesPanel />', () => {
     expect(puts(calls)[1].body).toEqual({ match_window_days: 10 });
 
     // The same value typed differently is not a change.
-    const tolerance = screen.getByLabelText('Amount tolerance');
+    const tolerance = screen.getByLabelText('Tolerância da valor');
     await user.clear(tolerance);
     await user.type(tolerance, '0.010');
     expect(saveButton()).toBeDisabled();
@@ -197,16 +197,16 @@ describe('<RulesPanel />', () => {
     const { calls } = mockRules(rules());
 
     await renderPanel();
-    const robinhood = screen.getByLabelText('Pattern for rule 2');
-    await user.click(screen.getByRole('button', { name: 'Move rule 2 up' }));
-    expect(screen.getByLabelText('Pattern for rule 1')).toHaveValue('(?i)ROBINHOOD');
-    expect(screen.getByLabelText('Pattern for rule 2')).toHaveValue('(?i)AQUANORTH\\s*WATER');
+    const robinhood = screen.getByLabelText("Padrão para a regra 2");
+    await user.click(screen.getByRole('button', { name: "Mover rule 2 para cima" }));
+    expect(screen.getByLabelText("Padrão para a regra 1")).toHaveValue('(?i)ROBINHOOD');
+    expect(screen.getByLabelText("Padrão para a regra 2")).toHaveValue('(?i)AQUANORTH\\s*WATER');
     // The row moves rather than being rebuilt, so a control keeps its focus and any half-typed text.
-    expect(screen.getByLabelText('Pattern for rule 1')).toBe(robinhood);
+    expect(screen.getByLabelText("Padrão para a regra 1")).toBe(robinhood);
     expect(saveButton()).toBeEnabled();
 
-    await user.click(screen.getByRole('button', { name: 'Add rule' }));
-    const pattern3 = screen.getByLabelText('Pattern for rule 3');
+    await user.click(screen.getByRole('button', { name: 'Adicionar uma regra' }));
+    const pattern3 = screen.getByLabelText("Padrão para a regra 3");
     expect(pattern3).toHaveValue('');
     expect(screen.getByText(BLANK_PATTERN_MESSAGE)).toBeInTheDocument();
     expect(pattern3).toHaveAttribute('aria-invalid', 'true');
@@ -215,16 +215,16 @@ describe('<RulesPanel />', () => {
     expect(pattern3).toHaveFocus();
     expect(puts(calls)).toHaveLength(0);
     await user.type(pattern3, '(?i)OCADO');
-    await pickCategory(user, 'Category for rule 3', 'Dining');
-    await user.selectOptions(screen.getByLabelText('Claim type for rule 3'), 'shared_equal');
-    await user.type(screen.getByLabelText('Merchant for rule 3'), 'Ocado');
+    await pickCategory(user, "Categoria para rule 3", 'Dining');
+    await user.selectOptions(screen.getByLabelText("Tipo de rateio para rule 3"), 'shared_equal');
+    await user.type(screen.getByLabelText("Mercante para a regra 3"), 'Ocado');
     expect(screen.queryByText(BLANK_PATTERN_MESSAGE)).not.toBeInTheDocument();
     expect(saveButton()).toBeEnabled();
 
-    await user.click(screen.getByRole('button', { name: 'Remove rule 1' }));
-    expect(screen.getByLabelText('Pattern for rule 1')).toHaveValue('(?i)AQUANORTH\\s*WATER');
-    expect(screen.getByLabelText('Pattern for rule 2')).toHaveValue('(?i)OCADO');
-    expect(screen.queryByLabelText('Pattern for rule 3')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: "Remover rule 1" }));
+    expect(screen.getByLabelText("Padrão para a regra 1")).toHaveValue('(?i)AQUANORTH\\s*WATER');
+    expect(screen.getByLabelText("Padrão para a regra 2")).toHaveValue('(?i)OCADO');
+    expect(screen.queryByLabelText("Padrão para a regra 3")).not.toBeInTheDocument();
     await user.click(saveButton());
 
     await waitFor(() => expect(puts(calls)).toHaveLength(1));
@@ -249,20 +249,20 @@ describe('<RulesPanel />', () => {
     const { calls } = mockRules(rules());
 
     await renderPanel();
-    await user.click(screen.getByLabelText('Internal transfer for rule 1'));
-    const account = screen.getByLabelText('Transfer account for rule 1');
+    await user.click(screen.getByLabelText("Transferência interna para a regra 1"));
+    const account = screen.getByLabelText("Conta de transferência para a regra 1");
     expect(account).toHaveValue('');
     expect(screen.getByText(MISSING_ACCOUNT_MESSAGE)).toBeInTheDocument();
     // The note is about the account, not the pattern.
     expect(account).toHaveAttribute('aria-invalid', 'true');
     expect(account).toHaveAccessibleDescription(MISSING_ACCOUNT_MESSAGE);
-    expect(screen.getByLabelText('Pattern for rule 1')).not.toHaveAttribute('aria-invalid');
+    expect(screen.getByLabelText("Padrão para a regra 1")).not.toHaveAttribute('aria-invalid');
     await user.click(saveButton());
     expect(account).toHaveFocus();
     expect(puts(calls)).toHaveLength(0);
     // Every active account is offered.
     expect(optionLabels(account)).toEqual([
-      'Choose the account it goes to',
+      'Escolha a conta para a qual ela vai',
       'HSBC Premier ··4471',
       'Barclays Premier ··2093',
       'Amex Platinum ··7715',
@@ -274,8 +274,8 @@ describe('<RulesPanel />', () => {
     expect(screen.queryByText(MISSING_ACCOUNT_MESSAGE)).not.toBeInTheDocument();
     expect(account).not.toHaveAttribute('aria-invalid');
 
-    await user.click(screen.getByLabelText('Internal transfer for rule 2'));
-    expect(screen.queryByLabelText('Transfer account for rule 2')).not.toBeInTheDocument();
+    await user.click(screen.getByLabelText("Transferência interna para a regra 2"));
+    expect(screen.queryByLabelText("Conta de transferência para a regra 2")).not.toBeInTheDocument();
     await user.click(saveButton());
 
     await waitFor(() => expect(puts(calls)).toHaveLength(1));
@@ -295,21 +295,21 @@ describe('<RulesPanel />', () => {
     });
 
     await renderPanel();
-    await pickCategory(user, 'Category for rule 1', 'Groceries');
-    const input = screen.getByLabelText('Statement description');
+    await pickCategory(user, "Categoria para rule 1", 'Groceries');
+    const input = screen.getByLabelText('Descrição da extrato');
     expect(testButton()).toBeDisabled();
-    await user.type(input, 'AQUANORTH WATER 0123');
+    await user.type(input, 'ÁGUA AQUANO 0123');
     expect(testButton()).toBeEnabled();
     await user.click(testButton());
 
-    const result = await screen.findByRole('status', { name: 'Test result' });
+    const result = await screen.findByRole('status', { name: 'Resultado do ensaio' });
     expect(tests(calls)).toHaveLength(1);
     expect(tests(calls)[0].body).toEqual({
-      description: 'AQUANORTH WATER 0123',
+      description: 'ÁGUA AQUANO 0123',
       rules: [{ ...WATER, category: 'Groceries' }, ROBINHOOD],
       payment_patterns: rules().payment_patterns,
     });
-    expect(result).toHaveTextContent('Matches rule 1 → Groceries, Split by income');
+    expect(result).toHaveTextContent("Regra dos jogos 1 → Groceries, Split by income");
     expect(result).toHaveTextContent(NOT_CARD_PAYMENT_MESSAGE);
     // Testing never saves.
     expect(puts(calls)).toHaveLength(0);
@@ -317,21 +317,21 @@ describe('<RulesPanel />', () => {
     // Enter in the box tests rather than submitting the form.
     await user.clear(input);
     await user.type(input, 'PAYMENT RECEIVED - THANK YOU{Enter}');
-    const next = await screen.findByRole('status', { name: 'Test result' });
+    const next = await screen.findByRole('status', { name: 'Resultado do ensaio' });
     expect(tests(calls)).toHaveLength(2);
     expect(next).toHaveTextContent(NO_MATCH_MESSAGE);
     expect(next).toHaveTextContent(CARD_PAYMENT_MESSAGE);
     expect(puts(calls)).toHaveLength(0);
 
     // The result described the rules as they were.
-    await pickCategory(user, 'Category for rule 1', 'Dining');
-    expect(screen.queryByRole('status', { name: 'Test result' })).not.toBeInTheDocument();
+    await pickCategory(user, "Categoria para rule 1", 'Dining');
+    expect(screen.queryByRole('status', { name: 'Resultado do ensaio' })).not.toBeInTheDocument();
 
     // A form that cannot be sent cannot be tried either, and says why.
-    await user.clear(screen.getByLabelText('Pattern for rule 2'));
+    await user.clear(screen.getByLabelText("Padrão para a regra 2"));
     expect(testButton()).toBeDisabled();
     expect(input).toHaveAccessibleDescription(TRY_BLOCKED_MESSAGE);
-    await user.type(screen.getByLabelText('Pattern for rule 2'), '(?i)ROBINHOOD');
+    await user.type(screen.getByLabelText("Padrão para a regra 2"), '(?i)ROBINHOOD');
     expect(testButton()).toBeEnabled();
     expect(input).toHaveAccessibleDescription(TRY_HINT);
   });
@@ -346,15 +346,15 @@ describe('<RulesPanel />', () => {
     });
 
     await renderPanel();
-    const pattern1 = screen.getByLabelText('Pattern for rule 1');
+    const pattern1 = screen.getByLabelText("Padrão para a regra 1");
     await user.clear(pattern1);
     await user.type(pattern1, '(?i)AQUANORTH(');
-    await user.type(screen.getByLabelText('Statement description'), 'AQUANORTH WATER{Enter}');
+    await user.type(screen.getByLabelText('Descrição da extrato'), 'AQUANORTH WATER{Enter}');
 
     await waitFor(() => expect(pattern1).toHaveAttribute('aria-invalid', 'true'));
     expect(pattern1).toHaveAccessibleDescription(detail);
     expect(screen.getByRole('alert')).toHaveTextContent(detail);
-    expect(screen.queryByRole('status', { name: 'Test result' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('status', { name: 'Resultado do ensaio' })).not.toBeInTheDocument();
     expect(tests(calls)).toHaveLength(1);
     expect(puts(calls)).toHaveLength(0);
   });
@@ -374,26 +374,26 @@ describe('<RulesPanel />', () => {
     });
 
     await renderPanel();
-    const merchant2 = screen.getByLabelText('Merchant for rule 2');
+    const merchant2 = screen.getByLabelText("Mercante para a regra 2");
     await user.type(merchant2, ' Markets');
     await user.click(saveButton());
 
-    const category2 = screen.getByLabelText('Category for rule 2');
+    const category2 = screen.getByLabelText("Categoria para rule 2");
     await waitFor(() => expect(category2).toHaveAttribute('aria-invalid', 'true'));
     // The description is the value the button shows, then the refusal.
     expect(category2).toHaveAccessibleDescription(expect.stringContaining(refusals[0]));
-    expect(screen.getByLabelText('Pattern for rule 2')).not.toHaveAttribute('aria-invalid');
+    expect(screen.getByLabelText("Padrão para a regra 2")).not.toHaveAttribute('aria-invalid');
 
     await user.type(merchant2, '!');
     await user.click(saveButton());
-    const account2 = screen.getByLabelText('Transfer account for rule 2');
+    const account2 = screen.getByLabelText("Conta de transferência para a regra 2");
     await waitFor(() => expect(account2).toHaveAttribute('aria-invalid', 'true'));
     expect(account2).toHaveAccessibleDescription(refusals[1]);
     expect(category2).not.toHaveAttribute('aria-invalid');
 
     await user.type(merchant2, '!');
     await user.click(saveButton());
-    const claim1 = screen.getByLabelText('Claim type for rule 1');
+    const claim1 = screen.getByLabelText("Tipo de rateio para rule 1");
     await waitFor(() => expect(claim1).toHaveAttribute('aria-invalid', 'true'));
     expect(claim1).toHaveAccessibleDescription(refusals[2]);
   });
@@ -403,7 +403,7 @@ describe('<RulesPanel />', () => {
 
     await renderPanel();
 
-    const account = screen.getByLabelText('Transfer account for rule 1');
+    const account = screen.getByLabelText("Conta de transferência para a regra 1");
     expect(account).toHaveValue('acc_closed_isa');
     expect(optionLabels(account)).toContain(`acc_closed_isa ${UNKNOWN_ACCOUNT_SUFFIX}`);
     expect(saveButton()).toBeDisabled();
@@ -424,10 +424,10 @@ describe('<RulesPanel />', () => {
         <RulesPanel />
       </ConfigProvider>,
     );
-    await screen.findByLabelText('Pattern for rule 1');
+    await screen.findByLabelText("Padrão para a regra 1");
     expect(configFetches()).toBe(1);
 
-    await user.selectOptions(screen.getByLabelText('Claim type for rule 1'), 'shared_equal');
+    await user.selectOptions(screen.getByLabelText("Tipo de rateio para rule 1"), 'shared_equal');
     await user.click(saveButton());
 
     expect(await screen.findByRole('status')).toHaveTextContent(RULES_SAVED_MESSAGE);
@@ -451,27 +451,27 @@ describe('<RulesPanel />', () => {
     });
 
     await renderPanel();
-    const pattern2 = screen.getByLabelText('Pattern for rule 2');
+    const pattern2 = screen.getByLabelText("Padrão para a regra 2");
     await user.type(pattern2, 'X');
     await user.click(saveButton());
 
     expect(await screen.findByRole('alert')).toHaveTextContent(refusals[0]);
     expect(pattern2).toHaveAttribute('aria-invalid', 'true');
-    expect(screen.getByLabelText('Pattern for rule 1')).not.toHaveAttribute('aria-invalid');
+    expect(screen.getByLabelText("Padrão para a regra 1")).not.toHaveAttribute('aria-invalid');
     expect(saveButton()).toBeEnabled();
     // Editing anything clears the server's complaint.
     await user.type(pattern2, 'Y');
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
 
     await user.click(saveButton());
-    const pattern1 = screen.getByLabelText('Payment pattern 1');
+    const pattern1 = screen.getByLabelText("Padrão de pagamento 1");
     await waitFor(() => expect(pattern1).toHaveAttribute('aria-invalid', 'true'));
     expect(within(pattern1.closest('li') as HTMLElement).getByRole('alert')).toHaveTextContent(refusals[1]);
     expect(pattern2).not.toHaveAttribute('aria-invalid');
 
     await user.type(pattern2, 'Z');
     await user.click(saveButton());
-    const window = screen.getByLabelText('Match window');
+    const window = screen.getByLabelText('Corresponder à janela');
     await waitFor(() => expect(window).toHaveAttribute('aria-invalid', 'true'));
     expect(window).toHaveAccessibleDescription(refusals[2]);
 
@@ -487,7 +487,7 @@ describe('<RulesPanel />', () => {
     const { calls } = mockRules(rules());
 
     await renderPanel();
-    const window = screen.getByLabelText('Match window');
+    const window = screen.getByLabelText('Corresponder à janela');
     await user.clear(window);
     await user.type(window, '90');
     expect(screen.getByText(WINDOW_MESSAGE)).toBeInTheDocument();
@@ -496,18 +496,18 @@ describe('<RulesPanel />', () => {
     await user.clear(window);
     await user.type(window, '7');
 
-    await user.click(screen.getByRole('button', { name: 'Add pattern' }));
-    const pattern3 = screen.getByLabelText('Payment pattern 3');
+    await user.click(screen.getByRole('button', { name: 'Adicionar um padrão' }));
+    const pattern3 = screen.getByLabelText("Padrão de pagamento 3");
     expect(pattern3).toHaveValue('');
     expect(screen.getByText(BLANK_PATTERN_MESSAGE)).toBeInTheDocument();
     await user.click(saveButton());
     expect(pattern3).toHaveFocus();
     expect(puts(calls)).toHaveLength(0);
-    await user.click(screen.getByRole('button', { name: 'Remove payment pattern 3' }));
+    await user.click(screen.getByRole('button', { name: "Remover payment pattern 3" }));
     expect(screen.queryByText(BLANK_PATTERN_MESSAGE)).not.toBeInTheDocument();
     expect(saveButton()).toBeDisabled();
 
-    await user.click(screen.getByRole('button', { name: 'Remove payment pattern 2' }));
+    await user.click(screen.getByRole('button', { name: "Remover payment pattern 2" }));
     await user.click(saveButton());
     await waitFor(() => expect(puts(calls)).toHaveLength(1));
     expect(puts(calls)[0].body).toEqual({ payment_patterns: ['(?i)PAYMENT\\s+RECEIVED\\s*-?\\s*THANK\\s*YOU'] });
@@ -518,20 +518,20 @@ describe('<RulesPanel />', () => {
     const { calls } = mockRules(rules());
 
     await renderPanel();
-    await user.click(screen.getByRole('button', { name: 'Remove rule 1' }));
-    await user.type(screen.getByLabelText('Payment pattern 1'), 'X');
+    await user.click(screen.getByRole('button', { name: "Remover rule 1" }));
+    await user.type(screen.getByLabelText("Padrão de pagamento 1"), 'X');
     expect(saveButton()).toBeEnabled();
 
     await user.click(discardButton());
 
-    expect(screen.getByLabelText('Pattern for rule 1')).toHaveValue('(?i)AQUANORTH\\s*WATER');
-    expect(screen.getByLabelText('Pattern for rule 2')).toHaveValue('(?i)ROBINHOOD');
-    expect(screen.getByLabelText('Payment pattern 1')).toHaveValue('(?i)PAYMENT\\s+RECEIVED\\s*-?\\s*THANK\\s*YOU');
+    expect(screen.getByLabelText("Padrão para a regra 1")).toHaveValue('(?i)AQUANORTH\\s*WATER');
+    expect(screen.getByLabelText("Padrão para a regra 2")).toHaveValue('(?i)ROBINHOOD');
+    expect(screen.getByLabelText("Padrão de pagamento 1")).toHaveValue('(?i)PAYMENT\\s+RECEIVED\\s*-?\\s*THANK\\s*YOU');
     expect(saveButton()).toBeDisabled();
     expect(discardButton()).toBeDisabled();
 
     // A change that cannot be sent can still be put back.
-    const window = screen.getByLabelText('Match window');
+    const window = screen.getByLabelText('Corresponder à janela');
     await user.clear(window);
     await user.type(window, '90');
     // Save stays pressable too, and would point at the window.
@@ -556,9 +556,9 @@ describe('<RulesPanel />', () => {
     renderWithProviders(<RulesPanel />);
 
     expect(await screen.findByRole('alert')).toHaveTextContent('database unavailable');
-    await user.click(screen.getByRole('button', { name: 'Retry' }));
+    await user.click(screen.getByRole('button', { name: 'Tentar novamente' }));
 
-    expect(await screen.findByLabelText('Pattern for rule 1')).toBeInTheDocument();
+    expect(await screen.findByLabelText("Padrão para a regra 1")).toBeInTheDocument();
     expect(calls.filter((c) => c.url === URL)).toHaveLength(2);
   });
 
@@ -567,14 +567,14 @@ describe('<RulesPanel />', () => {
     const { calls } = mockRules(rules());
 
     await renderPanel();
-    const from1 = screen.getByLabelText('Smallest amount for rule 1');
-    const to1 = screen.getByLabelText('Largest amount for rule 1');
+    const from1 = screen.getByLabelText("Montante mais reduzido para a regra 1");
+    const to1 = screen.getByLabelText("Montante mais elevado para a regra 1");
     expect(from1).toHaveValue('');
     expect(to1).toHaveValue('');
     // One pair per rule, inside the rule's own block, with the stacked view's label hidden from assistive tech.
     const row = from1.closest('tr') as HTMLTableRowElement;
-    expect(within(row).getByText('Amount (optional)')).toHaveAttribute('aria-hidden', 'true');
-    expect(screen.getAllByLabelText('Smallest amount for rule 2')).toHaveLength(1);
+    expect(within(row).getByText('Montante (facultativo)')).toHaveAttribute('aria-hidden', 'true');
+    expect(screen.getAllByLabelText("Montante mais reduzido para a regra 2")).toHaveLength(1);
 
     await user.type(from1, '£40');
     await user.type(to1, '40.5');
@@ -584,11 +584,11 @@ describe('<RulesPanel />', () => {
     expect(puts(calls)).toHaveLength(1);
     expect(puts(calls)[0].body).toEqual({ rules: [{ ...WATER, amount_min: '40.00', amount_max: '40.50' }, ROBINHOOD] });
     // The saved values come back in the server's shape.
-    expect(screen.getByLabelText('Smallest amount for rule 1')).toHaveValue('40.00');
-    expect(screen.getByLabelText('Largest amount for rule 1')).toHaveValue('40.50');
+    expect(screen.getByLabelText("Montante mais reduzido para a regra 1")).toHaveValue('40.00');
+    expect(screen.getByLabelText("Montante mais elevado para a regra 1")).toHaveValue('40.50');
 
     // Clearing a bound leaves that side open: it is no longer sent.
-    await user.clear(screen.getByLabelText('Largest amount for rule 1'));
+    await user.clear(screen.getByLabelText("Montante mais elevado para a regra 1"));
     await user.click(saveButton());
     await waitFor(() => expect(puts(calls)).toHaveLength(2));
     expect(puts(calls)[1].body).toEqual({ rules: [{ ...WATER, amount_min: '40.00' }, ROBINHOOD] });
@@ -599,8 +599,8 @@ describe('<RulesPanel />', () => {
     const { calls } = mockRules(rules());
 
     await renderPanel();
-    const from2 = screen.getByLabelText('Smallest amount for rule 2');
-    const to2 = screen.getByLabelText('Largest amount for rule 2');
+    const from2 = screen.getByLabelText("Montante mais reduzido para a regra 2");
+    const to2 = screen.getByLabelText("Montante mais elevado para a regra 2");
     await user.type(from2, '-5');
     await user.click(saveButton());
     expect(from2).toHaveAttribute('aria-invalid', 'true');
@@ -633,9 +633,9 @@ describe('<RulesPanel />', () => {
     });
 
     await renderPanel();
-    await user.type(screen.getByLabelText('Smallest amount for rule 1'), '1');
+    await user.type(screen.getByLabelText("Montante mais reduzido para a regra 1"), '1');
     await user.click(saveButton());
-    const to1 = screen.getByLabelText('Largest amount for rule 1');
+    const to1 = screen.getByLabelText("Montante mais elevado para a regra 1");
     await waitFor(() => expect(to1).toHaveAttribute('aria-invalid', 'true'));
     expect(to1).toHaveAccessibleDescription(detail);
   });
@@ -649,15 +649,15 @@ describe('<RulesPanel />', () => {
     });
 
     await renderPanel();
-    const description = screen.getByLabelText('Statement description');
-    const amount = screen.getByLabelText('Amount (optional)');
+    const description = screen.getByLabelText('Descrição da extrato');
+    const amount = screen.getByLabelText('Montante (facultativo)');
     await user.type(description, 'AQUANORTH WATER{Enter}');
-    expect(await screen.findByRole('status', { name: 'Test result' })).toHaveTextContent(NO_MATCH_MESSAGE);
+    expect(await screen.findByRole('status', { name: 'Resultado do ensaio' })).toHaveTextContent(NO_MATCH_MESSAGE);
     // Without an amount none is sent.
     expect(tests(calls)[0].body).toEqual({ description: 'AQUANORTH WATER', rules: [ranged], payment_patterns: rules().payment_patterns });
 
     await user.type(amount, '-40{Enter}');
-    expect(await screen.findByRole('status', { name: 'Test result' })).toHaveTextContent('Matches rule 1');
+    expect(await screen.findByRole('status', { name: 'Resultado do ensaio' })).toHaveTextContent('Matches rule 1');
     expect((tests(calls)[1].body as RuleTestBody).amount).toBe('-40.00');
 
     // An amount that is not one blocks the test and says why.

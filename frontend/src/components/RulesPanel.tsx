@@ -69,22 +69,22 @@ import { LoadingState } from './LoadingState';
 import { Notice } from './Notice';
 import { RuleSuggestions } from './RuleSuggestions';
 
-export const RULES_SAVED_MESSAGE = 'Saved. The rules apply to the next upload.';
-export const APPLY_BUTTON = 'Apply to waiting lines';
+export const RULES_SAVED_MESSAGE = 'Salvo. As regras aplicam- se ao próximo envio.';
+export const APPLY_BUTTON = 'Aplicar nas linhas de espera';
 export const RULES_DESCRIPTION =
-  'Tried in order against the raw statement description; the first match wins, skips the AI and is approved straight away. An amount range narrows a rule to lines of that size, whichever way the money went.';
+  'Tentado em ordem contra a descrição da extrato bruta; a primeira partida ganha, salta a IA e é aprovado imediatamente. Um intervalo de valor estreita uma regra para linhas desse tamanho, qualquer que seja a maneira que o dinheiro foi.';
 export const CARD_PAYMENTS_DESCRIPTION =
-  'A line matching one of these patterns is a card being paid off, so it is paired with the same amount on the other statement and kept out of spending.';
-export const NO_MATCH_MESSAGE = 'No rule matches; the AI or memory would classify it.';
-export const CARD_PAYMENT_MESSAGE = 'Counts as a card payment, so it would go to the transfer buffer rather than spending.';
-export const NOT_CARD_PAYMENT_MESSAGE = 'Not a card payment.';
-export const PATTERN_PLACEHOLDER = '(?i)ACME\\s*WATER';
-export const CONFIG_STALE_MESSAGE = 'Saved, but the settings shown elsewhere could not be refreshed';
-export const TRY_HINT = 'Paste a description from a statement to see which rule would file it. Unsaved edits count.';
-export const TRY_AMOUNT_HINT = 'Add the amount to try a rule that has an amount range.';
-export const TRY_BLOCKED_MESSAGE = 'Fix the problems above first: the test uses the rules as they are on screen.';
+  'Uma linha correspondente a um destes padrões é um cartão sendo pago, por isso é emparelhado com o mesmo valor na outra extrato e mantido fora de gastos.';
+export const NO_MATCH_MESSAGE = 'Nenhuma regra corresponde; a IA ou memória a classificaria.';
+export const CARD_PAYMENT_MESSAGE = 'Conta como um pagamento de cartão, então ele iria para o buffer de transferência em vez de gastar.';
+export const NOT_CARD_PAYMENT_MESSAGE = 'Não é um cartão de pagamento.';
+export const PATTERN_PLACEHOLDER = '(?i)ÁGUA ACME';
+export const CONFIG_STALE_MESSAGE = 'Salvo, mas as configurações mostradas em outro lugar não puderam ser atualizadas';
+export const TRY_HINT = 'Cola uma descrição de uma extrato para ver qual regra iria arquivá- la. A contagem de edições não salvas.';
+export const TRY_AMOUNT_HINT = 'Adicione a valor para tentar uma regra que tenha um intervalo de valor.';
+export const TRY_BLOCKED_MESSAGE = 'Corrigir os problemas acima primeiro: o teste usa as regras como elas estão na tela.';
 /** Beside a target account the config no longer has, so the select shows what is stored rather than a blank. */
-export const UNKNOWN_ACCOUNT_SUFFIX = '(not an account)';
+export const UNKNOWN_ACCOUNT_SUFFIX = '(não é uma conta)';
 
 // ---------------------------------------------------------------------------
 // Pieces
@@ -216,11 +216,11 @@ export function RulesPanel() {
 
   if (!saved || !form) {
     return (
-      <Card icon={ListChecks} title="Rules">
+      <Card icon={ListChecks} title="Regras">
         {loadError ? (
           <ErrorMessage message={loadError} onRetry={() => setAttempt((a) => a + 1)} />
         ) : (
-          <LoadingState label="Loading the rules" rows={3} />
+          <LoadingState label="Carregando as regras" rows={3} />
         )}
       </Card>
     );
@@ -378,7 +378,7 @@ export function RulesPanel() {
       onClick={() => edit((prev) => ({ ...prev, rules: [...prev.rules, blankRule(defaultCategory, defaultClaimType)] }))}
     >
       <Plus className="h-4 w-4" aria-hidden="true" />
-      Add rule
+      Adicionar uma regra
     </button>
   );
 
@@ -389,17 +389,17 @@ export function RulesPanel() {
   return (
     <form ref={formRef} onSubmit={save} noValidate className="space-y-6">
       {!saved.stored && (
-        <Notice tone="neutral" aria-label="Rules defaults">
+        <Notice tone="neutral" aria-label="Regras por omissão">
           {CONFIG_DEFAULTS_MESSAGE}
         </Notice>
       )}
       <RuleSuggestions refreshKey={suggestionsKey} onAccept={acceptSuggestion} acceptDisabled={!valid || busy} />
-      <Card flush icon={ListChecks} title="Rules" description={RULES_DESCRIPTION}>
+      <Card flush icon={ListChecks} title="Regras" description={RULES_DESCRIPTION}>
         {form.rules.length === 0 ? (
           <EmptyState
             icon={ListChecks}
-            title="No rules yet"
-            hint="A rule files every line whose description matches its pattern, without asking the AI."
+            title="Sem regras ainda."
+            hint="Uma regra filma cada linha cuja descrição corresponde ao seu padrão, sem perguntar à IA."
             action={addRuleButton}
           />
         ) : (
@@ -412,29 +412,29 @@ export function RulesPanel() {
                       #
                     </th>
                     <th scope="col" className={thBase}>
-                      Pattern
+                      Padrão
                     </th>
                     <th scope="col" className={thBase}>
-                      Category
+                      Categoria
                     </th>
                     <th scope="col" className={thBase}>
-                      Claim type
+                      Tipo de rateio
                     </th>
                     <th scope="col" className={thBase}>
-                      Merchant
+                      Estabelecimento
                     </th>
                     <th scope="col" className={thBase}>
-                      Transfer
+                      Transferência
                     </th>
                     <th scope="col" className={thBase}>
-                      Amount
+                      Valor
                     </th>
                     <th scope="col" className={thBase}>
-                      <span className="sr-only">Actions</span>
+                      <span className="sr-only">Ações</span>
                     </th>
                   </tr>
                 </thead>
-                <tbody className={cx('divide-y divide-hairline', stackTable)}>
+                <tbody className={cx('divide- y linha de cabelo', stackTable)}>
                   {form.rules.map((row, index) => {
                     const n = index + 1;
                     const problem = ruleProblem(index);
@@ -455,11 +455,11 @@ export function RulesPanel() {
                               'whitespace-nowrap text-right tabular text-ink-3 max-sm:block max-sm:py-1.5 max-sm:text-left max-sm:font-semibold max-sm:text-ink',
                             )}
                           >
-                            <span className="sm:hidden">Rule </span>
+                            <span className="sm:hidden">Regra </span>
                             {n}
                           </td>
                           <td className={cx(tdBase, 'min-w-[9rem] 2xl:min-w-[12rem]', stackCell)}>
-                            <StackLabel>Pattern</StackLabel>
+                            <StackLabel>Padrão</StackLabel>
                             <input
                               type="text"
                               className={cx(inputBase, 'font-mono', flag('pattern').invalid && inputInvalid)}
@@ -468,17 +468,17 @@ export function RulesPanel() {
                               autoComplete="off"
                               spellCheck={false}
                               disabled={busy}
-                              aria-label={`Pattern for rule ${n}`}
+                              aria-label={`Padrão para a regra ${n}`}
                               aria-invalid={flag('pattern').invalid}
                               aria-describedby={flag('pattern').describedBy}
                               onChange={(e) => setRule(index, { pattern: e.target.value })}
                             />
                           </td>
                           <td className={cx(tdBase, 'min-w-[8rem] 2xl:min-w-[11rem]', stackCell)}>
-                            <StackLabel>Category</StackLabel>
+                            <StackLabel>Categoria</StackLabel>
                             <CategoryPicker
                               size="base"
-                              label={`Category for rule ${n}`}
+                              label={`Categoria para a regra ${n}`}
                               className="w-full"
                               value={row.category}
                               disabled={busy}
@@ -488,12 +488,12 @@ export function RulesPanel() {
                             />
                           </td>
                           <td className={cx(tdBase, 'min-w-[8rem] 2xl:min-w-[11rem]', stackCell)}>
-                            <StackLabel>Claim type</StackLabel>
+                            <StackLabel>Tipo de rateio</StackLabel>
                             <select
                               className={cx(selectBase, flag('claim_type').invalid && inputInvalid)}
                               value={row.claim_type}
                               disabled={busy}
-                              aria-label={`Claim type for rule ${n}`}
+                              aria-label={`Tipo de pedido para a regra ${n}`}
                               aria-invalid={flag('claim_type').invalid}
                               aria-describedby={flag('claim_type').describedBy}
                               onChange={(e) => setRule(index, { claim_type: e.target.value as ClaimType })}
@@ -506,22 +506,22 @@ export function RulesPanel() {
                             </select>
                           </td>
                           <td className={cx(tdBase, 'min-w-[6rem] 2xl:min-w-[8rem]', stackCell)}>
-                            <StackLabel>Merchant</StackLabel>
+                            <StackLabel>Estabelecimento</StackLabel>
                             <input
                               type="text"
                               className={cx(inputBase, flag('merchant').invalid && inputInvalid)}
                               value={row.merchant}
-                              placeholder="Optional, e.g. Aquanorth Water…"
+                              placeholder="Opcional, por exemplo, Água Aquanorth…"
                               autoComplete="off"
                               disabled={busy}
-                              aria-label={`Merchant for rule ${n}`}
+                              aria-label={`Mercante para a regra ${n}`}
                               aria-invalid={flag('merchant').invalid}
                               aria-describedby={flag('merchant').describedBy}
                               onChange={(e) => setRule(index, { merchant: e.target.value })}
                             />
                           </td>
                           <td className={cx(tdBase, 'min-w-[7rem] 2xl:min-w-[10rem]', stackCell)}>
-                            <StackLabel>Transfer</StackLabel>
+                            <StackLabel>Transferência</StackLabel>
                             <div className="space-y-2">
                               <label className="inline-flex cursor-pointer items-center gap-2 text-sm text-ink-2 2xl:whitespace-nowrap">
                                 <input
@@ -529,22 +529,22 @@ export function RulesPanel() {
                                   className={checkboxBase}
                                   checked={row.is_internal_transfer}
                                   disabled={busy}
-                                  aria-label={`Internal transfer for rule ${n}`}
+                                  aria-label={`Transferência interna para a regra ${n}`}
                                   onChange={(e) => setRule(index, { is_internal_transfer: e.target.checked })}
                                 />
-                                Internal transfer
+                                Transferência interna
                               </label>
                               {row.is_internal_transfer && (
                                 <select
                                   className={cx(selectBase, flag('transfer_to_account').invalid && inputInvalid)}
                                   value={target}
                                   disabled={busy}
-                                  aria-label={`Transfer account for rule ${n}`}
+                                  aria-label={`Conta de transferência para a regra ${n}`}
                                   aria-invalid={flag('transfer_to_account').invalid}
                                   aria-describedby={flag('transfer_to_account').describedBy}
                                   onChange={(e) => setRule(index, { transfer_to_account: e.target.value })}
                                 >
-                                  <option value="">Choose the account it goes to</option>
+                                  <option value="">Selecione a conta de destino</option>
                                   {[...accounts, ...archivedTarget].map((a) => (
                                     <option key={a.id} value={a.id}>
                                       {accountName(a)} ··{a.identifier_last4}
@@ -560,7 +560,7 @@ export function RulesPanel() {
                             </div>
                           </td>
                           <td className={cx(tdBase, stackCell)}>
-                            <StackLabel>Amount (optional)</StackLabel>
+                            <StackLabel>Valor (opcional)</StackLabel>
                             {/* "From" above "to" so the table fits a laptop screen; side by side on a phone. */}
                             <div className="grid w-[5.25rem] gap-1.5 max-sm:w-full max-sm:grid-cols-2 2xl:w-[6rem]">
                               <input
@@ -568,10 +568,10 @@ export function RulesPanel() {
                                 inputMode="decimal"
                                 className={cx(inputBase, 'px-2.5 tabular', flag('amount_min').invalid && inputInvalid)}
                                 value={row.amount_min}
-                                placeholder="£ from"
+                                placeholder="Mínimo"
                                 autoComplete="off"
                                 disabled={busy}
-                                aria-label={`Smallest amount for rule ${n}`}
+                                aria-label={`Valor mínimo da regra ${n}`}
                                 aria-invalid={flag('amount_min').invalid}
                                 aria-describedby={flag('amount_min').describedBy}
                                 onChange={(e) => setRule(index, { amount_min: e.target.value })}
@@ -581,10 +581,10 @@ export function RulesPanel() {
                                 inputMode="decimal"
                                 className={cx(inputBase, 'px-2.5 tabular', flag('amount_max').invalid && inputInvalid)}
                                 value={row.amount_max}
-                                placeholder="£ to"
+                                placeholder="Máximo"
                                 autoComplete="off"
                                 disabled={busy}
-                                aria-label={`Largest amount for rule ${n}`}
+                                aria-label={`Valor máximo da regra ${n}`}
                                 aria-invalid={flag('amount_max').invalid}
                                 aria-describedby={flag('amount_max').describedBy}
                                 onChange={(e) => setRule(index, { amount_max: e.target.value })}
@@ -596,8 +596,8 @@ export function RulesPanel() {
                               <button
                                 type="button"
                                 className={btnIcon}
-                                aria-label={`Move rule ${n} up`}
-                                title="Move up"
+                                aria-label={`Mover a regra ${n} para cima`}
+                                title="Subir"
                                 disabled={busy || index === 0}
                                 onClick={() => edit((prev) => ({ ...prev, rules: moveItem(prev.rules, index, index - 1) }))}
                               >
@@ -606,8 +606,8 @@ export function RulesPanel() {
                               <button
                                 type="button"
                                 className={btnIcon}
-                                aria-label={`Move rule ${n} down`}
-                                title="Move down"
+                                aria-label={`Mover a regra ${n} para baixo`}
+                                title="Mover para baixo"
                                 disabled={busy || index === form.rules.length - 1}
                                 onClick={() => edit((prev) => ({ ...prev, rules: moveItem(prev.rules, index, index + 1) }))}
                               >
@@ -616,8 +616,8 @@ export function RulesPanel() {
                               <button
                                 type="button"
                                 className={cx(btnIcon, 'hover:bg-critical/10 hover:text-critical-ink')}
-                                aria-label={`Remove rule ${n}`}
-                                title="Remove"
+                                aria-label={`Remover regra ${n}`}
+                                title="Remover"
                                 disabled={busy}
                                 onClick={() => edit((prev) => ({ ...prev, rules: prev.rules.filter((_, i) => i !== index) }))}
                               >
@@ -638,19 +638,19 @@ export function RulesPanel() {
         )}
         <div className="border-t border-hairline px-5 py-4 sm:px-6">
           <div className={cardInset}>
-            <p className={eyebrow}>Try it</p>
+            <p className={eyebrow}>Experimenta.</p>
             <p id={f('try-hint')} className="mt-1 text-xs text-ink-3">
               {valid ? TRY_HINT : TRY_BLOCKED_MESSAGE}
             </p>
             <div className="mt-2 flex flex-wrap items-center gap-2">
               <label htmlFor={f('try')} className="sr-only">
-                Statement description
+                Descrição da extrato
               </label>
               <input
                 id={f('try')}
                 type="text"
                 className={cx(inputBase, 'min-w-0 flex-1 basis-56 font-mono')}
-                placeholder="AQUANORTH WATER 0123"
+                placeholder="ÁGUA AQUANO 0123"
                 value={tryText}
                 autoComplete="off"
                 spellCheck={false}
@@ -671,7 +671,7 @@ export function RulesPanel() {
                 }}
               />
               <label htmlFor={f('try-amount')} className="sr-only">
-                Amount (optional)
+                Valor (opcional)
               </label>
               <div className="w-40 shrink-0">
               <input
@@ -679,7 +679,7 @@ export function RulesPanel() {
                 type="text"
                 inputMode="decimal"
                 className={cx(inputBase, 'tabular', testAmount === undefined && inputInvalid)}
-                placeholder="£ amount, optional"
+                placeholder="Valor de £, opcional"
                 value={tryAmount}
                 autoComplete="off"
                 disabled={saving}
@@ -700,7 +700,7 @@ export function RulesPanel() {
               </div>
               <button type="button" className={btnSecondary} disabled={!canTest} onClick={() => void test()}>
                 <FlaskConical className={cx('h-4 w-4', testing && 'animate-pulse')} aria-hidden="true" />
-                {testing ? 'Testing…' : 'Test'}
+                {testing ? 'Testando…' : 'Ensaio'}
               </button>
             </div>
             {testAmount === undefined ? (
@@ -714,7 +714,7 @@ export function RulesPanel() {
             )}
             <ErrorMessage message={testError} onDismiss={() => setTestError(null)} className="mt-3" />
             {result && (
-              <div role="status" aria-label="Test result" className="mt-3 space-y-1.5 text-sm">
+              <div role="status" aria-label="Resultado do teste" className="mt-3 space-y-1.5 text-sm">
                 <p className="flex items-start gap-2">
                   {result.rule_index !== null && result.rule ? (
                     <>
@@ -738,11 +738,11 @@ export function RulesPanel() {
         </div>
       </Card>
 
-      <Card icon={CreditCard} title="Card payments" description={CARD_PAYMENTS_DESCRIPTION}>
+      <Card icon={CreditCard} title="Pagamentos de cartões" description={CARD_PAYMENTS_DESCRIPTION}>
         <div className="space-y-5">
           <div>
             <p id={f('patterns-label')} className="text-sm font-medium text-ink-2">
-              Payment patterns
+              Padrões de pagamento
             </p>
             <ul aria-labelledby={f('patterns-label')} className="mt-1.5 space-y-2">
               {form.patterns.map((row, index) => {
@@ -755,11 +755,11 @@ export function RulesPanel() {
                       type="text"
                       className={cx(inputBase, 'min-w-0 flex-1 basis-56 font-mono', problem && inputInvalid)}
                       value={row.value}
-                      placeholder="(?i)PAYMENT\s+RECEIVED"
+                      placeholder="(?i)PAGAMENTO+RECEBIDO"
                       autoComplete="off"
                       spellCheck={false}
                       disabled={busy}
-                      aria-label={`Payment pattern ${n}`}
+                      aria-label={`Padrão de pagamento ${n}`}
                       aria-invalid={problem ? true : undefined}
                       aria-describedby={problem ? noteId : undefined}
                       onChange={(e) => setPattern(index, e.target.value)}
@@ -767,8 +767,8 @@ export function RulesPanel() {
                     <button
                       type="button"
                       className={cx(btnIcon, 'hover:bg-critical/10 hover:text-critical-ink')}
-                      aria-label={`Remove payment pattern ${n}`}
-                      title="Remove"
+                      aria-label={`Remover o padrão de pagamento ${n}`}
+                      title="Remover"
                       disabled={busy}
                       onClick={() => edit((prev) => ({ ...prev, patterns: prev.patterns.filter((_, i) => i !== index) }))}
                     >
@@ -783,7 +783,7 @@ export function RulesPanel() {
                 );
               })}
             </ul>
-            {form.patterns.length === 0 && <p className="mt-1.5 text-xs text-ink-3">No patterns: card payments will be treated as spending.</p>}
+            {form.patterns.length === 0 && <p className="mt-1.5 text-xs text-ink-3">Não há padrões: os pagamentos com cartão serão tratados como gastos.</p>}
             <button
               type="button"
               className={cx(btnSecondary, btnSmall, 'mt-2')}
@@ -791,16 +791,16 @@ export function RulesPanel() {
               onClick={() => edit((prev) => ({ ...prev, patterns: [...prev.patterns, blankPattern()] }))}
             >
               <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-              Add pattern
+              Adicionar um padrão
             </button>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field
               id={f('window')}
-              label="Match window"
-              help="How many days apart the two sides of a payment may be."
+              label="Corresponder à janela"
+              help="Quantos dias de intervalo os dois lados de um pagamento pode ser."
               problem={windowProblem}
-              readout={Number.isFinite(windowDays) && !windowProblem ? plural(windowDays, 'day') : undefined}
+              readout={Number.isFinite(windowDays) && !windowProblem ? plural(windowDays, 'dia', 'dias') : undefined}
             >
               <input
                 id={f('window')}
@@ -819,8 +819,8 @@ export function RulesPanel() {
             </Field>
             <Field
               id={f('tolerance')}
-              label="Amount tolerance"
-              help="How much the two amounts may differ; 0.01 allows a penny."
+              label="Tolerância da valor"
+              help="Quanto os dois valores podem diferir; 0.01 permite um centavo."
               problem={toleranceProblem}
             >
               <input
@@ -843,12 +843,12 @@ export function RulesPanel() {
       <div className="space-y-3">
         <div className="flex flex-wrap items-center gap-2">
           <button type="button" className={btnSecondary} onClick={discard} disabled={!changed || busy}>
-            Discard changes
+            Excluir as alterações
           </button>
           {/* Enabled while there is a change to send or a problem to point at: pressing it then moves focus to the problem. */}
           <button type="submit" className={btnPrimary} disabled={busy || (valid && !dirty)}>
             {saving && <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" />}
-            {saving ? 'Saving…' : 'Save changes'}
+            {saving ? 'Salvando…' : 'Salvar alterações'}
           </button>
           {/* Rules run at upload; this re-runs the saved ones on lines already waiting for review. */}
           <button type="button" className={btnSecondary} onClick={openApply} disabled={busy}>
@@ -865,7 +865,7 @@ export function RulesPanel() {
             actions={
               waitingMatches > 0 ? (
                 <button type="button" className={cx(btnSecondary, btnSmall)} onClick={openApply}>
-                  Review and apply
+                  Revisão e app
                 </button>
               ) : undefined
             }

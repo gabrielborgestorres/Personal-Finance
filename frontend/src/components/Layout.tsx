@@ -12,7 +12,7 @@ import { BrandMark, PRODUCT_NAME, Wordmark } from './BrandMark';
 import { NavLinks } from './NavLinks';
 import { ThemeToggle } from './ThemeToggle';
 
-const ROLE_LABEL = { primary: 'Primary account', secondary: 'Partner' } as const;
+const ROLE_LABEL = { primary: 'Conta primária', secondary: 'Duas pessoas' } as const;
 
 export function Layout() {
   const { session, logout } = useAuth();
@@ -20,7 +20,7 @@ export function Layout() {
   const location = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
   // One GET /api/periods for the Review badge; pages that load the periods again share theirs, so no polling.
-  const periods = useAsync(() => api.listPeriods(), 'nav-periods', session?.role === 'primary');
+  const periods = useAsync(() => api.listPeriods(), 'nav-periods', !!session);
   const { setData: setPeriods, reload: refreshPeriods } = periods;
   const share = useCallback((list: PeriodOut[]) => setPeriods(() => list), [setPeriods]);
   const badgeSync = useMemo(() => ({ share, refresh: refreshPeriods }), [share, refreshPeriods]);
@@ -54,14 +54,14 @@ export function Layout() {
   return (
     <div className="min-h-screen md:flex">
       <a href="#main" className={skipLink}>
-        Skip to content
+        Saltar para o conteúdo
       </a>
       {/* Desktop sidebar */}
       <aside className="hidden w-64 shrink-0 border-r border-hairline bg-surface md:sticky md:top-0 md:flex md:h-screen md:flex-col">
         <div className="px-5 pb-4 pt-5">
           <Wordmark />
         </div>
-        <nav aria-label="Main" className="flex-1 overflow-y-auto px-3 pb-4 pt-1">
+        <nav aria-label="Principal" className="flex-1 overflow-y-auto px-3 pb-4 pt-1">
           <NavLinks role={session.role} reviewPeriod={review.period} reviewCount={review.count} reviewMonths={review.months} />
         </nav>
         <div className="border-t border-hairline p-3">
@@ -69,7 +69,7 @@ export function Layout() {
             {userChip}
             <div className="flex items-center gap-1">
               <ThemeToggle />
-              <button type="button" className={btnIcon} onClick={handleLogout} aria-label="Log out" title="Log out">
+              <button type="button" className={btnIcon} onClick={handleLogout} aria-label="Sair" title="Sair">
                 <LogOut className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
@@ -91,7 +91,7 @@ export function Layout() {
           </div>
           <div className="flex items-center gap-1">
             <ThemeToggle />
-            <button type="button" className={btnIcon} onClick={handleLogout} aria-label="Log out" title="Log out">
+            <button type="button" className={btnIcon} onClick={handleLogout} aria-label="Sair" title="Sair">
               <LogOut className="h-4 w-4" aria-hidden="true" />
             </button>
             <button
@@ -99,7 +99,7 @@ export function Layout() {
               className={cx(btnIcon, menuOpen && 'bg-surface-2 text-ink')}
               aria-expanded={menuOpen}
               aria-controls="mobile-nav"
-              aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+              aria-label={menuOpen ? 'Fechar o menu' : 'Abrir o menu'}
               onClick={() => setMenuOpen((open) => !open)}
             >
               {menuOpen ? <X className="h-4 w-4" aria-hidden="true" /> : <Menu className="h-4 w-4" aria-hidden="true" />}
@@ -107,7 +107,7 @@ export function Layout() {
           </div>
         </div>
         {menuOpen && (
-          <nav id="mobile-nav" aria-label="Main" className="max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain border-t border-hairline px-3 pb-3 pt-3 animate-rise">
+          <nav id="mobile-nav" aria-label="Principal" className="max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain border-t border-hairline px-3 pb-3 pt-3 animate-rise">
             <NavLinks
               role={session.role}
               onNavigate={() => setMenuOpen(false)}

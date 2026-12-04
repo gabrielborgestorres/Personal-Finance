@@ -119,4 +119,4 @@ def test_subscriptions_endpoint(client, primary_headers, secondary_headers, seed
     body = resp.json()
     assert body["total_monthly"] == "5.99" and body["as_of"] == "2026-07-07"
     assert body["items"][0]["merchant"] == "Spotify" and body["items"][0]["change"] is None
-    assert client.get("/api/subscriptions", headers=secondary_headers).status_code == 403
+    assert client.get("/api/subscriptions", headers=secondary_headers).status_code == 200

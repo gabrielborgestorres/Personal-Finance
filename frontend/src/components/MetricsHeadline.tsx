@@ -23,10 +23,10 @@ interface Props {
 
 /** "up £120.00 (12%) on August 2026", or "no change on August 2026". */
 export function changeText(change: HeadlineChange, symbol: string): string {
-  if (Math.abs(change.delta) < 0.005) return `no change on ${change.previousLabel}`;
-  const direction = change.delta > 0 ? 'up' : 'down';
+  if (Math.abs(change.delta) < 0.005) return `sem alteração em ${change.previousLabel}`;
+  const direction = change.delta > 0 ? 'aumento de' : 'redução de';
   const pct = change.fraction === null ? '' : ` (${Math.round(Math.abs(change.fraction) * 100)}%)`;
-  return `${direction} ${formatMoney(Math.abs(change.delta), symbol)}${pct} on ${change.previousLabel}`;
+  return `${direction} ${formatMoney(Math.abs(change.delta), symbol)}${pct} em ${change.previousLabel}`;
 }
 
 const segment = `rounded-md px-2 py-0.5 text-xs font-medium transition-colors ${focusRing}`;
@@ -45,7 +45,7 @@ export function MetricsHeadline({ figures, hint, signed = false, accentClass = '
           {figures.headlineLabel}
         </p>
         {refunds && (
-          <div role="group" aria-label="Refunds" className="inline-flex rounded-lg bg-surface-2 p-0.5">
+          <div role="group" aria-label="Reembolsos" className="inline-flex rounded-lg bg-surface-2 p-0.5">
             {(['net', 'gross'] as const).map((mode) => (
               <button
                 key={mode}
@@ -54,7 +54,7 @@ export function MetricsHeadline({ figures, hint, signed = false, accentClass = '
                 className={cx(segment, refunds.mode === mode ? 'bg-surface text-ink shadow-sm' : 'text-ink-3 hover:text-ink')}
                 onClick={() => refunds.onChange(mode)}
               >
-                {mode === 'net' ? 'Net' : 'Gross'}
+                {mode === 'net' ? 'Rede' : 'Nojento'}
               </button>
             ))}
           </div>
@@ -88,7 +88,7 @@ export function MetricsHeadline({ figures, hint, signed = false, accentClass = '
         ))}
       </dl>
       {people && people.length > 0 && (
-        <dl className="mt-4 space-y-1 text-sm" aria-label="Per person" data-testid="per-person">
+        <dl className="mt-4 space-y-1 text-sm" aria-label="Por pessoa" data-testid="per-person">
           {people.map((person) => {
             const name =
               person.user_id === users.primary.id ? names.primary : person.user_id === users.secondary.id ? names.secondary : person.user_id;
@@ -96,7 +96,7 @@ export function MetricsHeadline({ figures, hint, signed = false, accentClass = '
               <div key={person.user_id} className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
                 <dt className="font-medium text-ink">{name}</dt>
                 <dd className="text-ink-2">
-                  paid <MoneyText value={person.paid} className="font-medium text-ink" />, bears{' '}
+                  pago <MoneyText value={person.paid} className="font-medium text-ink" />, parcela{' '}
                   <MoneyText value={person.bears} className="font-medium text-ink" />
                 </dd>
               </div>

@@ -3,8 +3,9 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { api, editErrorMessage, isApiError, type AppConfig, type ClaimCreate, type ClaimOut, type ClaimType } from '../api';
 import { useAuth } from '../auth/AuthContext';
 import { useConfig, useCurrency, useNames } from '../config/ConfigContext';
+import { useAsync } from '../hooks/useAsync';
 import { claimDateProblem, earliestClaimDate, isDateProblem, isLargeClaim } from '../lib/claims';
-import { todayIso } from '../lib/dates';
+import { periodKeyForDate, todayIso } from '../lib/dates';
 import { claimTypeEffect } from '../lib/format';
 import { splitPreviewText } from '../lib/household';
 import { formatMoney, normaliseAmountInput } from '../lib/money';
@@ -35,11 +36,12 @@ interface SplitOption {
  * equally (the server then divides every income-split claim equally too).
  */
 function incomeSplitHint(names: Names, split: AppConfig['split']): string {
-  if (split.strategy === 'equal_50_50') return 'Shared cost, split by income (currently 50/50, as the household splits equally)';
+  if (split.strategy === 'equal_50_50') return 'Despesa compartilhada. Com a configuração atual, cada pessoa paga metade.';
+  if (split.primary_ratio === null || split.secondary_ratio === null) return 'Despesa dividida conforme a renda recebida no mês do lançamento.';
   const primary = Number(split.primary_ratio);
   const secondary = Number(split.secondary_ratio);
-  if (!Number.isFinite(primary) || !Number.isFinite(secondary)) return 'Shared cost, divided by income';
-  return `Shared cost, ${splitPreviewText({ primary: primary * 100, secondary: secondary * 100 }, names)}`;
+  if (!Number.isFinite(primary) || !Number.isFinite(secondary)) return 'Despesa dividida conforme a renda.';
+  return `Custo repartido, ${splitPreviewText({ primary: primary * 100, secondary: secondary * 100 }, names)}`;
 }
 
 /** The claim type that matches how the household splits shared costs. */
@@ -48,17 +50,17 @@ function defaultClaimType(split: AppConfig['split']): ClaimType {
 }
 
 const SPLIT_OPTIONS: SplitOption[] = [
-  { value: 'shared_proportional', label: () => 'Split by income', hint: incomeSplitHint, icon: Scale },
-  { value: 'shared_equal', label: () => '50/50', hint: () => 'Shared cost, split equally', icon: Divide },
+  { value: 'shared_proportional', label: () => 'Proporcional à renda', hint: incomeSplitHint, icon: Scale },
+  { value: 'shared_equal', label: () => '50/50', hint: () => 'Despesa compartilhada, metade para cada pessoa', icon: Divide },
   {
     value: 'primary_personal',
-    label: (n) => `${n.primary}'s personal item`,
+    label: (n) => `Despesa pessoal de ${n.primary}`,
     hint: (n, _split, payer) => claimTypeEffect('primary_personal', n, { payer }),
     icon: User,
   },
   {
     value: 'secondary_personal',
-    label: (n) => `${n.secondary}'s personal item`,
+    label: (n) => `Despesa pessoal de ${n.secondary}`,
     hint: (n, _split, payer) => claimTypeEffect('secondary_personal', n, { payer }),
     icon: User,
   },
@@ -85,7 +87,14 @@ export function ClaimForm({ onCreated, onDateChange }: Props) {
   /** A large amount waiting for the user to say "log it"; null when no question is open. */
   const [confirmAmount, setConfirmAmount] = useState<string | null>(null);
 
-  const isPrimary = session?.role === 'primary';
+  const authenticated = !!session;
+  const period = periodKeyForDate(claimDate);
+  const income = useAsync(() => api.getIncome(period), `claim-income:${period}`, authenticated);
+  const split = {
+    ...config.split,
+    primary_ratio: income.data?.allocation.primary_ratio ?? null,
+    secondary_ratio: income.data?.allocation.secondary_ratio ?? null,
+  };
   const submitRef = useRef<HTMLButtonElement>(null);
 
   // The "Log it?" prompt replaces the submit button; when it goes (answered or
@@ -129,8 +138,8 @@ export function ClaimForm({ onCreated, onDateChange }: Props) {
     const normalised = normaliseAmountInput(amount);
     // Check every field so each shows its own problem, then send focus to the first one on screen.
     const dateProblem = claimDateProblem(claimDate);
-    const amountProblem = !normalised || Number(normalised) <= 0 ? 'Enter an amount greater than zero.' : null;
-    const merchantProblem = !merchant.trim() ? 'Enter the merchant or a short description.' : null;
+    const amountProblem = !normalised || Number(normalised) <= 0 ? 'Informe um valor maior que zero.' : null;
+    const merchantProblem = !merchant.trim() ? 'Digite o estabelecimento ou uma breve descrição.' : null;
     setDateError(dateProblem);
     setAmountError(amountProblem);
     setMerchantError(merchantProblem);
@@ -153,11 +162,11 @@ export function ClaimForm({ onCreated, onDateChange }: Props) {
       claim_type: claimType,
     };
     if (description.trim()) body.description = description.trim();
-    if (isPrimary) body.paid_by = paidBy;
+    if (authenticated) body.paid_by = paidBy;
     try {
       const created = await api.createClaim(body);
       onCreated(created);
-      setSuccess(`Logged ${formatMoney(normalised, symbol)} at ${body.merchant}.`);
+      setSuccess(`Registrado em ${formatMoney(normalised, symbol)} a ${body.merchant}.`);
       setAmount('');
       setMerchant('');
       setDescription('');
@@ -176,11 +185,11 @@ export function ClaimForm({ onCreated, onDateChange }: Props) {
   const bigInput = cx(inputBase, inputTall, 'mt-1.5');
 
   return (
-    <form onSubmit={(e) => submit(e)} className="space-y-5" aria-label="Log a claim" noValidate>
+    <form onSubmit={(e) => submit(e)} className="space-y-5" aria-label="Registrar despesa" noValidate>
       <div className="grid gap-5 sm:grid-cols-2">
         <div>
           <label htmlFor="claim-date" className={labelBase}>
-            Date
+            Data
           </label>
           <input
             id="claim-date"
@@ -202,7 +211,7 @@ export function ClaimForm({ onCreated, onDateChange }: Props) {
         </div>
         <div>
           <label htmlFor="claim-amount" className={labelBase}>
-            Amount
+            Valor
           </label>
           <div className="relative">
             <span
@@ -234,13 +243,13 @@ export function ClaimForm({ onCreated, onDateChange }: Props) {
       </div>
       <div>
         <label htmlFor="claim-merchant" className={labelBase}>
-          Merchant or description
+          Estabelecimento ou descrição
         </label>
         <input
           id="claim-merchant"
           type="text"
           className={cx(bigInput, merchantError && inputInvalid)}
-          placeholder="e.g. Tesco…"
+          placeholder="Por exemplo, Tesco…"
           value={merchant}
           aria-invalid={merchantError ? true : undefined}
           aria-describedby={merchantError ? 'claim-merchant-error' : undefined}
@@ -259,7 +268,7 @@ export function ClaimForm({ onCreated, onDateChange }: Props) {
       </div>
       <div>
         <label htmlFor="claim-description" className={labelBase}>
-          Notes <span className="font-normal text-ink-3">(optional)</span>
+          Observações <span className="font-normal text-ink-3">(opcional)</span>
         </label>
         <input
           id="claim-description"
@@ -272,7 +281,7 @@ export function ClaimForm({ onCreated, onDateChange }: Props) {
       </div>
 
       <fieldset>
-        <legend className={labelBase}>Split type</legend>
+        <legend className={labelBase}>Tipo de divisão</legend>
         <div className="mt-2 grid gap-2 sm:grid-cols-2">
           {SPLIT_OPTIONS.map((opt) => {
             const checked = claimType === opt.value;
@@ -298,7 +307,7 @@ export function ClaimForm({ onCreated, onDateChange }: Props) {
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block text-sm font-semibold text-ink">{opt.label(names)}</span>
-                  <span className="block text-xs text-ink-3">{opt.hint(names, config.split, paidBy === config.users.primary.id ? 'primary' : 'secondary')}</span>
+                  <span className="block text-xs text-ink-3">{opt.hint(names, split, paidBy === config.users.primary.id ? 'primary' : 'secondary')}</span>
                 </span>
                 <input
                   type="radio"
@@ -314,10 +323,10 @@ export function ClaimForm({ onCreated, onDateChange }: Props) {
         </div>
       </fieldset>
 
-      {isPrimary && (
+      {authenticated && (
         <div>
           <label htmlFor="claim-paid-by" className={labelBase}>
-            Paid by
+            Pagado por
           </label>
           <select
             id="claim-paid-by"
@@ -341,7 +350,7 @@ export function ClaimForm({ onCreated, onDateChange }: Props) {
       {confirmAmount ? (
         <div className="flex min-h-[48px] items-center">
           <ConfirmPrompt
-            label={`That is ${formatMoney(confirmAmount, symbol)}. Log it?`}
+            label={`Isso é ${formatMoney(confirmAmount, symbol)}.`}
             onConfirm={() => submit(undefined, true)}
             onCancel={() => setConfirmAmount(null)}
             busy={busy}
@@ -355,7 +364,7 @@ export function ClaimForm({ onCreated, onDateChange }: Props) {
           className={cx(btnPrimary, 'min-h-[48px] w-full text-base font-semibold')}
         >
           <CirclePlus className="h-4 w-4" aria-hidden="true" />
-          {busy ? 'Saving…' : 'Log claim'}
+          {busy ? 'Salvando…' : 'Registrar despesa'}
         </button>
       )}
     </form>

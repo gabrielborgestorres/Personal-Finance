@@ -7,7 +7,7 @@ import type {
   SettlementOut,
 } from '../api';
 import { formatDate } from './dates';
-import { formatMoney, toNumber } from './money';
+import { formatMoney, normaliseAmountInput, toNumber } from './money';
 
 type Names = { primary: string; secondary: string };
 type UserIds = { primary: string; secondary: string };
@@ -44,7 +44,7 @@ function differ(a: string | number | null | undefined, b: string | number | null
  * outstanding balance; an older one on the month's net.
  */
 export function snapshotDiffers(
-  data: Pick<SettlementOut, 'net_owed_by_secondary' | 'snapshot'> & { balance?: Pick<SettlementBalance, 'balance_out'> },
+  data: Pick<SettlementOut, 'net_owed_by_secondary' | 'snapshot'> & { balance?: Pick<SettlementBalance, 'balance_out'> | null },
 ): boolean {
   if (!data.snapshot) return false;
   const recordedBalance = data.snapshot.balance_out;
@@ -82,11 +82,11 @@ export function settlementHeadline(
   const amount = absMoney(netOwedBySecondary, symbol);
   switch (settlementDirection(netOwedBySecondary)) {
     case 'secondary_owes':
-      return `${names.secondary} owes ${names.primary} ${amount}`;
+      return `${names.secondary} deve ${amount} a ${names.primary}`;
     case 'primary_owes':
-      return `${names.primary} owes ${names.secondary} ${amount}`;
+      return `${names.primary} deve ${amount} a ${names.secondary}`;
     default:
-      return 'Settled up';
+      return 'Acerto concluído';
   }
 }
 
@@ -106,11 +106,11 @@ export function viewerBalanceHeadline(
   symbol: string,
 ): string {
   const direction = settlementDirection(balanceOut);
-  if (direction === 'settled') return 'Settled up';
+  if (direction === 'settled') return 'Acerto concluído';
   const amount = absMoney(balanceOut, symbol);
   const debtor = direction === 'secondary_owes' ? 'secondary' : 'primary';
   const creditor = debtor === 'secondary' ? 'primary' : 'secondary';
-  return debtor === viewer ? `You owe ${names[creditor]} ${amount}` : `${names[debtor]} owes you ${amount}`;
+  return debtor === viewer ? `Você deve ${amount} a ${names[creditor]}` : `${names[debtor]} deve ${amount} a você`;
 }
 
 /** "£120.00 owed by Sam", "£12.00 owed by Alex", or "£0.00" for a figure in secondary-owes terms. */
@@ -118,9 +118,9 @@ export function owedByPhrase(value: string | number | null | undefined, names: N
   const amount = absMoney(value, symbol);
   switch (settlementDirection(value)) {
     case 'secondary_owes':
-      return `${amount} owed by ${names.secondary}`;
+      return `${amount} a pagar por ${names.secondary}`;
     case 'primary_owes':
-      return `${amount} owed by ${names.primary}`;
+      return `${amount} a pagar por ${names.primary}`;
     default:
       return amount;
   }
@@ -138,11 +138,11 @@ export function paidPhrase(paid: number, names: Names, symbol: string): string {
   const amount = absMoney(paid, symbol);
   switch (settlementDirection(paid)) {
     case 'secondary_owes':
-      return `${names.secondary} paid ${amount}`;
+      return `${names.secondary} pagou ${amount}`;
     case 'primary_owes':
-      return `${names.primary} paid ${amount}`;
+      return `${names.primary} pagou ${amount}`;
     default:
-      return `paid ${amount}`;
+      return `Pagamento de ${amount}`;
   }
 }
 
@@ -151,11 +151,11 @@ export function adjustedPhrase(value: string | number | null | undefined, names:
   const amount = absMoney(value, symbol);
   switch (settlementDirection(value)) {
     case 'secondary_owes':
-      return `adjusted ${amount} in ${names.primary}’s favour`;
+      return `ajustado ${amount} em favor de ${names.primary}`;
     case 'primary_owes':
-      return `adjusted ${amount} in ${names.secondary}’s favour`;
+      return `ajustado ${amount} em favor de ${names.secondary}`;
     default:
-      return `adjusted ${amount}`;
+      return `Ajuste de ${amount}`;
   }
 }
 
@@ -165,11 +165,11 @@ export function adjustedPhrase(value: string | number | null | undefined, names:
  * two decimals, so they are never rounded away silently.
  */
 export function amountProblem(raw: string): string | null {
-  const cleaned = raw.trim().replace(/[£$€,\s]/g, '');
-  if (!cleaned) return 'Enter an amount above zero.';
-  if (!/^\d*\.?\d*$/.test(cleaned) || cleaned === '.') return 'Enter the amount as a number, like 45.90.';
-  if (/\.\d{3,}$/.test(cleaned)) return 'Use at most two decimal places.';
-  if (Number(cleaned) <= 0) return 'Enter an amount above zero.';
+  if (!raw.trim()) return 'Informe um valor maior que zero.';
+  if (/,\d{3,}$/.test(raw.trim())) return 'Use até duas casas decimais.';
+  const amount = normaliseAmountInput(raw, true);
+  if (amount === null) return 'Informe um valor, como 45,90.';
+  if (Number(amount) <= 0) return 'Informe um valor maior que zero.';
   return null;
 }
 
@@ -181,11 +181,11 @@ export function amountProblem(raw: string): string | null {
  */
 export function workingSummary(balance: SettlementBalance, names: Names, symbol: string): string {
   if (balance.checkpoint) {
-    return `Balance set on ${formatDate(balance.checkpoint.entry_date)}: ${owedByPhrase(balance.checkpoint.amount, names, symbol)}`;
+    return `Saldo fixado em ${formatDate(balance.checkpoint.entry_date)}: ${owedByPhrase(balance.checkpoint.amount, names, symbol)}`;
   }
   const parts = [
-    `Carried in ${owedByPhrase(balance.carried_in, names, symbol)}`,
-    `this month ${owedByPhrase(balance.net, names, symbol)}`,
+    `Saldo anterior de ${owedByPhrase(balance.carried_in, names, symbol)}`,
+    `Este mês ${owedByPhrase(balance.net, names, symbol)}`,
     paidPhrase(totalPayments(balance), names, symbol),
   ];
   if (settlementDirection(balance.adjustments) !== 'settled') parts.push(adjustedPhrase(balance.adjustments, names, symbol));
@@ -219,7 +219,7 @@ export function driftMessage(
 ): string | null {
   if (!checkpoint || !checkpointDrifted(checkpoint)) return null;
   const favoured = settlementDirection(checkpoint.drift) === 'secondary_owes' ? names.primary : names.secondary;
-  return `${absMoney(checkpoint.drift, symbol)} approved in ${monthLabel} since the balance was set (in ${favoured}’s favour)`;
+  return `${absMoney(checkpoint.drift, symbol)} aprovado em ${monthLabel} desde que o saldo foi fixado (em favor de ${favoured})`;
 }
 
 /** The agreed balance with what has been approved since folded in: the natural figure to set it again to. */

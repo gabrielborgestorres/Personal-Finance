@@ -27,7 +27,7 @@ function renderShell(periods: PeriodOut[], route = '/') {
 }
 
 async function reviewLink(name: string | RegExp): Promise<HTMLElement> {
-  return within(screen.getByRole('navigation', { name: 'Main' })).findByRole('link', { name });
+  return within(screen.getByRole('navigation', { name: 'Principal' })).findByRole('link', { name });
 }
 
 describe('<Layout /> Review badge', () => {
@@ -38,7 +38,7 @@ describe('<Layout /> Review badge', () => {
       period({ period_key: monthsBack(2), pending_review_count: 3 }),
     ]);
 
-    const link = await reviewLink('Review (8 lines to review)');
+    const link = await reviewLink('Revisão (8 linhas para revisar)');
     // No period in the URL, so the Review page picks the month (the oldest with lines waiting).
     expect(link).toHaveAttribute('href', '/review');
   });
@@ -52,7 +52,7 @@ describe('<Layout /> Review badge', () => {
       `/?period=${monthsBack(0)}`,
     );
 
-    expect(await reviewLink('Review (5 lines to review)')).toHaveAttribute('href', `/review?period=${monthsBack(0)}`);
+    expect(await reviewLink("Revisão (5 linhas para revisar)")).toHaveAttribute('href', `/review?period=${monthsBack(0)}`);
   });
 
   it('shows no badge when nothing waits anywhere', async () => {
@@ -63,8 +63,8 @@ describe('<Layout /> Review badge', () => {
 
     // Let the periods arrive before checking that no badge came with them.
     await new Promise((resolve) => setTimeout(resolve, 30));
-    expect(await reviewLink('Review')).toBeInTheDocument();
-    expect(screen.queryByText(/to review/)).not.toBeInTheDocument();
+    expect(await reviewLink('Revisão')).toBeInTheDocument();
+    expect(screen.queryByText(/reanalisar/)).not.toBeInTheDocument();
   });
 });
 
@@ -81,7 +81,7 @@ describe('<Layout />', () => {
       </Routes>,
     );
 
-    const skip = screen.getByRole('link', { name: 'Skip to content' });
+    const skip = screen.getByRole('link', { name: 'Saltar para o conteúdo' });
     expect(skip).toHaveAttribute('href', '#main');
     const main = screen.getByRole('main');
     expect(main).toHaveAttribute('id', 'main');
@@ -109,28 +109,28 @@ describe('<Layout /> on a phone', () => {
     );
 
     // The sidebar's navigation is always there (hidden by CSS on a phone); the menu adds the second.
-    expect(screen.getAllByRole('navigation', { name: 'Main' })).toHaveLength(1);
-    const toggle = screen.getByRole('button', { name: 'Open menu' });
+    expect(screen.getAllByRole('navigation', { name: 'Principal' })).toHaveLength(1);
+    const toggle = screen.getByRole('button', { name: 'Abrir o menu' });
     expect(toggle).toHaveAttribute('aria-expanded', 'false');
 
     await user.click(toggle);
-    expect(screen.getByRole('button', { name: 'Close menu' })).toHaveAttribute('aria-expanded', 'true');
-    const [sidebar, menu] = screen.getAllByRole('navigation', { name: 'Main' });
+    expect(screen.getByRole('button', { name: 'Fechar o menu' })).toHaveAttribute('aria-expanded', 'true');
+    const [sidebar, menu] = screen.getAllByRole('navigation', { name: 'Principal' });
     expect(menu).toHaveAttribute('id', 'mobile-nav');
     const names = (nav: HTMLElement) => within(nav).getAllByRole('link').map((l) => l.textContent);
     expect(names(menu)).toEqual(names(sidebar));
-    expect(within(menu).getByRole('list', { name: 'Partner' })).toBeInTheDocument();
-    expect(await within(menu).findByRole('link', { name: 'Review (2 lines to review)' })).toBeInTheDocument();
+    expect(within(menu).getByRole('list', { name: 'Duas pessoas' })).toBeInTheDocument();
+    expect(await within(menu).findByRole('link', { name: "Revisão (2 linhas para revisar)" })).toBeInTheDocument();
 
-    await user.click(within(menu).getByRole('link', { name: 'Transfers' }));
+    await user.click(within(menu).getByRole('link', { name: 'Transferências' }));
     expect(await screen.findByText('Another page')).toBeInTheDocument();
-    expect(screen.getAllByRole('navigation', { name: 'Main' })).toHaveLength(1);
-    expect(screen.getByRole('button', { name: 'Open menu' })).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.getAllByRole('navigation', { name: 'Principal' })).toHaveLength(1);
+    expect(screen.getByRole('button', { name: 'Abrir o menu' })).toHaveAttribute('aria-expanded', 'false');
     // The open page and its section are marked in the sidebar.
-    expect(within(screen.getByRole('navigation', { name: 'Main' })).getByRole('link', { name: 'Transfers' })).toHaveAttribute(
+    expect(within(screen.getByRole('navigation', { name: 'Principal' })).getByRole('link', { name: 'Transferências' })).toHaveAttribute(
       'aria-current',
       'page',
     );
-    expect(screen.getByRole('link', { name: 'Transactions' })).toHaveAttribute('aria-current', 'true');
+    expect(screen.getByRole('link', { name: 'Transações' })).toHaveAttribute('aria-current', 'true');
   });
 });

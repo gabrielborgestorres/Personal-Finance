@@ -44,23 +44,22 @@ export function ClaimsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Partner claims"
-        description={claims.data ? `${plural(claims.data.length, 'claim')} in ${periodLabel(period)}` : undefined}
+        title="Despesas avulsas"
+        description={claims.data ? `${plural(claims.data.length, 'lançamento', 'lançamentos')} em ${periodLabel(period)}` : undefined}
         actions={
           <Link to="/claim" className={btnPrimary}>
             <CirclePlus className="h-4 w-4" aria-hidden="true" />
-            Log a claim
+            Registrar despesa
           </Link>
         }
       />
       {periods.error && <ErrorMessage message={periods.error.message} onRetry={periods.reload} />}
       <PeriodSelector periods={periods.data ?? []} value={period} onChange={(p) => setSearchParams({ period: p })} />
-      <Card flush icon={HandCoins} title="Claims" actions={claims.loading && <LoadingState inline />}>
+      <Card flush icon={HandCoins} title="Despesas avulsas" actions={claims.loading && <LoadingState inline />}>
         {closed && (
           <div className="px-5 pt-4 sm:px-6">
             <Notice tone="neutral" role="status" icon={Lock}>
-              {periodLabel(period)} is closed, so its claims are read-only. Reopen the period from the dashboard to make
-              changes.
+              {periodLabel(period)} está fechado, por isso suas lançamentos são somente leitura. Reabre o período do painel para fazer alterações.
             </Notice>
           </div>
         )}
