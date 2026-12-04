@@ -226,13 +226,15 @@ def classify_many(
     llm: LLMClient,
     lines: list[tuple[str, AccountConfig, object]],
     state: UploadState,
+    *,
+    card_payment_rows: set[int] | None = None,
 ) -> list[Classification]:
     """Classify an upload's ``(raw_description, account, amount)`` lines, batching the model calls.
 
     Rules, payment patterns and the merchant memory are consulted line by line
     (database work, in order); the lines still unsettled are then sent to the model
     in batches, with identical lines (same memo key) asking once. The answers come
-    back in the order of ``lines``.
+    back in the order of ``lines``. A known statement payment bypasses the model.
     """
     results: list[Classification | None] = [None] * len(lines)
     pendings: list[Pending] = []
@@ -240,6 +242,9 @@ def classify_many(
     positions: list[int] = []
     for index, (raw, account, amount) in enumerate(lines):
         raw = raw or ""
+        if card_payment_rows and index in card_payment_rows:
+            results[index] = _payment_classification(raw)
+            continue
         key: MemoKey = (memory.memory_key(raw), account.id)
         if key in waiting and rules.match_rule(raw, config, amount) is None:
             waiting[key].append(index)  # the same question as an earlier line: one place in the batch
@@ -290,17 +295,7 @@ def prepare(
         return state.remember(key, cls) if state is not None and key is not None else cls
 
     if config.transfers.is_payment(raw):
-        return keep(
-            Classification(
-                cleaned_merchant=rules.clean_merchant_name(raw),
-                category=INTERNAL_TRANSFER_CATEGORY,
-                claim_type="personal",
-                source="transfer",
-                confidence=1.0,
-                is_internal_transfer=True,
-                review_status="auto_approved",
-            )
-        )
+        return keep(_payment_classification(raw))
 
     best = memory.lookup_by_key(db, raw)
     hits = [] if best is not None else memory.lookup(db, embedder, raw, threshold=0.0, k=config.llm.top_k)
@@ -326,6 +321,18 @@ def prepare(
         )
     examples = [h for h in hits if getattr(h, "similarity", 1.0) >= EXAMPLE_MIN_SIMILARITY]
     return Pending(raw=raw, account=account, amount=amount, examples=examples, key=key)
+
+
+def _payment_classification(raw: str) -> Classification:
+    return Classification(
+        cleaned_merchant=rules.clean_merchant_name(raw),
+        category=INTERNAL_TRANSFER_CATEGORY,
+        claim_type="personal",
+        source="transfer",
+        confidence=1.0,
+        is_internal_transfer=True,
+        review_status="auto_approved",
+    )
 
 
 # --------------------------------------------------------------------------- #

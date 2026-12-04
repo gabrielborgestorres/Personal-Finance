@@ -188,7 +188,7 @@ const templates: ReadonlyArray<readonly [RegExp, string]> = [
   [/^could not read spreadsheet: (.+?)$/u, "Não foi possível ler a planilha: $1"],
   [/^model response is not JSON: (.+?)$/u, "A resposta do modelo não é JSON: $1"],
   [/^category (.+?) must not be empty$/u, "Categoria $1 não deve estar vazia"],
-  [/^could not parse statement: (.+?)$/u, "Não foi possível processar a extrato: $1"],
+  [/^could not parse statement: (.+?)$/u, "Não foi possível importar o extrato: $1"],
   [/^could not read (.+?): (.+?): (.+?)$/u, "Não foi possível ler $1: $2: $3"],
   [/^unknown transaction id\(s\): (.+?)$/u, "ID( s) da transação desconhecida: $1"],
   [/^category (.+?) is listed twice$/u, "Categoria $1 está listada duas vezes"],

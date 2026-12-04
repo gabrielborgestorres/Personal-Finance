@@ -19,9 +19,10 @@ from pathlib import Path
 from app.config import AccountConfig, AppConfig
 from app.services import layouts as layout_store
 from app.services.llm import LLMClient, LLMError
-from app.services.parsers.base import ParsedStatement, ParseError, StatementDocument, StatementMetadata
+from app.services.parsers.base import ParsedStatement, ParseError, StatementDocument, StatementMetadata, StatementParser
 from app.services.parsers.llm_extractor import LLMLayoutExtractor
 from app.services.parsers.metadata import detect_metadata
+from app.services.parsers.nubank import parse_card_pdf
 from app.services.parsers.pdf_table import PdfTableParser
 from app.services.parsers.pdf_text import PdfTextParser
 from app.services.parsers.tabular import TabularParser
@@ -69,9 +70,11 @@ def parse_statement(
         raise ParseError(f"could not read {doc.filename}: {exc.__class__.__name__}: {exc}") from exc
     if doc.is_pdf and len(doc.text_pages) > MAX_PDF_PAGES:
         raise ParseError(
-            f"{doc.filename} has {len(doc.text_pages)} pages (limit {MAX_PDF_PAGES}); "
-            "upload one statement at a time"
+            f"{doc.filename} has {len(doc.text_pages)} pages (limit {MAX_PDF_PAGES}); upload one statement at a time"
         )
+    if doc.is_pdf and (nubank := parse_card_pdf(doc, config, metadata)) is not None:
+        return _finalise(nubank, nubank.metadata)
+
     sign_warning: str | None = None
     if metadata.account_type_hint is None and account is not None:
         metadata.account_type_hint = "credit" if account.account_type in CARD_ACCOUNT_TYPES else "checking"
@@ -81,10 +84,11 @@ def parse_statement(
             "at face value (negative = money out). Pass account_id if the signs look inverted."
         )
 
-    parsers: list =[TabularParser(config, metadata)] if doc.is_tabular else [
-        PdfTableParser(config, metadata),
-        PdfTextParser(config, metadata),
-    ]
+    parsers: list[StatementParser]
+    if doc.is_tabular:
+        parsers = [TabularParser(config, metadata, account_institution=account.institution if account else None)]
+    else:
+        parsers = [PdfTableParser(config, metadata), PdfTextParser(config, metadata)]
     results: list[ParsedStatement] = []
     notes: list[str] = []
     for parser in parsers:
@@ -136,12 +140,12 @@ def parse_statement(
             notes.append(f"llm_layout: {exc}")
         except LLMError as exc:
             notes.append(f"llm_layout: LLM call failed ({exc})")
-    else:
+    elif doc.is_pdf:
         notes.append("llm_layout: no LLM available for fallback (set LLM_PROVIDER=litellm to enable)")
 
     if best is None:
         raise ParseError(f"could not extract any transactions from {doc.filename}: " + "; ".join(notes))
-    if sign_warning:
+    if sign_warning and best.parser_name != "nubank_csv":
         best.warnings.append(sign_warning)
     return _finalise(best, metadata)
 

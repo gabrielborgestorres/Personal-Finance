@@ -19,6 +19,7 @@ from app.services.parsers.base import StatementDocument, StatementMetadata
 from app.services.parsers.dates import DATE_PATTERN, DateContext, has_explicit_year, parse_date
 
 INSTITUTION_ALIASES: dict[str, tuple[str, ...]] = {
+    "nubank": ("nubank", "nu pagamentos"),
     "amex": ("american express", "amex"),
     "hsbc": ("hsbc",),
     "virgin": ("virgin money", "virgin"),

@@ -70,7 +70,8 @@ from app.services.embeddings import EmbeddingClient
 from app.services.layouts import DbLayoutStore
 from app.services.llm import LLMClient
 from app.services.parsers.base import ParsedStatement, ParsedTransaction
-from app.services.parsers.registry import parse_statement
+from app.services.parsers.nubank import is_nubank
+from app.services.parsers.registry import CARD_ACCOUNT_TYPES, parse_statement
 from app.services.periods import PeriodClosedError, ensure_open, get_or_create_period, period_key_for
 
 log = logging.getLogger(__name__)
@@ -127,6 +128,16 @@ def is_mirror(txn: Transaction) -> bool:
     return txn.classification_source == "transfer" and (txn.raw_description or "").startswith(MIRROR_PREFIX)
 
 
+def _account_candidates(parsed: ParsedStatement, accounts: list[AccountConfig]) -> list[AccountConfig]:
+    if parsed.parser_name in {"nubank_csv", "nubank_pdf"}:
+        return [
+            account
+            for account in accounts
+            if account.account_type in CARD_ACCOUNT_TYPES and is_nubank(account.institution)
+        ]
+    return accounts
+
+
 def _resolve_default_account(
     parsed: ParsedStatement, config: AppConfig, account_id: str | None
 ) -> AccountConfig | None:
@@ -134,16 +145,21 @@ def _resolve_default_account(
         acc = config.get_account(account_id)
         if acc is None:
             raise AccountResolutionError(f"unknown account_id {account_id!r}", [a.id for a in config.accounts])
+        if not _account_candidates(parsed, [acc]):
+            candidates = [a.id for a in _account_candidates(parsed, config.accounts)]
+            raise AccountResolutionError("Selecione um cartão de crédito para importar a fatura do Nubank.", candidates)
         return acc
     meta = parsed.metadata
     if meta.account_last4:
-        matches = config.accounts_by_last4(meta.account_last4, meta.institution)
+        matches = _account_candidates(parsed, config.accounts_by_last4(meta.account_last4, meta.institution))
         if len(matches) == 1:
             return matches[0]
         if len(matches) > 1:
             raise AccountResolutionError.for_candidates([a.id for a in matches])
     if meta.institution:
-        inst = [a for a in config.accounts if a.institution.lower() == meta.institution.lower()]
+        inst = [
+            a for a in _account_candidates(parsed, config.accounts) if a.institution.lower() == meta.institution.lower()
+        ]
         if len(inst) == 1:
             return inst[0]
     return None
@@ -163,14 +179,14 @@ def _resolve_line_account(
         if line.card_last4:
             same_institution = [
                 a
-                for a in config.accounts_by_last4(line.card_last4, default.institution)
+                for a in _account_candidates(parsed, config.accounts_by_last4(line.card_last4, default.institution))
                 if a.institution.lower() == default.institution.lower()
             ]
             if len(same_institution) == 1:
                 return same_institution[0]
         return default
     if line.card_last4:
-        matches = config.accounts_by_last4(line.card_last4, parsed.metadata.institution)
+        matches = _account_candidates(parsed, config.accounts_by_last4(line.card_last4, parsed.metadata.institution))
         if len(matches) == 1:
             return matches[0]
         if len(matches) > 1 and default is not None and default in matches:
@@ -179,7 +195,7 @@ def _resolve_line_account(
             raise AccountResolutionError.for_candidates([a.id for a in matches])
     if default is not None:
         return default
-    raise AccountResolutionError.for_candidates([a.id for a in config.accounts])
+    raise AccountResolutionError.for_candidates([a.id for a in _account_candidates(parsed, config.accounts)])
 
 
 def _closed_periods(db: Session, keys: set[str]) -> list[str]:
@@ -292,7 +308,13 @@ def ingest_statement(
     # Rules, payment patterns and memory line by line; the lines left over go to the
     # model in batches (see app.services.guesser.classify_many), then the rows are written.
     classifications = guesser.classify_many(
-        db, config, embedder, llm, [(line.raw_text, acc, line.amount) for line, acc, _ in new_lines], state
+        db,
+        config,
+        embedder,
+        llm,
+        [(line.raw_text, acc, line.amount) for line, acc, _ in new_lines],
+        state,
+        card_payment_rows={index for index, (line, _, _) in enumerate(new_lines) if line.is_card_payment},
     )
     for (line, acc, fp), cls in zip(new_lines, classifications, strict=True):
         # A line the classifier filed under Transfers:Internal is a transfer even when it

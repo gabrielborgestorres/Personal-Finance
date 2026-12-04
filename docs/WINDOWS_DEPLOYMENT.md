@@ -66,6 +66,31 @@ terceira. Entre com a outra senha e confira a mesma lista.
 Na pasta `settl-teste`, use `docker compose -p settl-validation down` para parar
 o projeto de teste. O comando preserva seus dados de teste.
 
+## Testar a importação do Nubank no Windows
+
+Se o projeto de teste do guia anterior já estiver rodando, abra o PowerShell
+e atualize o checkout separado.
+
+```powershell
+Set-Location 'C:\Users\gabri\settl-teste'
+git fetch https://github.com/gabrielborgestorres/Personal-Finance.git refs/heads/fix/nubank-statement-import
+if ($LASTEXITCODE -ne 0) { throw 'Falha ao baixar a correção.' }
+git switch --detach FETCH_HEAD
+if ($LASTEXITCODE -ne 0) { throw 'Falha ao trocar a revisão de teste.' }
+$env:PWD = (Get-Location).Path
+docker compose -p settl-validation up -d --build --wait db backend frontend
+```
+
+Abra o Settl em `http://127.0.0.1:3080`. A moeda base em **Configurações → Casa**
+deve ser **BRL**. Em **Configurações → Contas**, cadastre o Nubank como **Cartão
+de crédito**. Em **Importar extrato**, selecione essa conta e envie o CSV ou o
+PDF da fatura. Use um arquivo por fatura, pois os dois formatos podem registrar
+alguns itens de maneiras diferentes.
+
+O Settl lê esses dois formatos sem IA. Compras, estornos e pagamentos entram
+com o sinal correto. O pagamento da fatura aparece como transferência. Para
+categorizar com a IA desligada, confira as compras pendentes em **Revisão**.
+
 ## Check the local installation
 
 Open Docker Desktop with the WSL 2 engine. In PowerShell, inspect the checkout and Docker setup.
